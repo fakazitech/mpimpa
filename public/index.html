@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mpimpa - Anonymous Tip-Off</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1b17;--card:#16261f;--line:#27403a;--tx:#eef5f1;--mut:#9fb5ab;--acc:#ffb81c;--grn:#00a05a;--red:#e5484d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+.emerg{background:#3a1416;border-bottom:1px solid #6b2226;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.emerg a{color:#ffd0d2;font-weight:600;text-decoration:none;border:1px solid #6b2226;border-radius:999px;padding:3px 10px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;gap:10px}
+.brand{font-weight:800;font-size:22px;letter-spacing:.3px}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--mut);letter-spacing:0}
+.hdr-r{display:flex;gap:8px;align-items:center}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.exit{background:var(--red);border:0;border-radius:10px;padding:9px 12px;font-weight:700;color:#fff}
+.tabs{display:flex;gap:6px;padding:0 14px}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:11px;color:var(--mut);font-weight:600}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+main{padding:14px;max-width:640px;margin:0 auto}
+h2{font-size:18px;margin:18px 0 8px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;display:flex;gap:8px;align-items:flex-start;min-height:56px}
+.chip .e{font-size:20px}
+.chip span.l{font-size:14px;line-height:1.25}
+.chip.on{border-color:var(--acc);background:#2a2a14}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:14px}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px}
+textarea{min-height:140px;resize:vertical}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.th{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:2px;right:2px;background:#000a;border:0;color:#fff;border-radius:50%;width:24px;height:24px}
+.btn{background:var(--acc);color:#1b1500;border:0;border-radius:12px;padding:14px;font-weight:800;width:100%;margin-top:14px}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:600}
+.btn[disabled]{opacity:.55}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.err{background:#3a1416;border:1px solid #6b2226;color:#ffd0d2;border-radius:10px;padding:10px;margin-top:12px}
+.cb{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--tx);font-size:14px}
+.cb input{margin-top:4px;width:20px;height:20px;flex:none}
+.code{font:700 28px/1.2 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:2px dashed var(--acc);border-radius:14px;padding:18px 10px;text-align:center;letter-spacing:1px;margin:14px 0;word-break:break-all;user-select:all}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.msg{padding:8px 10px;border-radius:10px;margin-top:8px;max-width:90%}
+.msg.me{background:#1d3a2d;margin-left:auto}.msg.them{background:#2a2f3a}
+.msg b{font-size:12px;color:var(--mut);display:block}
+.msg p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+.status{font-weight:800;color:var(--acc);font-size:18px}
+details{margin-top:22px;color:var(--mut);font-size:14px}
+details summary{cursor:pointer;color:var(--tx);font-weight:600}
+details li{margin:6px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="emerg" id="emerg"></div>
+<header>
+  <div class="brand">Mpimpa<small data-i="tagline"></small></div>
+  <div class="hdr-r">
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option>
+    </select>
+    <button class="exit" id="exit" data-i="exit"></button>
+  </div>
+</header>
+<nav class="tabs">
+  <button id="tab-report" class="on" data-i="tabReport"></button>
+  <button id="tab-check" data-i="tabCheck"></button>
+</nav>
+<main>
+  <section id="v-report">
+    <h2 data-i="step1"></h2>
+    <div class="chips" id="chips"></div>
+    <h2 data-i="step2"></h2>
+    <textarea id="desc" maxlength="4000" data-ph="descPh"></textarea>
+    <label for="area" data-i="area"></label>
+    <input type="text" id="area" maxlength="200" autocomplete="off">
+    <label for="addr" data-i="address"></label>
+    <input type="text" id="addr" maxlength="300" autocomplete="off">
+    <label for="when" data-i="when"></label>
+    <input type="text" id="when" maxlength="200" autocomplete="off">
+    <label data-i="photos"></label>
+    <input type="file" id="file" accept="image/*" multiple>
+    <div class="note" data-i="photosNote"></div>
+    <div class="thumbs" id="thumbs"></div>
+    <label class="cb"><input type="checkbox" id="confirm"><span data-i="confirm"></span></label>
+    <div class="err" id="err" hidden></div>
+    <button class="btn" id="submit" data-i="submit"></button>
+  </section>
+
+  <section id="v-done" hidden>
+    <h2 data-i="doneTitle"></h2>
+    <p data-i="doneBody"></p>
+    <div class="code" id="codeOut"></div>
+    <button class="btn sec" id="copy" data-i="copy"></button>
+    <button class="btn" id="again" data-i="newTip"></button>
+  </section>
+
+  <section id="v-check" hidden>
+    <h2 data-i="checkTitle"></h2>
+    <input type="text" id="codeIn" data-ph="codePh" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="btn" id="checkBtn" data-i="check"></button>
+    <div class="err" id="cerr" hidden></div>
+    <div id="tipbox" hidden>
+      <div class="box">
+        <div class="note" data-i="statusLbl"></div>
+        <div class="status" id="tipStatus"></div>
+        <p id="tipReply"></p>
+      </div>
+      <div id="thread"></div>
+      <label for="msgIn" data-i="reply"></label>
+      <textarea id="msgIn" maxlength="2000"></textarea>
+      <button class="btn sec" id="msgBtn" data-i="send"></button>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i="privTitle"></summary>
+    <ul>
+      <li data-i="priv1"></li>
+      <li data-i="priv2"></li>
+      <li data-i="priv3"></li>
+      <li data-i="priv4"></li>
+    </ul>
+  </details>
+</main>
+
+<script>
+const CATS = [
+  ['drugs','💊'],['trafficking','⛓️'],['fake_docs','📄'],['corrupt_police','🚔'],
+  ['corrupt_govt','🏛️'],['building_hijack','🏢'],['violent_crime','🚗'],['gbv_sexual','🛑'],
+  ['child_protection','🧒'],['cover_up','🤐'],['illegal_trading','🛒'],['other','❗']
+];
+
+const T = {
+en:{tagline:'Speak up. Stay unseen.',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
+ step1:'What are you reporting?',step2:'What happened?',
+ descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
+ area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
+ photos:'Add photos (optional, max 3)',photosNote:'Photos are re-saved so camera and location data is removed.',
+ confirm:'I am reporting something I saw or know about. I am not guessing, and I am not reporting anyone because of their nationality, race or who they are related to.',
+ submit:'Send anonymously',securing:'Securing your tip…',
+ doneTitle:'Tip received',doneBody:'Write down this code. It is the only way to check your tip or answer our questions. We cannot recover it.',
+ copy:'Copy code',copied:'Copied',newTip:'Send another tip',
+ checkTitle:'Check on your tip',codePh:'MP-XXXX-XXXX-XXXX',check:'Check',notFound:'No tip found for that code. Check it and try again.',
+ statusLbl:'Status',reply:'Message to screener',send:'Send',you:'You',screener:'Screener',
+ st_new:'Received',st_screening:'Being reviewed',st_needs_info:'We need more details. Reply below.',st_referred:'Passed to the right authorities',st_closed:'Closed',st_rejected:'Could not be actioned',
+ errCat:'Choose what you are reporting.',errDesc:'Please describe what happened (at least 20 characters).',errConfirm:'Please tick the box to confirm.',
+ errSend:'Could not send. Check your connection and try again. Your text is still here.',errImg:'One photo could not be read.',errClock:'Your phone date or time looks wrong. Fix it and try again.',errCheck:'Could not check right now. Try again.',
+ privTitle:'How your privacy works',
+ priv1:'We do not ask for your name, phone number or an account. We do not store your IP address, device ID or precise location in our database.',
+ priv2:'Photos are re-saved on your phone before sending so camera, date and GPS data are removed.',
+ priv3:'No system is perfectly untraceable. Our hosting providers may keep basic network logs. If your safety is at risk, use a device and network that are not linked to you, and do not tell the person you are reporting.',
+ priv4:'Tips are read by a person, then passed to the right authority. Nothing is ever published. Knowingly false reports can harm innocent people and can be a crime. This app is not an emergency service: call 10111.',
+ cat_drugs:'Drugs (dealing / supply)',cat_trafficking:'Human trafficking / exploitation',cat_fake_docs:'Fake documents / sold permits & licences',cat_corrupt_police:'Police corruption',cat_corrupt_govt:'Government / municipal corruption',cat_building_hijack:'Building hijacking / illegal evictions',cat_violent_crime:'Carjacking, robbery, cash-in-transit heists',cat_gbv_sexual:'GBV / sexual offences',cat_child_protection:'Child abuse / harassment of learners',cat_cover_up:'Cover-up of a crime',cat_illegal_trading:'Illegal / counterfeit trading',cat_other:'Other crime'},
+zu:{tagline:'Khuluma. Hlala ungabonwa.',exit:'Phuma ngokushesha',emergLbl:'Usengozini manje? Shayela',tabReport:'Bika',tabCheck:'Hlola umbiko wami',
+ step1:'Ubika ini?',step2:'Kwenzekeni?',descPh:'Chaza lokho okubonile noma okwaziyo. Sebenzisa amaqiniso, hhayi ukuqagela.',
+ area:'Indawo (isizinda / idolobha / isifundazwe)',address:'Ikheli noma uphawu lwendawo (akuphoqelekile)',when:'Nini / kangaki (akuphoqelekile)',
+ photos:'Engeza izithombe (akuphoqelekile, ezi-3 kuphela)',
+ confirm:'Ngibika engikubonile noma engikwaziyo. Angiqageli, futhi angibiki muntu ngenxa yobuzwe, ubuhlanga noma ubuhlobo.',
+ submit:'Thumela ngokungaziwa',securing:'Siqinisa umbiko wakho…',doneTitle:'Umbiko wemukelwe',
+ doneBody:'Bhala le khodi. Iyona kuphela indlela yokuhlola umbiko wakho. Ngeke siyibuyisele.',copy:'Kopisha ikhodi',copied:'Kukopishiwe',newTip:'Thumela omunye umbiko',
+ checkTitle:'Hlola umbiko wakho',check:'Hlola',notFound:'Awukho umbiko onale khodi. Hlola uphinde uzame.',reply:'Umyalezo kumhloli',send:'Thumela',
+ st_new:'Wemukelwe',st_screening:'Uyahlolwa',st_needs_info:'Sidinga imininingwane eyengeziwe. Phendula ngezansi.',st_referred:'Udluliselwe ezinsizeni ezifanele',st_closed:'Uvaliwe',st_rejected:'Ngeke senziwe lutho ngawo',
+ errCat:'Khetha ukuthi ubika ini.',errDesc:'Sicela uchaze okwenzekile (okungenani izinhlamvu eziyi-20).',errConfirm:'Sicela umake ibhokisi.',errSend:'Ayithunyelwanga. Hlola uxhumano uphinde uzame. Umbhalo wakho usekhona.',
+ cat_drugs:'Izidakamizwa',cat_trafficking:'Ukushushumbiswa kwabantu',cat_fake_docs:'Amadokhumenti amanga / amalayisense adayiswayo',cat_corrupt_police:'Inkohlakalo yamaphoyisa',cat_corrupt_govt:'Inkohlakalo kahulumeni / kamasipala',cat_building_hijack:'Ukuthathwa ngenkani kwezakhiwo',cat_violent_crime:'Ukuthunjwa kwezimoto, ukuphangwa',cat_gbv_sexual:'Udlame lwezocansi / GBV',cat_child_protection:'Ukuhlukunyezwa kwezingane',cat_cover_up:'Ukufihla icala',cat_illegal_trading:'Ukuhweba ngokungemthetho',cat_other:'Obunye ubugebengu'},
+xh:{tagline:'Thetha. Hlala ungabonwa.',exit:'Phuma ngoko nangoko',emergLbl:'Usemngciphekweni ngoku? Tsalela',tabReport:'Bika',tabCheck:'Jonga ingxelo yam',
+ step1:'Ubika ntoni?',step2:'Kwenzeke ntoni?',descPh:'Chaza oko ukubonileyo okanye ukwaziyo. Sebenzisa inyani, ungakuqikeleli.',
+ area:'Indawo (ilali / idolophu / ephondo)',address:'Idilesi okanye uphawu lwendawo (akunyanzelekanga)',when:'Nini / rhoqo (akunyanzelekanga)',
+ photos:'Yongeza iifoto (akunyanzelekanga, ezi-3 ubuninzi)',
+ confirm:'Ndibika endikubonileyo okanye endikwaziyo. Andiqikeleli, kwaye andibiki mntu ngenxa yobuzwe, ubuhlanga okanye ubudlelwane.',
+ submit:'Thumela ngokungaziwa',securing:'Siqinisekisa ingxelo yakho…',doneTitle:'Ingxelo yamkelwe',
+ doneBody:'Bhala le khowudi. Yeyona ndlela kuphela yokujonga ingxelo yakho. Asinakuyibuyisa.',copy:'Kopa ikhowudi',copied:'Ikopiwe',newTip:'Thumela enye ingxelo',
+ checkTitle:'Jonga ingxelo yakho',check:'Jonga',notFound:'Akukho ngxelo inale khowudi. Jonga uphinde uzame.',reply:'Umyalezo kumhloli',send:'Thumela',
+ st_new:'Yamkelwe',st_screening:'Iyahlolwa',st_needs_info:'Sifuna ulwazi oluthe vetshe. Phendula ngezantsi.',st_referred:'Idluliselwe kumagunya afanelekileyo',st_closed:'Ivaliwe',st_rejected:'Ayinakuqhutyekwa',
+ errCat:'Khetha into obika ngayo.',errDesc:'Nceda uchaze okwenzekileyo (ubuncinane oonobumba abangama-20).',errConfirm:'Nceda ufakele uphawu kwibhokisi.',errSend:'Ayithunyelwanga. Jonga unxibelelwano uphinde uzame. Okubhaliweyo kusekhona.',
+ cat_drugs:'Iziyobisi',cat_trafficking:'Urhwebo ngabantu',cat_fake_docs:'Amaxwebhu obuxoki / iilayisensi ezithengiswayo',cat_corrupt_police:'Inkohlakalo yamapolisa',cat_corrupt_govt:'Inkohlakalo kurhulumente / kumasipala',cat_building_hijack:'Ukuthinjwa kwezakhiwo ngenkani',cat_violent_crime:'Ukuphanjwa kweemoto, ukuphangwa',cat_gbv_sexual:'Ugonyamelo lwesini / GBV',cat_child_protection:'Ukuphathwa gadalala kwabantwana',cat_cover_up:'Ukufihla ulwaphulo-mthetho',cat_illegal_trading:'Urhwebo olungekho mthethweni',cat_other:'Olunye ulwaphulo-mthetho'},
+af:{tagline:'Praat op. Bly onsigbaar.',exit:'Vinnige uitgang',emergLbl:'In gevaar nou? Bel',tabReport:'Doen verslag',tabCheck:'Kyk my wenk',
+ step1:'Waaroor doen jy verslag?',step2:'Wat het gebeur?',descPh:'Beskryf wat jy gesien of weet. Hou by feite, nie raaiwerk nie.',
+ area:'Gebied (woonbuurt / dorp / provinsie)',address:'Spesifieke adres of landmerk (opsioneel, net sifters sien dit)',when:'Wanneer / hoe gereeld (opsioneel)',
+ photos:'Voeg foto\'s by (opsioneel, maks. 3)',
+ confirm:'Ek rapporteer iets wat ek gesien of weet. Ek raai nie, en ek rapporteer niemand weens nasionaliteit, ras of familiebande nie.',
+ submit:'Stuur anoniem',securing:'Beveilig jou wenk…',doneTitle:'Wenk ontvang',
+ doneBody:'Skryf hierdie kode neer. Dis die enigste manier om jou wenk na te gaan. Ons kan dit nie herstel nie.',copy:'Kopieer kode',copied:'Gekopieer',newTip:'Stuur nog \'n wenk',
+ checkTitle:'Kyk jou wenk na',check:'Kyk',notFound:'Geen wenk gevind vir daardie kode nie. Kyk en probeer weer.',reply:'Boodskap aan sifter',send:'Stuur',
+ st_new:'Ontvang',st_screening:'Word hersien',st_needs_info:'Ons het meer inligting nodig. Antwoord hieronder.',st_referred:'Aan die owerhede deurgegee',st_closed:'Gesluit',st_rejected:'Kon nie opgevolg word nie',
+ errCat:'Kies waaroor jy verslag doen.',errDesc:'Beskryf asseblief wat gebeur het (minstens 20 karakters).',errConfirm:'Merk asseblief die blokkie.',errSend:'Kon nie stuur nie. Kyk jou verbinding en probeer weer. Jou teks is nog hier.',
+ cat_drugs:'Dwelms (handel / verskaffing)',cat_trafficking:'Menslike handel / uitbuiting',cat_fake_docs:'Vervalste dokumente / verkoopte permitte en lisensies',cat_corrupt_police:'Polisiekorrupsie',cat_corrupt_govt:'Regerings- / munisipale korrupsie',cat_building_hijack:'Gebou-kaping / onwettige uitsettings',cat_violent_crime:'Voertuigkaping, roof, kontantvervoer-roofte',cat_gbv_sexual:'GBV / seksuele oortredings',cat_child_protection:'Kindermishandeling / teistering van leerders',cat_cover_up:'Toesmeer van \'n misdaad',cat_illegal_trading:'Onwettige / namaakhandel',cat_other:'Ander misdaad'},
+st:{tagline:'Bua. Lula o sa bonoe.',exit:'Tsoa kapele',emergLbl:'O kotsing hona joale? Letsetsa',tabReport:'Tlaleha',tabCheck:'Sheba tlaleho ea ka',
+ step1:'O tlaleha eng?',step2:'Ho etsahetse eng?',descPh:'Hlalosa seo u se boneng kapa u se tsebang. Sebelisa linnete, eseng ho akanya.',
+ area:'Sebaka (sebaka sa bodulo / toropo / provense)',address:'Aterese kapa letšoao la sebaka (ha e qobelloe)',when:'Neng / makhetlo a makae (ha e qobelloe)',
+ photos:'Kenya lifoto (ha e qobelloe, tse 3 hofela)',
+ confirm:'Ke tlaleha seo ke se boneng kapa ke se tsebang. Ha ke akanye, \'me ha ke tlalehe motho ka lebaka la naha, morabe kapa ho amana le motho.',
+ submit:'Romella ka lekunutu',securing:'Re sireletsa tlaleho ea hau…',doneTitle:'Tlaleho e amohetsoe',
+ doneBody:'Ngola khoutu ena. Ke eona feela tsela ea ho sheba tlaleho ea hau. Re ke ke ra e khutlisa.',copy:'Kopitsa khoutu',copied:'E kopitsitsoe',newTip:'Romella tlaleho e \'ngoe',
+ checkTitle:'Sheba tlaleho ea hau',check:'Sheba',notFound:'Ha ho tlaleho e nang le khoutu eo. Sheba \'me u leke hape.',reply:'Molaetsa ho mohlahlobi',send:'Romela',
+ st_new:'E amohetsoe',st_screening:'E ntse e hlahlojoa',st_needs_info:'Re hloka lintlha tse ling. Araba ka tlase.',st_referred:'E fetisetsoe ho ba boholong',st_closed:'E koetsoe',st_rejected:'Ha e ka sebetsoa',
+ errCat:'Khetha seo u se tlalehang.',errDesc:'Ka kopo hlalosa se etsahetseng (bonyane litlhaku tse 20).',errConfirm:'Ka kopo tobetsa lebokose.',errSend:'Ha e a romelloa. Sheba khokahano \'me u leke hape. Mongolo oa hau o sa le teng.',
+ cat_drugs:'Lithethefatsi',cat_trafficking:'Khoebo ea batho',cat_fake_docs:'Litokomane tsa bohata / ho rekisoa ha litumello',cat_corrupt_police:'Bomenemene ba mapolesa',cat_corrupt_govt:'Bomenemene ba mmuso / masepala',cat_building_hijack:'Ho nkoa ka likhoka ha meaho',cat_violent_crime:'Ho utsoa ha likoloi, bofokisi',cat_gbv_sexual:'Pefo ea thobalano / GBV',cat_child_protection:'Tlhokofatso ea bana',cat_cover_up:'Ho patela botlokotsebe',cat_illegal_trading:'Khoebo e seng molaong',cat_other:'Botlokotsebe bo bong'}
+};
+
+const $ = s => document.querySelector(s);
+let lang = (navigator.language || 'en').slice(0, 2);
+if (!T[lang]) lang = 'en';
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+
+let cat = null;
+let photos = [];      // {blob,url}
+let activeCode = null; // kept in memory only, never stored on the device
+let lastCode = '';
+
+/* ---------- UI helpers ---------- */
+function renderEmerg() {
+  const e = $('#emerg');
+  e.replaceChildren();
+  const s = document.createElement('span');
+  s.textContent = '🆘 ' + t('emergLbl');
+  e.append(s);
+  [['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].forEach(([lbl, num]) => {
+    const a = document.createElement('a');
+    a.href = 'tel:' + num;
+    a.textContent = lbl;
+    e.append(a);
+  });
+}
+function renderChips() {
+  const c = $('#chips');
+  c.replaceChildren();
+  CATS.forEach(([k, em]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (cat === k ? ' on' : '');
+    const e = document.createElement('span'); e.className = 'e'; e.textContent = em;
+    const l = document.createElement('span'); l.className = 'l'; l.textContent = t('cat_' + k);
+    b.append(e, l);
+    b.onclick = () => { cat = k; renderChips(); };
+    c.append(b);
+  });
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  $('#lang').value = lang;
+  renderChips();
+  renderEmerg();
+  if (activeCode && !$('#tipbox').hidden && lastData) showTip(lastData);
+}
+function showErr(id, msg) { const e = $(id); e.textContent = msg; e.hidden = !msg; }
+function view(name) {
+  ['report', 'done', 'check'].forEach(v => { $('#v-' + v).hidden = v !== name; });
+  $('#tab-report').classList.toggle('on', name !== 'check');
+  $('#tab-check').classList.toggle('on', name === 'check');
+}
+
+/* ---------- network ---------- */
+async function api(path, body) {
+  const r = await fetch('/api/' + path, {
+    method: 'POST', body, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+    headers: typeof body === 'string' ? { 'Content-Type': 'application/json' } : undefined
+  });
+  let data = null;
+  try { data = await r.json(); } catch (_) {}
+  if (!r.ok) { const e = new Error((data && data.error) || 'http_' + r.status); e.code = e.message; throw e; }
+  return data;
+}
+
+/* ---------- proof of work (spam brake without tracking anyone) ---------- */
+async function sha(s) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+}
+async function pow(desc, ts) {
+  for (let n = 0; ; n++) {
+    const nonce = n.toString(36);
+    const h = await sha(desc + ':' + ts + ':' + nonce);
+    if (h[0] === 0 && (h[1] & 252) === 0) return nonce;
+    if (n % 1500 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+}
+
+/* ---------- photos: re-encode through canvas = EXIF/GPS stripped ---------- */
+function reencode(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 1600;
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * s), h = Math.round(img.height * s);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      c.toBlob(b => { URL.revokeObjectURL(url); b ? res(b) : rej(new Error('img')); }, 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+function renderThumbs() {
+  const w = $('#thumbs');
+  w.replaceChildren();
+  photos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'th';
+    const im = document.createElement('img'); im.src = p.url; im.alt = '';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove');
+    x.onclick = () => { URL.revokeObjectURL(p.url); photos.splice(i, 1); renderThumbs(); };
+    d.append(im, x); w.append(d);
+  });
+}
+$('#file').addEventListener('change', async e => {
+  showErr('#err', '');
+  for (const f of [...e.target.files]) {
+    if (photos.length >= 3) break;
+    try { const b = await reencode(f); photos.push({ blob: b, url: URL.createObjectURL(b) }); }
+    catch (_) { showErr('#err', t('errImg')); }
+  }
+  e.target.value = '';
+  renderThumbs();
+});
+
+/* ---------- submit ---------- */
+function fmtErr() { return navigator.onLine === false ? t('errSend') : t('errSend'); }
+$('#submit').onclick = async () => {
+  showErr('#err', '');
+  const desc = $('#desc').value;
+  if (!cat) return showErr('#err', t('errCat'));
+  if (desc.trim().length < 20) return showErr('#err', t('errDesc'));
+  if (!$('#confirm').checked) return showErr('#err', t('errConfirm'));
+  const btn = $('#submit');
+  btn.disabled = true; btn.textContent = t('securing');
+  try {
+    const ts = String(Date.now());
+    const nonce = await pow(desc, ts);
+    const fd = new FormData();
+    fd.set('category', cat); fd.set('description', desc); fd.set('area', $('#area').value);
+    fd.set('address', $('#addr').value); fd.set('when', $('#when').value); fd.set('lang', lang);
+    fd.set('ts', ts); fd.set('nonce', nonce);
+    photos.forEach((p, i) => fd.append('photos', p.blob, 'p' + i + '.jpg'));
+    const res = await api('tips', fd);
+    const code = res && res.code;
+    if (typeof code !== 'string') throw new Error('bad');
+    lastCode = code;
+    $('#codeOut').textContent = code;
+    resetForm();
+    view('done');
+    window.scrollTo(0, 0);
+  } catch (e) {
+    showErr('#err', e && e.code === 'invalid_time' ? t('errClock') : fmtErr());
+  } finally {
+    btn.disabled = false; btn.textContent = t('submit');
+  }
+};
+function resetForm() {
+  cat = null;
+  ['#desc', '#area', '#addr', '#when'].forEach(s => { $(s).value = ''; });
+  $('#confirm').checked = false;
+  photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
+  renderChips();
+}
+$('#again').onclick = () => { lastCode = ''; $('#codeOut').textContent = ''; view('report'); };
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(lastCode); $('#copy').textContent = t('copied'); setTimeout(() => { $('#copy').textContent = t('copy'); }, 1800); } catch (_) {}
+};
+
+/* ---------- check a tip ---------- */
+let lastData = null;
+function showTip(d) {
+  lastData = d;
+  $('#tipbox').hidden = false;
+  $('#tipStatus').textContent = t('st_' + d.status);
+  $('#tipReply').textContent = d.reply || '';
+  const th = $('#thread');
+  th.replaceChildren();
+  (d.messages || []).forEach(m => {
+    const div = document.createElement('div'); div.className = 'msg ' + (m.from_reporter ? 'me' : 'them');
+    const b = document.createElement('b'); b.textContent = t(m.from_reporter ? 'you' : 'screener');
+    const p = document.createElement('p'); p.textContent = m.body;
+    div.append(b, p); th.append(div);
+  });
+}
+async function loadTip() {
+  showErr('#cerr', '');
+  const code = $('#codeIn').value.trim();
+  if (!code) return;
+  $('#checkBtn').disabled = true;
+  try {
+    const d = await api('check', JSON.stringify({ code }));
+    activeCode = code; showTip(d);
+  } catch (e) {
+    if (e && e.code === 'not_found') { $('#tipbox').hidden = true; activeCode = null; showErr('#cerr', t('notFound')); }
+    else showErr('#cerr', t('errCheck'));
+  }
+  finally { $('#checkBtn').disabled = false; }
+}
+$('#checkBtn').onclick = loadTip;
+$('#msgBtn').onclick = async () => {
+  const body = $('#msgIn').value.trim();
+  if (!body || !activeCode) return;
+  $('#msgBtn').disabled = true;
+  try { await api('message', JSON.stringify({ code: activeCode, body })); $('#msgIn').value = ''; await loadTip(); }
+  catch (_) { showErr('#cerr', t('errSend')); }
+  finally { $('#msgBtn').disabled = false; }
+};
+
+/* ---------- tabs, language, quick exit ---------- */
+$('#tab-report').onclick = () => view(lastCode && !$('#v-done').hidden ? 'done' : 'report');
+$('#tab-check').onclick = () => view('check');
+$('#lang').onchange = e => { lang = e.target.value; applyLang(); };
+function quickExit() {
+  try { sessionStorage.clear(); } catch (_) {}
+  document.body.replaceChildren();
+  location.replace('https://www.google.co.za/');
+}
+$('#exit').onclick = quickExit;
+let lastEsc = 0;
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const n = Date.now(); if (n - lastEsc < 800) quickExit(); lastEsc = n; }
+});
+
+applyLang();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
