@@ -1,11 +1,13 @@
-# Mpimpa build 002: Cloudflare Pages + D1 + R2
+# Mpimpa build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
 
 Tagline: "Speak up. Stay unseen."
 
 ## Layout
-- `public/`  the PWA (index.html = tip form, admin.html = screeners)
-- `functions/api/[[path]].js`  the whole API (Pages Functions)
-- `schema.sql`  D1 tables
+- `public/`  the PWA (index.html = tip form, map.html = neighbourhood map, admin.html = screeners + map moderation)
+- `functions/api/[[path]].js`  tips + screener API (Pages Functions)
+- `functions/_lib/map.js`  map API (pins, votes, flags, moderation)
+- `public/vendor/`  Leaflet 1.9.4, bundled locally
+- `schema.sql`  D1 tables, tip-off and map. Safe to re-run: if you already deployed build 002, paste it into the D1 console again to add the map tables.
 - `wrangler.example.toml`  optional, only if you deploy with wrangler
 
 ## Deploy (dashboard, no CLI needed)
@@ -36,3 +38,18 @@ Submit with proof-of-work, replay block, photo validation, tip codes, reporter r
 - Spam brake is proof-of-work, not a hard rate limit. Add a Cloudflare WAF rate-limiting rule on `/api/tips` (free plan allows one).
 - Run each translation past a native speaker before launch.
 - Old photos are never auto-deleted; set a retention policy before launch.
+
+## Map (build 003)
+Open `/map.html`. No new secrets or bindings are needed.
+- Users get a random nickname and a device token. No phone number, no email. A small proof-of-work stops mass sign-ups.
+- Pins hold a category and preset tags only. There is no free text, so a pin cannot name a person or an address.
+- Pins snap to a ~165 m grid cell and expire on their own (3 to 48 hours by type). "Still there" extends them, "Not there" x3 hides them, 3 flags hide them for moderator review.
+- Limits per user per hour: 5 pins, 40 votes, 10 flags. A repeat report of the same type in the same cell counts as a confirmation.
+- Moderators use "Map moderation" in `/admin.html` to restore, remove or ban an author.
+- South Africa only (coordinates outside it are refused).
+- Alerts work only while the page is open. Real background push needs a push service (build 004).
+
+## Map limits to fix before launch
+- Map tiles come from tile.openstreetmap.org, whose usage policy does not allow heavy production traffic. Switch to a paid tile provider before a public launch.
+- A device token in the browser is the only identity. Clearing site data creates a new nickname. This is deliberate, and it means bans are easy to dodge. Budget for active moderation.
+- Map pages are in English only for now.

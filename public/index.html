@@ -69,6 +69,7 @@ details li{margin:6px 0}
     <select id="lang" aria-label="Language">
       <option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option>
     </select>
+    <a class="exit" style="background:var(--card);border:1px solid var(--line);text-decoration:none" href="map.html" data-i="mapLink"></a>
     <button class="exit" id="exit" data-i="exit"></button>
   </div>
 </header>
@@ -142,7 +143,7 @@ const CATS = [
 ];
 
 const T = {
-en:{tagline:'Speak up. Stay unseen.',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
+en:{tagline:'Speak up. Stay unseen.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
  step1:'What are you reporting?',step2:'What happened?',
  descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
  area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
@@ -162,7 +163,7 @@ en:{tagline:'Speak up. Stay unseen.',exit:'Quick exit',emergLbl:'In danger right
  priv3:'No system is perfectly untraceable. Our hosting providers may keep basic network logs. If your safety is at risk, use a device and network that are not linked to you, and do not tell the person you are reporting.',
  priv4:'Tips are read by a person, then passed to the right authority. Nothing is ever published. Knowingly false reports can harm innocent people and can be a crime. This app is not an emergency service: call 10111.',
  cat_drugs:'Drugs (dealing / supply)',cat_trafficking:'Human trafficking / exploitation',cat_fake_docs:'Fake documents / sold permits & licences',cat_corrupt_police:'Police corruption',cat_corrupt_govt:'Government / municipal corruption',cat_building_hijack:'Building hijacking / illegal evictions',cat_violent_crime:'Carjacking, robbery, cash-in-transit heists',cat_gbv_sexual:'GBV / sexual offences',cat_child_protection:'Child abuse / harassment of learners',cat_cover_up:'Cover-up of a crime',cat_illegal_trading:'Illegal / counterfeit trading',cat_other:'Other crime'},
-zu:{tagline:'Khuluma. Hlala ungabonwa.',exit:'Phuma ngokushesha',emergLbl:'Usengozini manje? Shayela',tabReport:'Bika',tabCheck:'Hlola umbiko wami',
+zu:{tagline:'Khuluma. Hlala ungabonwa.',mapLink:'Imephu',exit:'Phuma ngokushesha',emergLbl:'Usengozini manje? Shayela',tabReport:'Bika',tabCheck:'Hlola umbiko wami',
  step1:'Ubika ini?',step2:'Kwenzekeni?',descPh:'Chaza lokho okubonile noma okwaziyo. Sebenzisa amaqiniso, hhayi ukuqagela.',
  area:'Indawo (isizinda / idolobha / isifundazwe)',address:'Ikheli noma uphawu lwendawo (akuphoqelekile)',when:'Nini / kangaki (akuphoqelekile)',
  photos:'Engeza izithombe (akuphoqelekile, ezi-3 kuphela)',
@@ -173,7 +174,7 @@ zu:{tagline:'Khuluma. Hlala ungabonwa.',exit:'Phuma ngokushesha',emergLbl:'Useng
  st_new:'Wemukelwe',st_screening:'Uyahlolwa',st_needs_info:'Sidinga imininingwane eyengeziwe. Phendula ngezansi.',st_referred:'Udluliselwe ezinsizeni ezifanele',st_closed:'Uvaliwe',st_rejected:'Ngeke senziwe lutho ngawo',
  errCat:'Khetha ukuthi ubika ini.',errDesc:'Sicela uchaze okwenzekile (okungenani izinhlamvu eziyi-20).',errConfirm:'Sicela umake ibhokisi.',errSend:'Ayithunyelwanga. Hlola uxhumano uphinde uzame. Umbhalo wakho usekhona.',
  cat_drugs:'Izidakamizwa',cat_trafficking:'Ukushushumbiswa kwabantu',cat_fake_docs:'Amadokhumenti amanga / amalayisense adayiswayo',cat_corrupt_police:'Inkohlakalo yamaphoyisa',cat_corrupt_govt:'Inkohlakalo kahulumeni / kamasipala',cat_building_hijack:'Ukuthathwa ngenkani kwezakhiwo',cat_violent_crime:'Ukuthunjwa kwezimoto, ukuphangwa',cat_gbv_sexual:'Udlame lwezocansi / GBV',cat_child_protection:'Ukuhlukunyezwa kwezingane',cat_cover_up:'Ukufihla icala',cat_illegal_trading:'Ukuhweba ngokungemthetho',cat_other:'Obunye ubugebengu'},
-xh:{tagline:'Thetha. Hlala ungabonwa.',exit:'Phuma ngoko nangoko',emergLbl:'Usemngciphekweni ngoku? Tsalela',tabReport:'Bika',tabCheck:'Jonga ingxelo yam',
+xh:{tagline:'Thetha. Hlala ungabonwa.',mapLink:'Imephu',exit:'Phuma ngoko nangoko',emergLbl:'Usemngciphekweni ngoku? Tsalela',tabReport:'Bika',tabCheck:'Jonga ingxelo yam',
  step1:'Ubika ntoni?',step2:'Kwenzeke ntoni?',descPh:'Chaza oko ukubonileyo okanye ukwaziyo. Sebenzisa inyani, ungakuqikeleli.',
  area:'Indawo (ilali / idolophu / ephondo)',address:'Idilesi okanye uphawu lwendawo (akunyanzelekanga)',when:'Nini / rhoqo (akunyanzelekanga)',
  photos:'Yongeza iifoto (akunyanzelekanga, ezi-3 ubuninzi)',
@@ -184,7 +185,7 @@ xh:{tagline:'Thetha. Hlala ungabonwa.',exit:'Phuma ngoko nangoko',emergLbl:'Usem
  st_new:'Yamkelwe',st_screening:'Iyahlolwa',st_needs_info:'Sifuna ulwazi oluthe vetshe. Phendula ngezantsi.',st_referred:'Idluliselwe kumagunya afanelekileyo',st_closed:'Ivaliwe',st_rejected:'Ayinakuqhutyekwa',
  errCat:'Khetha into obika ngayo.',errDesc:'Nceda uchaze okwenzekileyo (ubuncinane oonobumba abangama-20).',errConfirm:'Nceda ufakele uphawu kwibhokisi.',errSend:'Ayithunyelwanga. Jonga unxibelelwano uphinde uzame. Okubhaliweyo kusekhona.',
  cat_drugs:'Iziyobisi',cat_trafficking:'Urhwebo ngabantu',cat_fake_docs:'Amaxwebhu obuxoki / iilayisensi ezithengiswayo',cat_corrupt_police:'Inkohlakalo yamapolisa',cat_corrupt_govt:'Inkohlakalo kurhulumente / kumasipala',cat_building_hijack:'Ukuthinjwa kwezakhiwo ngenkani',cat_violent_crime:'Ukuphanjwa kweemoto, ukuphangwa',cat_gbv_sexual:'Ugonyamelo lwesini / GBV',cat_child_protection:'Ukuphathwa gadalala kwabantwana',cat_cover_up:'Ukufihla ulwaphulo-mthetho',cat_illegal_trading:'Urhwebo olungekho mthethweni',cat_other:'Olunye ulwaphulo-mthetho'},
-af:{tagline:'Praat op. Bly onsigbaar.',exit:'Vinnige uitgang',emergLbl:'In gevaar nou? Bel',tabReport:'Doen verslag',tabCheck:'Kyk my wenk',
+af:{tagline:'Praat op. Bly onsigbaar.',mapLink:'Kaart',exit:'Vinnige uitgang',emergLbl:'In gevaar nou? Bel',tabReport:'Doen verslag',tabCheck:'Kyk my wenk',
  step1:'Waaroor doen jy verslag?',step2:'Wat het gebeur?',descPh:'Beskryf wat jy gesien of weet. Hou by feite, nie raaiwerk nie.',
  area:'Gebied (woonbuurt / dorp / provinsie)',address:'Spesifieke adres of landmerk (opsioneel, net sifters sien dit)',when:'Wanneer / hoe gereeld (opsioneel)',
  photos:'Voeg foto\'s by (opsioneel, maks. 3)',
@@ -195,7 +196,7 @@ af:{tagline:'Praat op. Bly onsigbaar.',exit:'Vinnige uitgang',emergLbl:'In gevaa
  st_new:'Ontvang',st_screening:'Word hersien',st_needs_info:'Ons het meer inligting nodig. Antwoord hieronder.',st_referred:'Aan die owerhede deurgegee',st_closed:'Gesluit',st_rejected:'Kon nie opgevolg word nie',
  errCat:'Kies waaroor jy verslag doen.',errDesc:'Beskryf asseblief wat gebeur het (minstens 20 karakters).',errConfirm:'Merk asseblief die blokkie.',errSend:'Kon nie stuur nie. Kyk jou verbinding en probeer weer. Jou teks is nog hier.',
  cat_drugs:'Dwelms (handel / verskaffing)',cat_trafficking:'Menslike handel / uitbuiting',cat_fake_docs:'Vervalste dokumente / verkoopte permitte en lisensies',cat_corrupt_police:'Polisiekorrupsie',cat_corrupt_govt:'Regerings- / munisipale korrupsie',cat_building_hijack:'Gebou-kaping / onwettige uitsettings',cat_violent_crime:'Voertuigkaping, roof, kontantvervoer-roofte',cat_gbv_sexual:'GBV / seksuele oortredings',cat_child_protection:'Kindermishandeling / teistering van leerders',cat_cover_up:'Toesmeer van \'n misdaad',cat_illegal_trading:'Onwettige / namaakhandel',cat_other:'Ander misdaad'},
-st:{tagline:'Bua. Lula o sa bonoe.',exit:'Tsoa kapele',emergLbl:'O kotsing hona joale? Letsetsa',tabReport:'Tlaleha',tabCheck:'Sheba tlaleho ea ka',
+st:{tagline:'Bua. Lula o sa bonoe.',mapLink:'Mmapa',exit:'Tsoa kapele',emergLbl:'O kotsing hona joale? Letsetsa',tabReport:'Tlaleha',tabCheck:'Sheba tlaleho ea ka',
  step1:'O tlaleha eng?',step2:'Ho etsahetse eng?',descPh:'Hlalosa seo u se boneng kapa u se tsebang. Sebelisa linnete, eseng ho akanya.',
  area:'Sebaka (sebaka sa bodulo / toropo / provense)',address:'Aterese kapa letšoao la sebaka (ha e qobelloe)',when:'Neng / makhetlo a makae (ha e qobelloe)',
  photos:'Kenya lifoto (ha e qobelloe, tse 3 hofela)',

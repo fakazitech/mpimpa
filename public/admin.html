@@ -84,6 +84,7 @@ dialog::backdrop{background:#000a}
       </select>
       <button class="btn sec sm" id="refresh">Refresh</button>
       <button class="btn sm" id="newTip">+ Helpline tip</button>
+      <button class="btn sec sm" id="modBtn">Map moderation</button>
       <button class="btn sec sm" id="addScr" hidden>+ Screener</button>
       <button class="btn sec sm" id="logout">Sign out</button>
     </div>
@@ -126,6 +127,13 @@ dialog::backdrop{background:#000a}
     <button class="btn sec" id="aClose">Close</button>
     <button class="btn" id="aSave">Add</button>
   </div>
+</dialog>
+
+<dialog id="dlg3">
+  <h3 style="margin-top:0">Map moderation</h3>
+  <select id="m-st" style="margin-bottom:8px"><option value="flagged">Flagged by users</option><option value="hidden">Hidden by votes</option><option value="active">Active</option><option value="removed">Removed</option></select>
+  <div id="m-list"></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="mClose">Close</button></div>
 </dialog>
 
 <script>
@@ -324,6 +332,31 @@ $('#aSave').onclick = async () => {
     $('#aerr').hidden = false;
   }
 };
+
+/* ---------- map moderation ---------- */
+const dlg3 = $('#dlg3');
+async function loadMod() {
+  const box = $('#m-list'); box.replaceChildren(h('p', { style: 'color:var(--mut)', text: 'Loading…' }));
+  try {
+    const { pins } = await api('GET', '/map/pins?status=' + encodeURIComponent($('#m-st').value));
+    box.replaceChildren();
+    if (!pins.length) box.append(h('p', { style: 'color:var(--mut)', text: 'Nothing here.' }));
+    pins.forEach(p => {
+      const act = (label, fn) => h('button', { class: 'btn sec sm', text: label, onclick: async () => { try { await fn(); loadMod(); } catch (_) {} } });
+      box.append(h('div', { class: 'box' },
+        h('div', { style: 'font-weight:700', text: p.category + ' · ' + fmt(new Date(p.created_at).toISOString()) }),
+        h('div', { style: 'color:var(--mut);font-size:13px', text: 'by ' + p.pseudonym + (p.banned ? ' (banned)' : '') + ' · ' + p.flags + ' flags · ' + p.confirms + ' confirm / ' + p.gone + ' gone' + (p.tags.length ? ' · ' + p.tags.join(', ') : '') }),
+        h('div', { style: 'color:var(--mut);font-size:12px', text: p.lat.toFixed(4) + ', ' + p.lng.toFixed(4) }),
+        h('div', { class: 'row', style: 'margin-top:8px' },
+          act('Restore', () => api('POST', '/map/pins/' + p.id, { status: 'active' })),
+          act('Remove', () => api('POST', '/map/pins/' + p.id, { status: 'removed' })),
+          act('Ban author', () => confirm('Ban this user and remove all their pins?') ? api('POST', '/map/users/' + p.user_id + '/ban') : Promise.resolve()))));
+    });
+  } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load.' })); }
+}
+$('#modBtn').onclick = () => { dlg3.showModal(); loadMod(); };
+$('#m-st').onchange = loadMod;
+$('#mClose').onclick = () => dlg3.close();
 
 boot();
 </script>

@@ -42,3 +42,42 @@ CREATE TABLE IF NOT EXISTS used_pow (
   hash TEXT PRIMARY KEY,
   ts INTEGER NOT NULL
 );
+
+-- ===== Build 003: neighbourhood map (safe to re-run) =====
+CREATE TABLE IF NOT EXISTS map_users (
+  id TEXT PRIMARY KEY,
+  secret_hash TEXT NOT NULL,
+  pseudonym TEXT NOT NULL,
+  created_day TEXT NOT NULL,
+  banned INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS map_pins (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES map_users(id),
+  category TEXT NOT NULL CHECK (category IN ('break_in','hijacking','robbery','suspicious','gbv_response','hazard','outage','roadblock','fire')),
+  ci INTEGER NOT NULL,
+  cj INTEGER NOT NULL,
+  lat REAL NOT NULL,
+  lng REAL NOT NULL,
+  tags TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','hidden','flagged','removed'))
+);
+CREATE INDEX IF NOT EXISTS pins_geo ON map_pins(status, lat, lng);
+CREATE INDEX IF NOT EXISTS pins_cell ON map_pins(category, ci, cj, status);
+CREATE INDEX IF NOT EXISTS pins_user ON map_pins(user_id, created_at);
+CREATE TABLE IF NOT EXISTS map_votes (
+  pin_id TEXT NOT NULL REFERENCES map_pins(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  vote INTEGER NOT NULL,
+  ts INTEGER NOT NULL,
+  PRIMARY KEY (pin_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS votes_user ON map_votes(user_id, ts);
+CREATE TABLE IF NOT EXISTS map_flags (
+  pin_id TEXT NOT NULL REFERENCES map_pins(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  PRIMARY KEY (pin_id, user_id)
+);

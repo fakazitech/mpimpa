@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mpimpa Map - Neighbourhood Alerts</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{--bg:#0f1b17;--card:#16261f;--line:#27403a;--tx:#eef5f1;--mut:#9fb5ab;--acc:#ffb81c;--grn:#00a05a;--red:#e5484d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit}
+.emerg{background:#3a1416;border-bottom:1px solid #6b2226;padding:6px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.emerg a{color:#ffd0d2;font-weight:600;text-decoration:none;border:1px solid #6b2226;border-radius:999px;padding:2px 9px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--bg)}
+.brand{font-weight:800;font-size:18px;line-height:1.1}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.row{display:flex;gap:6px;align-items:center}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;color:var(--tx);text-decoration:none;cursor:pointer}
+.pill.on{border-color:var(--acc);color:var(--acc)}
+.pill.red{background:var(--red);border-color:var(--red);color:#fff}
+#wrap{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;background:#1a2a24}
+.leaflet-container{font:inherit}
+.cross{position:absolute;left:50%;top:27%;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid var(--acc);border-radius:50%;pointer-events:none;z-index:500;display:none;box-shadow:0 0 0 2px #0008}
+.cross::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--acc);border-radius:50%}
+.hint{position:absolute;left:10px;right:10px;top:10px;z-index:600;background:#0f1b17ee;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;text-align:center}
+.fab{position:absolute;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:600;background:var(--acc);color:#1b1500;border:0;border-radius:999px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 4px 14px #0009}
+.loc{position:absolute;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:600;width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px}
+.pin{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#16261f;border:3px solid var(--acc);font-size:17px;box-shadow:0 2px 6px #0009}
+.pin.conf{border-color:var(--red)}
+.pin.mine{border-style:dashed}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px;max-height:78%;overflow:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #000a}
+.sheet h3{margin:0 0 8px;font-size:17px}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.2}
+.chip .e{display:block;font-size:22px}
+.chip.on{border-color:var(--acc);background:#2a2a14}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
+.tag.on{border-color:var(--acc);color:var(--acc)}
+.btn{background:var(--acc);color:#1b1500;border:0;border-radius:12px;padding:13px;font-weight:800;width:100%;margin-top:8px}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:600}
+.btn[disabled]{opacity:.55}
+.note{font-size:12px;color:var(--mut);margin:6px 0}
+.err{background:#3a1416;border:1px solid #6b2226;color:#ffd0d2;border-radius:10px;padding:8px;margin-top:8px;font-size:14px}
+.toast{position:absolute;left:12px;right:12px;top:54px;z-index:800;background:var(--acc);color:#1b1500;font-weight:700;border-radius:12px;padding:10px 12px;box-shadow:0 4px 14px #0009}
+.pop b{display:block;font-size:15px}
+.pop .m{color:#555;font-size:12px;margin:2px 0 6px}
+.pop .st{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:#e8e8e8;color:#333}
+.pop .st.c{background:#e5484d;color:#fff}
+.pop .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pop button{border:1px solid #bbb;background:#f6f6f6;color:#222;border-radius:8px;padding:6px 9px;font-size:13px}
+.pop button.sel{background:#ffb81c;border-color:#ffb81c}
+.leaflet-popup-content{margin:12px 14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="emerg" id="emerg"></div>
+<div class="bar">
+  <div class="brand">Mpimpa Map<small id="who">Neighbourhood alerts</small></div>
+  <div class="row">
+    <button class="pill" id="alertBtn">🔔 Alerts</button>
+    <a class="pill" href="index.html">Tip-off</a>
+    <button class="pill red" id="exit">Exit</button>
+  </div>
+</div>
+<div id="wrap">
+  <div id="map"></div>
+  <div class="cross" id="cross"></div>
+  <div class="hint" id="hint" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <button class="loc" id="locBtn" aria-label="Find me">📍</button>
+  <button class="fab" id="fab">+ Report</button>
+
+  <div class="sheet" id="welcome" hidden>
+    <h3>Welcome to Mpimpa Map</h3>
+    <p style="margin:0 0 6px">See what is happening around you: crime, hazards, outages and road blocks. Report what you see, and confirm what others report.</p>
+    <p class="note">No name, no phone number. You get a random nickname. Pins show an <b>area of about 150 m</b>, never a house, and carry no free text. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
+    <div class="err" id="werr" hidden></div>
+    <button class="btn" id="joinBtn">Continue</button>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <h3>What is happening?</h3>
+    <div class="chips" id="chips"></div>
+    <div class="tags" id="tags"></div>
+    <p class="note">Move the map so the circle sits over the area. We save the nearest ~150 m block, not the exact spot.</p>
+    <div class="err" id="serr" hidden></div>
+    <button class="btn" id="place" disabled>Place pin here</button>
+    <button class="btn sec" id="cancel">Cancel</button>
+  </div>
+
+  <div class="sheet" id="danger" hidden>
+    <h3>Is anyone in danger right now?</h3>
+    <p style="margin:0 0 8px">Call the police first. This map is not an emergency service and nobody is watching it live.</p>
+    <a class="btn" style="display:block;text-align:center;text-decoration:none;background:var(--red);color:#fff" href="tel:10111">Call SAPS 10111</a>
+    <button class="btn sec" id="dangerOk">No, continue with the report</button>
+  </div>
+
+  <div class="sheet" id="alertSheet" hidden>
+    <h3>Nearby alerts</h3>
+    <p class="note">You are warned about new pins near you. This only works while this page is open (background push comes later). Your location stays on your phone and is only used to ask for pins in your area.</p>
+    <div class="tags" id="radius"></div>
+    <button class="btn" id="alertToggle">Turn on alerts</button>
+    <button class="btn sec" id="alertClose">Close</button>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script>
+const CATS = {
+  break_in:['🏠','Break-in'], hijacking:['🚗','Hijacking'], robbery:['🚨','Robbery'], suspicious:['👀','Suspicious activity'],
+  gbv_response:['🛑','GBV: help needed'], hazard:['⚠️','Hazard'], outage:['💡','Power / water outage'], roadblock:['🚧','Road block'], fire:['🔥','Fire']
+};
+const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called' };
+const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
+const $ = s => document.querySelector(s);
+
+/* ---------- small helpers ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v);
+  });
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function ago(ms) {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 2) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const hrs = Math.round(m / 60);
+  return hrs < 24 ? hrs + ' h ago' : Math.round(hrs / 24) + ' d ago';
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
+function showErr(id, msg) { const e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
+$('#emerg').append(h('span', { text: '🆘 In danger? Call' }),
+  ...[['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].map(([l, n]) => h('a', { href: 'tel:' + n, text: l })));
+$('#exit').onclick = () => { document.body.replaceChildren(); location.replace('https://www.google.co.za/'); };
+
+/* ---------- identity: random nickname + device token (no phone, no email) ---------- */
+let mem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return mem[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) { mem[k] = v; } }
+};
+let token = store.get('mp_token'), nick = store.get('mp_nick');
+
+async function api(method, path, body) {
+  const r = await fetch('/api/map' + path, {
+    method, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+    headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let d = null; try { d = await r.json(); } catch (_) {}
+  if (r.status === 401 && path !== '/join') { token = null; store.set('mp_token', ''); showWelcome(); }
+  if (!r.ok) { const e = new Error((d && d.error) || 'http_' + r.status); e.code = e.message; throw e; }
+  return d;
+}
+async function pow(ts) {
+  for (let n = 0; ; n++) {
+    const nonce = n.toString(36);
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('join:' + ts + ':' + nonce)));
+    if (d[0] === 0 && (d[1] & 252) === 0) return nonce;
+    if (n % 1500 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+}
+function showWelcome() { $('#welcome').hidden = false; $('#fab').hidden = true; }
+$('#joinBtn').onclick = async () => {
+  showErr('#werr', ''); $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Setting up…';
+  try {
+    const ts = String(Date.now());
+    const r = await api('POST', '/join', { ts, nonce: await pow(ts) });
+    token = r.token; nick = r.pseudonym; store.set('mp_token', token); store.set('mp_nick', nick);
+    $('#welcome').hidden = true; $('#fab').hidden = false; $('#who').textContent = 'You are ' + nick; load();
+  } catch (_) { showErr('#werr', 'Could not set up. Check your connection and try again. If your phone clock is wrong, fix it.'); }
+  $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'Continue';
+};
+
+/* ---------- map ---------- */
+const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-28.5, 24.5], 6);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let pins = [];
+const MINZ = 12;
+
+function setHint() {
+  const hnt = $('#hint');
+  if (!token) { hnt.hidden = true; return; }
+  if (map.getZoom() < MINZ) { hnt.textContent = 'Zoom in or tap 📍 to see pins near you.'; hnt.hidden = false; } else hnt.hidden = true;
+}
+function draw() {
+  layer.clearLayers();
+  pins.forEach(p => {
+    const [em, label] = CATS[p.category] || ['❗', p.category];
+    L.circle([p.lat, p.lng], { radius: 110, color: p.confirmed ? '#e5484d' : '#ffb81c', weight: 1, fillOpacity: 0.14 }).addTo(layer);
+    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + '">' + em + '</div>' });
+    L.marker([p.lat, p.lng], { icon }).addTo(layer).bindPopup(() => popup(p, label));
+  });
+}
+function popup(p, label) {
+  const box = h('div', { class: 'pop' }, h('b', { text: (CATS[p.category] || [])[0] + ' ' + label }),
+    h('div', { class: 'm', text: ago(p.created_at) + ' · area of ~150 m' }),
+    h('span', { class: 'st' + (p.confirmed ? ' c' : ''), text: p.confirmed ? 'Confirmed by ' + p.confirms + ' people' : 'Unconfirmed' }));
+  if (p.tags.length) box.append(h('div', { class: 'm', text: p.tags.map(t => TAGS[t]).join(' · ') }));
+  if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' })); return box; }
+  const act = (v, text) => h('button', { class: p.my_vote === v ? 'sel' : '', text, onclick: async () => {
+    try { await api('POST', '/pins/' + p.id + '/vote', { v }); map.closePopup(); load(); toast('Thanks. That helps your neighbours.'); }
+    catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
+  } });
+  box.append(h('div', { class: 'acts' }, act('confirm', '✔ Still there'), act('gone', '✖ Not there'),
+    h('button', { text: '⚑ Report', onclick: async () => {
+      if (!confirm('Report this pin as false, abusive or naming a person?')) return;
+      try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
+    } })));
+  return box;
+}
+let loadT;
+async function load() {
+  setHint();
+  if (!token || map.getZoom() < MINZ) { pins = []; draw(); return; }
+  const b = map.getBounds();
+  try {
+    const r = await api('GET', '/pins?south=' + b.getSouth() + '&west=' + b.getWest() + '&north=' + b.getNorth() + '&east=' + b.getEast());
+    pins = r.pins; draw();
+  } catch (e) { if (e.code === 'too_wide') { pins = []; draw(); } }
+}
+map.on('moveend', () => { clearTimeout(loadT); loadT = setTimeout(load, 400); });
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+
+/* ---------- my location (only when tapped) ---------- */
+let here = null;
+function locate(cb) {
+  if (!navigator.geolocation) return toast('Your phone cannot share location.');
+  navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
+    () => toast('Could not get your location. You can still move the map by hand.'), { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+}
+$('#locBtn').onclick = () => locate(p => map.setView([p.lat, p.lng], 15));
+
+/* ---------- report flow ---------- */
+let cat = null, tagSel = new Set();
+function renderChips() {
+  const c = $('#chips'); c.replaceChildren();
+  Object.entries(CATS).forEach(([k, [em, l]]) => c.append(h('button', { class: 'chip' + (cat === k ? ' on' : ''), onclick: () => { cat = k; renderChips(); $('#place').disabled = false; } },
+    h('span', { class: 'e', text: em }), l)));
+  const t = $('#tags'); t.replaceChildren();
+  Object.entries(TAGS).forEach(([k, l]) => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); renderChips(); } }, l)));
+}
+function openReport() {
+  cat = null; tagSel = new Set(); showErr('#serr', ''); $('#place').disabled = true; renderChips();
+  if (map.getZoom() < 14) map.setZoom(15);
+  $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
+}
+function closeReport() { $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
+$('#fab').onclick = () => { if (!token) return showWelcome(); if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); openReport(); };
+$('#cancel').onclick = closeReport;
+async function sendPin() {
+  // the crosshair sits in the visible top half (the sheet covers the centre), so read the spot from it
+  const cr = $('#cross').getBoundingClientRect(), mr = $('#map').getBoundingClientRect();
+  const c = map.containerPointToLatLng(L.point(cr.left + cr.width / 2 - mr.left, cr.top + cr.height / 2 - mr.top));
+  $('#place').disabled = true;
+  try {
+    const r = await api('POST', '/pins', { category: cat, lat: c.lat, lng: c.lng, tags: [...tagSel] });
+    closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.'); load();
+  } catch (e) {
+    $('#place').disabled = false;
+    showErr('#serr', e.code === 'out_of_area' ? 'Mpimpa Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
+  }
+}
+$('#place').onclick = () => {
+  if (!cat) return;
+  if (URGENT.includes(cat)) { $('#sheet').hidden = true; $('#danger').hidden = false; } else sendPin();
+};
+$('#dangerOk').onclick = () => { $('#danger').hidden = true; $('#sheet').hidden = false; sendPin(); };
+
+/* ---------- nearby alerts (page must be open) ---------- */
+let alertCfg = { on: false, km: 2 };
+try { alertCfg = Object.assign(alertCfg, JSON.parse(store.get('mp_alert') || '{}')); } catch (_) {}
+const seen = new Set(); let seeded = false, alertT = null;
+function dist(a, b, c, d) {
+  const R = 6371, rad = x => x * Math.PI / 180, dl = rad(c - a), dn = rad(d - b);
+  const x = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+async function alertPoll() {
+  if (!alertCfg.on || !token) return;
+  locate(async p => {
+    const dLat = alertCfg.km / 111, dLng = alertCfg.km / (111 * Math.cos(p.lat * Math.PI / 180));
+    try {
+      const r = await api('GET', '/pins?south=' + (p.lat - dLat) + '&west=' + (p.lng - dLng) + '&north=' + (p.lat + dLat) + '&east=' + (p.lng + dLng));
+      r.pins.filter(x => dist(p.lat, p.lng, x.lat, x.lng) <= alertCfg.km && !x.mine).forEach(x => {
+        if (seen.has(x.id)) return; seen.add(x.id);
+        if (!seeded) return;
+        const msg = (CATS[x.category] || [])[0] + ' ' + (CATS[x.category] || [])[1] + ' reported near you';
+        toast(msg);
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mpimpa Map', { body: msg }); } catch (_) {}
+      });
+      seeded = true;
+    } catch (_) {}
+  });
+}
+function renderAlert() {
+  $('#alertBtn').classList.toggle('on', alertCfg.on);
+  $('#alertToggle').textContent = alertCfg.on ? 'Turn off alerts' : 'Turn on alerts';
+  const r = $('#radius'); r.replaceChildren();
+  [1, 2, 5, 10].forEach(k => r.append(h('button', { class: 'tag' + (alertCfg.km === k ? ' on' : ''), text: k + ' km', onclick: () => { alertCfg.km = k; store.set('mp_alert', JSON.stringify(alertCfg)); seeded = false; seen.clear(); renderAlert(); } })));
+}
+function runAlerts() { clearInterval(alertT); if (alertCfg.on) { alertPoll(); alertT = setInterval(alertPoll, 90000); } }
+$('#alertBtn').onclick = () => { renderAlert(); $('#alertSheet').hidden = false; };
+$('#alertClose').onclick = () => { $('#alertSheet').hidden = true; };
+$('#alertToggle').onclick = async () => {
+  alertCfg.on = !alertCfg.on; seeded = false; seen.clear(); store.set('mp_alert', JSON.stringify(alertCfg));
+  if (alertCfg.on) { try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (_) {} }
+  renderAlert(); runAlerts(); $('#alertSheet').hidden = true;
+  toast(alertCfg.on ? 'Alerts on within ' + alertCfg.km + ' km while this page is open.' : 'Alerts off.');
+};
+
+/* ---------- start ---------- */
+if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); } else showWelcome();
+setHint(); load();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

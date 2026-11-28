@@ -1,4 +1,5 @@
 // Mpimpa API (build 002): Cloudflare Pages Functions + D1 + R2.
+import { handleMap, handleMapAdmin } from '../_lib/map.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
 
 const CATS = ['drugs','trafficking','fake_docs','corrupt_police','corrupt_govt','building_hijack','violent_crime','gbv_sexual','child_protection','cover_up','illegal_trading','other'];
@@ -59,6 +60,8 @@ async function readJson(request, max = 20000) {
     return o && typeof o === 'object' ? o : null;
   } catch (_) { return null; }
 }
+
+const H = { json, fail, readJson, hmac, hex, timingEq };
 
 /* ---------- public: submit a tip (multipart: fields + up to 3 jpeg photos) ---------- */
 async function submitTip(request, env) {
@@ -214,6 +217,7 @@ async function admin(request, env, sub, method) {
 
   if (sub === '/logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   if (sub === '/me' && method === 'GET') return json({ email: me.email, role: me.role });
+  if (sub.startsWith('/map/')) return handleMapAdmin(request, env, sub.slice(4), method, H);
 
   if (sub === '/tips' && method === 'GET') {
     const f = url.searchParams.get('status') || 'open';
@@ -297,6 +301,7 @@ export async function onRequest({ request, env, params }) {
     if (path === '/tips' && m === 'POST') return await submitTip(request, env);
     if (path === '/check' && m === 'POST') return await checkTip(request, env);
     if (path === '/message' && m === 'POST') return await reporterMessage(request, env);
+    if (path.startsWith('/map/')) return await handleMap(request, env, path.slice(4), H);
     if (path.startsWith('/admin/')) return await admin(request, env, path.slice(6), m);
     return fail('not_found', 404);
   } catch (e) {
