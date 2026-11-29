@@ -3,96 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#0A1812">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Mpimpa</title>
+<meta name="description" content="Speak up. Stay unseen. Report what you know, quietly.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mpimpa">
+<meta property="og:description" content="Speak up. Stay unseen. Report what you know, quietly.">
+<meta property="og:image" content="https://mpimpa.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="ui.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>
-:root{--bg:#0b0d10;--card:#151a20;--card2:#1c232c;--line:#2a323c;--tx:#f7f5f0;--mut:#a3adb8;--green:#007749;--gold:#ffb81c;--red:#de3831;--blue:#3a63ff;--navy:#002395}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--tx);font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(800px 420px at 100% -8%,#00774940,transparent 62%),radial-gradient(640px 360px at -12% 6%,#de383124,transparent 60%),var(--bg)}
-button,input,select,textarea{font:inherit;color:inherit}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 6px;max-width:640px;margin:0 auto;width:100%}
-.logo{display:flex;align-items:center;gap:9px;color:var(--tx);text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.3px;line-height:1.05}
-.logo small{display:block;font-weight:600;font-size:11px;color:var(--mut);letter-spacing:0;margin-top:2px}
-.mark{width:36px;height:36px;border-radius:11px;display:block;flex:none;box-shadow:0 2px 10px #0009}
-.hdr-r,.row{display:flex;gap:6px;align-items:center}
-select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;font-size:14px}
-.ic{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700;color:var(--tx);text-decoration:none;cursor:pointer;line-height:1.2}
-.ic.on{border-color:var(--gold);color:var(--gold)}
-.ic.x{padding:8px 11px;color:var(--mut)}
-.btn{background:linear-gradient(135deg,var(--gold),#ffd36a);color:#1b1500;border:0;border-radius:16px;padding:15px;font-weight:800;width:100%;margin-top:12px;box-shadow:0 6px 18px #ffb81c2e;cursor:pointer}
-.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:700;box-shadow:none}
-.btn[disabled]{opacity:.55}
-.note{font-size:13px;color:var(--mut);margin-top:6px}
-.err{background:#3a1416;border:1px solid #6b2226;color:#ffd0d2;border-radius:12px;padding:10px;margin-top:12px;font-size:14px}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#10151bf2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:80%;overflow:auto;box-shadow:0 -10px 30px #000a}
-.sheet h3{margin:0 0 8px;font-size:18px}
-#emerg{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-#emerg span{color:var(--mut);font-size:14px}
-#emerg a{display:block;text-align:center;text-decoration:none;color:var(--tx);font-weight:800;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:14px;padding:13px}
-body.veil>*{visibility:hidden}
-body.veil{background:#0b0d10}
-[hidden]{display:none!important}
-
-.hero{position:relative;overflow:hidden;margin:10px auto 4px;width:calc(100% - 28px);max-width:612px;padding:24px 20px 26px;border-radius:26px;background:linear-gradient(135deg,#007749 0%,#0a4a35 50%,#10161b 100%);border:1px solid #ffffff22}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--green) 0 25%,var(--gold) 25% 50%,var(--red) 50% 75%,var(--navy) 75%)}
-.hero h1{margin:0 0 8px;font-size:31px;line-height:1.06;font-weight:800;letter-spacing:-.6px;max-width:68%}
-.hero p{margin:0;font-size:14px;color:#d6efe2;max-width:72%}
-.flagY{position:absolute;right:-16px;top:12px;width:132px;height:132px;border-radius:24px;transform:rotate(9deg);box-shadow:0 10px 26px #0009;border:3px solid #ffffffcc}
-.tabs{display:flex;gap:8px;padding:12px 14px 0;max-width:640px;margin:0 auto}
-.tabs button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:11px;color:var(--mut);font-weight:800;cursor:pointer}
-.tabs button.on{background:var(--gold);border-color:var(--gold);color:#1b1500}
-main{padding:14px;max-width:640px;margin:0 auto}
-h2{font-size:19px;margin:20px 0 10px;letter-spacing:-.2px}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.chip{--c:var(--gold);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:16px;padding:11px 10px;text-align:left;display:flex;gap:10px;align-items:center;min-height:62px;cursor:pointer}
-.chip .e{font-size:22px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ffffff0f;flex:none}
-.chip span.l{font-size:14px;line-height:1.2}
-.chip.on{background:var(--card2);box-shadow:inset 0 0 0 2px var(--c)}
-label{display:block;margin:14px 0 5px;color:var(--mut);font-size:14px}
-input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
-textarea{min-height:140px;resize:vertical}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.th{position:relative;width:78px;height:78px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.th img{width:100%;height:100%;object-fit:cover}
-.th button{position:absolute;top:2px;right:2px;background:#000a;border:0;color:#fff;border-radius:50%;width:24px;height:24px}
-.cb{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:var(--tx);font-size:14px}
-.cb input{margin-top:4px;width:20px;height:20px;flex:none;accent-color:var(--green)}
-.code{font:800 28px/1.2 ui-monospace,Menlo,Consolas,monospace;background:linear-gradient(135deg,#0b2a20,#151a20);border:2px dashed var(--gold);border-radius:20px;padding:22px 10px;text-align:center;letter-spacing:1px;margin:14px 0;word-break:break-all;user-select:all}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-.msg{padding:9px 12px;border-radius:14px;margin-top:8px;max-width:90%}
-.msg.me{background:#0f3a2a;margin-left:auto}.msg.them{background:#232a36}
-.msg b{font-size:12px;color:var(--mut);display:block}
-.msg p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
-.status{font-weight:800;color:var(--gold);font-size:19px}
-details{margin-top:24px;color:var(--mut);font-size:14px}
-details summary{cursor:pointer;color:var(--tx);font-weight:700}
-details li{margin:6px 0}
-</style>
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="./" aria-label="Mpimpa"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="50" fill="#DE3831"/><rect y="50" width="100" height="50" fill="#002395"/><path d="M0 0L38 50H100M0 100L38 50" stroke="#fff" stroke-width="26" fill="none"/><path d="M0 0L38 50H100M0 100L38 50" stroke="#007749" stroke-width="16" fill="none"/><path d="M0 14L31 50L0 86Z" fill="#FFB81C"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg><span>Mpimpa</span></a>
-  <div class="hdr-r">
+  <a class="logo" href="./" aria-label="Mpimpa"><span class="mark" data-mark></span><span>Mpimpa</span></a>
+  <nav class="nav">
     <select id="lang" aria-label="Language">
       <option value="en">EN</option><option value="zu">ZU</option><option value="xh">XH</option><option value="af">AF</option><option value="st">ST</option>
     </select>
-    <a class="ic" href="map.html" data-i="mapLink"></a>
-    <button class="ic" id="helpBtn" data-i="help"></button>
-    <button class="ic x" id="exit" aria-label="Close">✕</button>
-  </div>
+    <a class="nb" href="map.html" data-i="mapLink"></a>
+    <button class="nb" id="helpBtn" data-i="help"></button>
+    <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
+  </nav>
 </header>
 <section class="hero">
   <h1 data-i="tagline"></h1>
   <p data-i="heroSub"></p>
-  <svg class="flagY" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="50" fill="#DE3831"/><rect y="50" width="100" height="50" fill="#002395"/><path d="M0 0L38 50H100M0 100L38 50" stroke="#fff" stroke-width="26" fill="none"/><path d="M0 0L38 50H100M0 100L38 50" stroke="#007749" stroke-width="16" fill="none"/><path d="M0 14L31 50L0 86Z" fill="#FFB81C"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>
+  <button class="share" id="shareBtn"><span data-ico="share" data-size="18"></span><span id="shareLbl" data-i="share"></span></button>
 </section>
+<div class="band" data-band aria-hidden="true"></div>
 <nav class="tabs">
   <button id="tab-report" class="on" data-i="tabReport"></button>
   <button id="tab-check" data-i="tabCheck"></button>
@@ -100,15 +43,16 @@ details li{margin:6px 0}
 <main>
   <section id="v-report">
     <h2 data-i="step1"></h2>
-    <div class="chips" id="chips"></div>
+    <div class="cats" id="chips" role="radiogroup"></div>
     <h2 data-i="step2"></h2>
     <textarea id="desc" maxlength="4000" data-ph="descPh"></textarea>
+    <label data-i="whenLbl"></label>
+    <div class="two"><input type="date" id="wdate" aria-label="Date"><input type="time" id="wtime" aria-label="Time"></div>
+    <div class="tags" id="freq"></div>
     <label for="area" data-i="area"></label>
     <input type="text" id="area" maxlength="200" autocomplete="off">
     <label for="addr" data-i="address"></label>
     <input type="text" id="addr" maxlength="300" autocomplete="off">
-    <label for="when" data-i="when"></label>
-    <input type="text" id="when" maxlength="200" autocomplete="off">
     <label data-i="photos"></label>
     <input type="file" id="file" accept="image/*" multiple>
     <div class="note" data-i="photosNote"></div>
@@ -123,6 +67,9 @@ details li{margin:6px 0}
     <p data-i="doneBody"></p>
     <div class="code" id="codeOut"></div>
     <button class="btn sec" id="copy" data-i="copy"></button>
+    <h2 data-i="refTitle"></h2>
+    <div class="ref"><span data-i="refLbl"></span><b id="refOut"></b></div>
+    <p class="note" data-i="refNote"></p>
     <button class="btn" id="again" data-i="newTip"></button>
   </section>
 
@@ -133,6 +80,7 @@ details li{margin:6px 0}
     <div class="err" id="cerr" hidden></div>
     <div id="tipbox" hidden>
       <div class="box">
+        <div class="note" id="tipRef"></div>
         <div class="note" data-i="statusLbl"></div>
         <div class="status" id="tipStatus"></div>
         <p id="tipReply"></p>
@@ -153,6 +101,7 @@ details li{margin:6px 0}
       <li data-i="priv4"></li>
     </ul>
   </details>
+  <p class="ver" data-ver></p>
 </main>
 
 <div class="sheet" id="helpSheet" hidden>
@@ -162,15 +111,16 @@ details li{margin:6px 0}
   <button class="btn sec" id="helpClose" data-i="close"></button>
 </div>
 
+<script src="ui.js"></script>
 <script>
 const CATS = [
-  ['drugs','💊'],['trafficking','⛓️'],['fake_docs','📄'],['corrupt_police','🚔'],
-  ['corrupt_govt','🏛️'],['building_hijack','🏢'],['violent_crime','🚗'],['gbv_sexual','🛑'],
-  ['child_protection','🧒'],['cover_up','🤐'],['illegal_trading','🛒'],['other','❗']
+  ['drugs','pill'],['trafficking','link'],['fake_docs','doc'],['corrupt_police','shield'],
+  ['corrupt_govt','landmark'],['building_hijack','building'],['violent_crime','car'],['gbv_sexual','alert8'],
+  ['child_protection','book'],['cover_up','eyeoff'],['illegal_trading','bag'],['other','help']
 ];
 
 const T = {
-en:{tagline:'Speak up. Stay unseen.',heroSub:'See something in your community? Say it quietly. No name, no phone number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
+en:{tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Mpimpa',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
  step1:'What are you reporting?',step2:'What happened?',
  descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
  area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
@@ -251,7 +201,7 @@ function renderEmerg() {
   const e = $('#emerg');
   e.replaceChildren();
   const s = document.createElement('span');
-  s.textContent = '🆘 ' + t('emergLbl');
+  s.textContent = t('emergLbl');
   e.append(s);
   [['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].forEach(([lbl, num]) => {
     const a = document.createElement('a');
@@ -263,18 +213,34 @@ function renderEmerg() {
 function renderChips() {
   const c = $('#chips');
   c.replaceChildren();
-  const PAL = ['#007749', '#ffb81c', '#de3831', '#3a63ff'];
-  CATS.forEach(([k, em], i) => {
+  CATS.forEach(([k, ic]) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.style.setProperty('--c', PAL[i % 4]);
-    b.className = 'chip' + (cat === k ? ' on' : '');
-    const e = document.createElement('span'); e.className = 'e'; e.textContent = em;
+    b.className = 'cat' + (cat === k ? ' on' : '');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(cat === k));
     const l = document.createElement('span'); l.className = 'l'; l.textContent = t('cat_' + k);
-    b.append(e, l);
+    b.append(MP.el(ic, 20, 'ico'), l, MP.el('check', 13, 'radio'));
     b.onclick = () => { cat = k; renderChips(); };
     c.append(b);
   });
+}
+let freq = null;
+function renderFreq() {
+  const f = $('#freq');
+  f.replaceChildren();
+  ['once', 'repeated', 'ongoing'].forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tag' + (freq === k ? ' on' : ''); b.textContent = t('freq_' + k);
+    b.onclick = () => { freq = freq === k ? null : k; renderFreq(); };
+    f.append(b);
+  });
+}
+function today() { return new Date().toLocaleDateString('en-CA'); }
+function setDate() { const d = $('#wdate'); d.max = today(); d.value = today(); $('#wtime').value = ''; }
+function whenText() {
+  const when = [$('#wdate').value, $('#wtime').value].filter(Boolean).join(' ');
+  return [when, freq === 'once' ? 'once-off' : freq].filter(Boolean).join(', ');
 }
 function applyLang() {
   document.documentElement.lang = lang;
@@ -282,6 +248,7 @@ function applyLang() {
   document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
   $('#lang').value = lang;
   renderChips();
+  renderFreq();
   renderEmerg();
   if (activeCode && !$('#tipbox').hidden && lastData) showTip(lastData);
 }
@@ -372,7 +339,7 @@ $('#submit').onclick = async () => {
     const nonce = await pow(desc, ts);
     const fd = new FormData();
     fd.set('category', cat); fd.set('description', desc); fd.set('area', $('#area').value);
-    fd.set('address', $('#addr').value); fd.set('when', $('#when').value); fd.set('lang', lang);
+    fd.set('address', $('#addr').value); fd.set('when', whenText()); fd.set('lang', lang);
     fd.set('ts', ts); fd.set('nonce', nonce);
     photos.forEach((p, i) => fd.append('photos', p.blob, 'p' + i + '.jpg'));
     const res = await api('tips', fd);
@@ -380,6 +347,7 @@ $('#submit').onclick = async () => {
     if (typeof code !== 'string') throw new Error('bad');
     lastCode = code;
     $('#codeOut').textContent = code;
+    $('#refOut').textContent = (res && res.ref) || '';
     resetForm();
     view('done');
     window.scrollTo(0, 0);
@@ -391,7 +359,8 @@ $('#submit').onclick = async () => {
 };
 function resetForm() {
   cat = null;
-  ['#desc', '#area', '#addr', '#when'].forEach(s => { $(s).value = ''; });
+  ['#desc', '#area', '#addr'].forEach(s => { $(s).value = ''; });
+  freq = null; setDate(); renderFreq();
   $('#confirm').checked = false;
   photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
   renderChips();
@@ -406,6 +375,7 @@ let lastData = null;
 function showTip(d) {
   lastData = d;
   $('#tipbox').hidden = false;
+  $('#tipRef').textContent = d.ref ? t('refTitle') + ' ' + d.ref : '';
   $('#tipStatus').textContent = t('st_' + d.status);
   $('#tipReply').textContent = d.reply || '';
   const th = $('#thread');
@@ -460,6 +430,12 @@ $('#helpBtn').onclick = () => { $('#helpSheet').hidden = false; };
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 // hide the screen content when the app is switched away from, so app-switcher previews show nothing
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
+$('#shareBtn').onclick = async () => {
+  const r = await MP.share({ title: 'Mpimpa', text: t('tagline'), url: location.origin + '/' });
+  if (r === 'copied') { $('#shareLbl').textContent = t('linkCopied'); setTimeout(() => { $('#shareLbl').textContent = t('share'); }, 1800); }
+};
+MP.fill();
+setDate();
 applyLang();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

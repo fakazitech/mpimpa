@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#0A1812">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Mpimpa</title>
@@ -11,92 +11,33 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<style>
-:root{--bg:#0b0d10;--card:#151a20;--card2:#1c232c;--line:#2a323c;--tx:#f7f5f0;--mut:#a3adb8;--green:#007749;--gold:#ffb81c;--red:#de3831;--blue:#3a63ff;--navy:#002395}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--tx);font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(800px 420px at 100% -8%,#00774940,transparent 62%),radial-gradient(640px 360px at -12% 6%,#de383124,transparent 60%),var(--bg)}
-button,input,select,textarea{font:inherit;color:inherit}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 6px;max-width:640px;margin:0 auto;width:100%}
-.logo{display:flex;align-items:center;gap:9px;color:var(--tx);text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.3px;line-height:1.05}
-.logo small{display:block;font-weight:600;font-size:11px;color:var(--mut);letter-spacing:0;margin-top:2px}
-.mark{width:36px;height:36px;border-radius:11px;display:block;flex:none;box-shadow:0 2px 10px #0009}
-.hdr-r,.row{display:flex;gap:6px;align-items:center}
-select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;font-size:14px}
-.ic{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700;color:var(--tx);text-decoration:none;cursor:pointer;line-height:1.2}
-.ic.on{border-color:var(--gold);color:var(--gold)}
-.ic.x{padding:8px 11px;color:var(--mut)}
-.btn{background:linear-gradient(135deg,var(--gold),#ffd36a);color:#1b1500;border:0;border-radius:16px;padding:15px;font-weight:800;width:100%;margin-top:12px;box-shadow:0 6px 18px #ffb81c2e;cursor:pointer}
-.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:700;box-shadow:none}
-.btn[disabled]{opacity:.55}
-.note{font-size:13px;color:var(--mut);margin-top:6px}
-.err{background:#3a1416;border:1px solid #6b2226;color:#ffd0d2;border-radius:12px;padding:10px;margin-top:12px;font-size:14px}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#10151bf2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:80%;overflow:auto;box-shadow:0 -10px 30px #000a}
-.sheet h3{margin:0 0 8px;font-size:18px}
-#emerg{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-#emerg span{color:var(--mut);font-size:14px}
-#emerg a{display:block;text-align:center;text-decoration:none;color:var(--tx);font-weight:800;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:14px;padding:13px}
-body.veil>*{visibility:hidden}
-body.veil{background:#0b0d10}
-[hidden]{display:none!important}
-
-html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column}
-#wrap{position:relative;flex:1;min-height:0}
-#map{position:absolute;inset:0;background:#0e1217}
-.leaflet-container{font:inherit}
-.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.92) saturate(.55)}
-.cross{position:absolute;left:50%;top:27%;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid var(--gold);border-radius:50%;pointer-events:none;z-index:500;display:none;box-shadow:0 0 0 2px #0008}
-.cross::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--gold);border-radius:50%}
-.hint{position:absolute;left:12px;right:12px;top:10px;z-index:600;background:#10151bee;border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13px;text-align:center}
-.fab{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:600;background:linear-gradient(135deg,var(--gold),#ffd36a);color:#1b1500;border:0;border-radius:999px;padding:15px 22px;font-weight:800;font-size:16px;box-shadow:0 8px 22px #000a}
-.loc{position:absolute;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:600;width:50px;height:50px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px;box-shadow:0 8px 22px #0008}
-.pin{--c:var(--gold);display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#12171d;border:3px solid var(--c);font-size:17px;box-shadow:0 2px 8px #000b}
-.pin.conf{box-shadow:0 0 0 4px #ffffff33,0 2px 8px #000b}
-.pin.mine{border-style:dashed}
-.sheet{position:absolute}
-.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;font-size:12px;line-height:1.2;cursor:pointer}
-.chip .e{display:block;font-size:22px}
-.chip.on{background:var(--card2);box-shadow:inset 0 0 0 2px var(--gold)}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.tag{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
-.tag.on{border-color:var(--gold);color:var(--gold)}
-.toast{position:absolute;left:12px;right:12px;top:12px;z-index:950;background:linear-gradient(135deg,var(--gold),#ffd36a);color:#1b1500;font-weight:800;border-radius:16px;padding:11px 14px;box-shadow:0 8px 22px #000a}
-.pop b{display:block;font-size:15px}
-.pop .m{color:#555;font-size:12px;margin:2px 0 6px}
-.pop .st{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:#e8e8e8;color:#333}
-.pop .st.c{background:#de3831;color:#fff}
-.pop .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.pop button{border:1px solid #bbb;background:#f6f6f6;color:#222;border-radius:10px;padding:7px 10px;font-size:13px}
-.pop button.sel{background:#ffb81c;border-color:#ffb81c}
-.leaflet-popup-content-wrapper{border-radius:16px}
-.leaflet-popup-content{margin:12px 14px}
-</style>
+<link rel="stylesheet" href="ui.css">
 </head>
-<body>
-<div class="top">
-  <a class="logo" href="./" aria-label="Mpimpa"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="50" fill="#DE3831"/><rect y="50" width="100" height="50" fill="#002395"/><path d="M0 0L38 50H100M0 100L38 50" stroke="#fff" stroke-width="26" fill="none"/><path d="M0 0L38 50H100M0 100L38 50" stroke="#007749" stroke-width="16" fill="none"/><path d="M0 14L31 50L0 86Z" fill="#FFB81C"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg><span>Mpimpa<small id="who">Around you</small></span></a>
-  <div class="row">
-    <button class="ic" id="alertBtn" aria-label="Alerts">🔔</button>
-    <a class="ic" href="./">Tip</a>
-    <button class="ic" id="helpBtn">Help</button>
-    <button class="ic x" id="exit" aria-label="Close">✕</button>
-  </div>
+<body class="map">
+<div class="top wide">
+  <a class="logo" href="./" aria-label="Mpimpa"><span class="mark" data-mark></span><span class="wm">Mpimpa<small id="who">Around you</small></span></a>
+  <nav class="nav">
+    <button class="nb sq" id="alertBtn" aria-label="Alerts" data-ico="bell"></button>
+    <a class="nb" href="./">Tip</a>
+    <button class="nb" id="helpBtn">Help</button>
+    <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
+  </nav>
 </div>
 <div id="wrap">
   <div id="map"></div>
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint" hidden></div>
   <div class="toast" id="toast" hidden></div>
-  <button class="loc" id="locBtn" aria-label="Find me">📍</button>
-  <button class="fab" id="fab">+ Post</button>
+  <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
+  <button class="fab" id="fab"></button>
 
   <div class="sheet" id="helpSheet" hidden>
     <h3>Need help right now?</h3>
     <div id="emerg"></div>
     <p class="note">Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
+    <button class="btn sec" id="shareApp">Share Mpimpa</button>
     <button class="btn sec" id="helpClose">Close</button>
+    <p class="ver" data-ver></p>
   </div>
 
   <div class="sheet" id="welcome" hidden>
@@ -120,7 +61,7 @@ body{display:flex;flex-direction:column}
   <div class="sheet" id="danger" hidden>
     <h3>Is anyone in danger right now?</h3>
     <p style="margin:0 0 8px">Call the police first. This map is not an emergency service and nobody is watching it live.</p>
-    <a class="btn" style="display:block;text-align:center;text-decoration:none;background:var(--red);color:#fff" href="tel:10111">Call SAPS 10111</a>
+    <a class="btn red" href="tel:10111">Call SAPS 10111</a>
     <button class="btn sec" id="dangerOk">No, continue with the report</button>
   </div>
 
@@ -134,13 +75,15 @@ body{display:flex;flex-direction:column}
 </div>
 
 <script src="vendor/leaflet.js"></script>
+<script src="ui.js"></script>
 <script>
 const CATS = {
-  break_in:['🏠','Break-in'], hijacking:['🚗','Hijacking'], robbery:['🚨','Robbery'], suspicious:['👀','Suspicious activity'],
-  gbv_response:['🛑','GBV: help needed'], hazard:['⚠️','Hazard'], outage:['💡','Power / water outage'], roadblock:['🚧','Road block'], fire:['🔥','Fire']
+  break_in:['house','Break-in'], hijacking:['car','Hijacking'], robbery:['siren','Robbery'], suspicious:['eye','Suspicious activity'],
+  gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], fire:['flame','Fire']
 };
 const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called' };
-const CATC = { break_in: '#de3831', hijacking: '#de3831', robbery: '#de3831', suspicious: '#ffb81c', gbv_response: '#3a63ff', hazard: '#ffb81c', outage: '#3a63ff', roadblock: '#00a86b', fire: '#de3831' };
+const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31' };
+const DARKPIN = ['suspicious', 'hazard'];
 const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
 const $ = s => document.querySelector(s);
 
@@ -164,7 +107,7 @@ function ago(ms) {
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
 function showErr(id, msg) { const e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
-$('#emerg').append(h('span', { text: '🆘 In danger? Call' }),
+$('#emerg').append(h('span', { text: 'In danger? Call' }),
   ...[['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].map(([l, n]) => h('a', { href: 'tel:' + n, text: l })));
 $('#exit').onclick = () => { document.body.replaceChildren(); location.replace('https://www.google.co.za/'); };
 
@@ -209,6 +152,7 @@ $('#joinBtn').onclick = async () => {
 
 /* ---------- map ---------- */
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-28.5, 24.5], 6);
+map.attributionControl.setPrefix('Leaflet');
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
 const layer = L.layerGroup().addTo(map);
 let pins = [];
@@ -217,29 +161,41 @@ const MINZ = 12;
 function setHint() {
   const hnt = $('#hint');
   if (!token) { hnt.hidden = true; return; }
-  if (map.getZoom() < MINZ) { hnt.textContent = 'Zoom in or tap 📍 to see pins near you.'; hnt.hidden = false; } else hnt.hidden = true;
+  if (map.getZoom() < MINZ) { hnt.textContent = 'Zoom in or tap the locate button to see pins near you.'; hnt.hidden = false; } else hnt.hidden = true;
 }
 function draw() {
   layer.clearLayers();
   pins.forEach(p => {
-    const [em, label] = CATS[p.category] || ['❗', p.category];
-    L.circle([p.lat, p.lng], { radius: 110, color: CATC[p.category] || '#ffb81c', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
-    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + '" style="--c:' + (CATC[p.category] || '#ffb81c') + '">' + em + '</div>' });
+    const [em, label] = CATS[p.category] || ['help', p.category];
+    L.circle([p.lat, p.lng], { radius: 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
+    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
     L.marker([p.lat, p.lng], { icon }).addTo(layer).bindPopup(() => popup(p, label));
   });
 }
+function whenStr(ms) {
+  const d = new Date(ms), hm = d.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return d.toDateString() === new Date().toDateString() ? 'Today ' + hm : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }) + ' ' + hm;
+}
 function popup(p, label) {
-  const box = h('div', { class: 'pop' }, h('b', { text: (CATS[p.category] || [])[0] + ' ' + label }),
-    h('div', { class: 'm', text: ago(p.created_at) + ' · area of ~150 m' }),
+  const [ic] = CATS[p.category] || ['help'];
+  const ref = MP.refOf('MAP', p.id);
+  const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
+    h('div', { class: 'm', text: whenStr(p.created_at) + ' (' + ago(p.created_at) + '), area of ~150 m' }),
     h('span', { class: 'st' + (p.confirmed ? ' c' : ''), text: p.confirmed ? 'Confirmed by ' + p.confirms + ' people' : 'Unconfirmed' }));
-  if (p.tags.length) box.append(h('div', { class: 'm', text: p.tags.map(t => TAGS[t]).join(' · ') }));
-  if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' })); return box; }
+  if (p.tags.length) box.append(h('div', { class: 'm', text: p.tags.map(t => TAGS[t]).join(', ') }));
+  box.append(h('div', { class: 'm ref2', text: ref }));
+  const shareBtn = h('button', { text: 'Share', onclick: async () => {
+    const url = location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
+    const r = await MP.share({ title: 'Mpimpa Map', text: label + ' reported nearby (' + ref + ')', url });
+    if (r === 'copied') toast('Link copied.');
+  } });
+  if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' }, shareBtn)); return box; }
   const act = (v, text) => h('button', { class: p.my_vote === v ? 'sel' : '', text, onclick: async () => {
     try { await api('POST', '/pins/' + p.id + '/vote', { v }); map.closePopup(); load(); toast('Thanks. That helps your neighbours.'); }
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
   } });
-  box.append(h('div', { class: 'acts' }, act('confirm', '✔ Still there'), act('gone', '✖ Not there'),
-    h('button', { text: '⚑ Report', onclick: async () => {
+  box.append(h('div', { class: 'acts' }, act('confirm', 'Still there'), act('gone', 'Not there'), shareBtn,
+    h('button', { text: 'Report', onclick: async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
     } })));
@@ -271,8 +227,8 @@ $('#locBtn').onclick = () => locate(p => map.setView([p.lat, p.lng], 15));
 let cat = null, tagSel = new Set();
 function renderChips() {
   const c = $('#chips'); c.replaceChildren();
-  Object.entries(CATS).forEach(([k, [em, l]]) => c.append(h('button', { class: 'chip' + (cat === k ? ' on' : ''), onclick: () => { cat = k; renderChips(); $('#place').disabled = false; } },
-    h('span', { class: 'e', text: em }), l)));
+  Object.entries(CATS).forEach(([k, [em, l]]) => c.append(h('button', { class: 'mchip' + (cat === k ? ' on' : ''), onclick: () => { cat = k; renderChips(); $('#place').disabled = false; } },
+    MP.el(em, 22, 'e'), l)));
   const t = $('#tags'); t.replaceChildren();
   Object.entries(TAGS).forEach(([k, l]) => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); renderChips(); } }, l)));
 }
@@ -321,7 +277,7 @@ async function alertPoll() {
       r.pins.filter(x => dist(p.lat, p.lng, x.lat, x.lng) <= alertCfg.km && !x.mine).forEach(x => {
         if (seen.has(x.id)) return; seen.add(x.id);
         if (!seeded) return;
-        const msg = (CATS[x.category] || [])[0] + ' ' + (CATS[x.category] || [])[1] + ' reported near you';
+        const msg = (CATS[x.category] || [])[1] + ' reported near you';
         toast(msg);
         try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mpimpa Map', { body: msg }); } catch (_) {}
       });
@@ -348,6 +304,16 @@ $('#alertToggle').onclick = async () => {
 $('#helpBtn').onclick = () => { $('#helpSheet').hidden = false; };
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
+
+$('#shareApp').onclick = async () => {
+  const r = await MP.share({ title: 'Mpimpa', text: 'Speak up. Stay unseen.', url: location.origin + '/' });
+  if (r === 'copied') toast('Link copied.');
+};
+MP.fill(); $('#fab').innerHTML = MP.ico('plus', 18) + '<span>Post</span>';
+{ // a shared link opens the map on that spot
+  const m = /^#(-?\d+\.\d+),(-?\d+\.\d+),(\d+)$/.exec(location.hash);
+  if (m && +m[1] < -22 && +m[1] > -35 && +m[2] > 16 && +m[2] < 33) map.setView([+m[1], +m[2]], Math.min(18, Math.max(12, +m[3])));
+}
 
 /* ---------- start ---------- */
 if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); } else showWelcome();

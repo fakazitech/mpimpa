@@ -53,3 +53,6 @@ Open `/map.html`. No new secrets or bindings are needed.
 - Map tiles come from tile.openstreetmap.org, whose usage policy does not allow heavy production traffic. Switch to a paid tile provider before a public launch.
 - A device token in the browser is the only identity. Clearing site data creates a new nickname. This is deliberate, and it means bans are easy to dodge. Budget for active moderation.
 - Map pages are in English only for now.
+
+## Version
+Build 005, version 0.5.0 (set in `public/ui.js`; bump VERSION/BUILD there and the cache name in `public/sw.js`).

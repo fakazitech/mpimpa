@@ -137,6 +137,7 @@ dialog::backdrop{background:#000a}
 </dialog>
 
 <script>
+const MPref = id => 'INC-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
 const CATS = {
   drugs:'Drugs', trafficking:'Human trafficking / exploitation', fake_docs:'Fake documents / sold permits & licences',
   corrupt_police:'Police corruption', corrupt_govt:'Government / municipal corruption', building_hijack:'Building hijacking / evictions',
@@ -225,7 +226,7 @@ async function loadList() {
       h('div', { class: 't' }, h('span', { class: 'pill ' + t.status, text: STATUS[t.status] }),
         t.source === 'helpline' ? h('span', { class: 'pill helpline', text: 'helpline' }) : null,
         CATS[t.category] || t.category),
-      h('div', { class: 'm', text: (t.area || 'no area') + ' · ' + fmt(t.created_at) }))));
+      h('div', { class: 'm', text: MPref(t.id) + ' · ' + (t.area || 'no area') + ' · ' + fmt(t.created_at) }))));
   } catch (_) {
     box.replaceChildren(h('div', { class: 'err', text: 'Could not load tips.' }));
   }
@@ -245,7 +246,7 @@ async function openTip(id) {
   loadList();
 
   d.append(h('h3', { style: 'margin:0 0 4px' }, CATS[t.category] || t.category),
-    h('div', { style: 'color:var(--mut);font-size:13px', text: fmt(t.created_at) + ' · ' + (t.area || 'no area') + ' · lang ' + (t.language || '?') + ' · ' + t.source }));
+    h('div', { style: 'color:var(--mut);font-size:13px', text: MPref(t.id) + ' · ' + fmt(t.created_at) + ' · ' + (t.area || 'no area') + ' · lang ' + (t.language || '?') + ' · ' + t.source }));
   d.append(h('div', { class: 'box' }, h('h4', { text: 'Report' }), h('p', { text: t.description })));
   if (t.address) d.append(h('div', { class: 'box' }, h('h4', { text: 'Address / landmark' }), h('p', { text: t.address })));
   if (t.when_text) d.append(h('div', { class: 'box' }, h('h4', { text: 'When' }), h('p', { text: t.when_text })));
@@ -360,5 +361,6 @@ $('#mClose').onclick = () => dlg3.close();
 
 boot();
 </script>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Mpimpa version 0.5.0, build 005</p>
 </body>
 </html>

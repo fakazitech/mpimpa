@@ -105,13 +105,14 @@ async function submitTip(request, env) {
     }
     const code = newCode();
     const ts = nowMin();
+    const tipId = crypto.randomUUID();
     await env.DB.prepare(
       'INSERT INTO tips (id, code_hash, category, description, area, address, when_text, language, evidence, source, status, created_at, updated_at) ' +
       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'app', 'new', ?, ?)"
-    ).bind(crypto.randomUUID(), await codeHash(env, code), category, description,
+    ).bind(tipId, await codeHash(env, code), category, description,
       clip(g('area'), 200), clip(g('address'), 300), clip(g('when'), 200), g('lang').slice(0, 5),
       JSON.stringify(keys), ts, ts).run();
-    return json({ code });
+    return json({ code, ref: refOf(tipId) });
   } catch (e) {
     for (const k of keys) { try { await env.EVIDENCE.delete(k); } catch (_) {} }
     return fail('server_error', 500);
@@ -119,6 +120,7 @@ async function submitTip(request, env) {
 }
 
 /* ---------- public: check a tip and talk to the screener ---------- */
+const refOf = id => 'INC-' + id.replace(/-/g, '').slice(0, 6).toUpperCase();
 async function findByCode(env, code) {
   return env.DB.prepare('SELECT id, status, public_reply, updated_at FROM tips WHERE code_hash = ?').bind(await codeHash(env, code)).first();
 }
@@ -129,7 +131,7 @@ async function checkTip(request, env) {
   if (!t) return fail('not_found', 404);
   const { results } = await env.DB.prepare('SELECT from_reporter, body, created_at FROM tip_messages WHERE tip_id = ? ORDER BY id').bind(t.id).all();
   return json({
-    status: t.status, reply: t.public_reply, updated_at: t.updated_at,
+    ref: refOf(t.id), status: t.status, reply: t.public_reply, updated_at: t.updated_at,
     messages: results.map(m => ({ from_reporter: !!m.from_reporter, body: m.body, at: m.created_at }))
   });
 }
