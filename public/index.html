@@ -18,30 +18,47 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
-<body data-view="report" data-step="1">
+<body data-view="home" data-step="1">
 <header class="top">
-  <a class="logo" href="./" aria-label="Mpimpa"><span class="mark" data-mark></span><span>Mpimpa</span></a>
+  <a class="logo" href="./#home" aria-label="Mpimpa home"><span class="mark" data-mark></span><span id="pageName">Mpimpa</span></a>
   <nav class="nav">
-    <select id="lang" aria-label="Language">
-      <option value="en">EN</option><option value="zu">ZU</option><option value="xh">XH</option><option value="af">AF</option><option value="st">ST</option>
-    </select>
     <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span data-i="help"></span></button>
     <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
   </nav>
 </header>
-<section class="hero">
-  <h1 data-i="tagline"></h1>
-  <p data-i="heroSub"></p>
-</section>
-<div class="band" data-band aria-hidden="true"></div>
 <main>
-  <section id="v-report">
+  <section class="view" id="v-home">
+    <h1 class="slogan" data-i="tagline"></h1>
+    <p class="sub" data-i="heroSub"></p>
+    <div class="cards">
+      <a class="card gold" href="#report"><span class="ci" data-ico="edit" data-size="28"></span><span><b data-i="tabReport"></b><small data-i="cardReportSub"></small></span></a>
+      <a class="card green" href="map.html"><span class="ci" data-ico="map" data-size="28"></span><span><b data-i="cardMap"></b><small data-i="cardMapSub"></small></span></a>
+      <a class="card blue" href="#check"><span class="ci" data-ico="search" data-size="28"></span><span><b data-i="tabCheck"></b><small data-i="cardCheckSub"></small></span></a>
+    </div>
+    <h2 data-i="howTitle"></h2>
+    <ol class="how">
+      <li><span class="hn">1</span><span><b data-i="how1"></b><small data-i="how1s"></small></span></li>
+      <li><span class="hn">2</span><span><b data-i="how2"></b><small data-i="how2s"></small></span></li>
+      <li><span class="hn">3</span><span><b data-i="how3"></b><small data-i="how3s"></small></span></li>
+    </ol>
+    <details>
+      <summary data-i="privTitle"></summary>
+      <ul>
+        <li data-i="priv1"></li>
+        <li data-i="priv2"></li>
+        <li data-i="priv3"></li>
+        <li data-i="priv4"></li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="view" id="v-report" hidden>
     <div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="note" id="stepLbl" style="margin:0"></p>
 
     <div class="step" id="s1">
       <h2 data-i="step1"></h2>
-      <div class="cats" id="chips" role="radiogroup"></div>
+      <div class="tiles" id="chips" role="radiogroup"></div>
     </div>
 
     <div class="step" id="s2" hidden>
@@ -77,8 +94,9 @@
     </div>
   </section>
 
-  <section id="v-done" hidden>
-    <h2 data-i="doneTitle"></h2>
+  <section class="view" id="v-done" hidden>
+    <div class="okbadge" data-ico="check" data-size="44"></div>
+    <h1 class="ptitle" data-i="doneTitle"></h1>
     <p data-i="doneBody"></p>
     <div class="code" id="codeOut"></div>
     <button class="btn sec" id="copy" data-i="copy"></button>
@@ -88,8 +106,8 @@
     <button class="btn" id="again" data-i="newTip"></button>
   </section>
 
-  <section id="v-check" hidden>
-    <h2 data-i="checkTitle"></h2>
+  <section class="view" id="v-check" hidden>
+    <h2 data-i="checkTitle" style="margin-top:12px"></h2>
     <input type="text" id="codeIn" data-ph="codePh" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
     <button class="btn" id="checkBtn" data-i="check"></button>
     <div class="err" id="cerr" hidden></div>
@@ -109,35 +127,12 @@
     </div>
   </section>
 
-  <details>
-    <summary data-i="privTitle"></summary>
-    <ul>
-      <li data-i="priv1"></li>
-      <li data-i="priv2"></li>
-      <li data-i="priv3"></li>
-      <li data-i="priv4"></li>
-    </ul>
-  </details>
   <p class="legal"><a href="legal.html#privacy" data-i="lPrivacy"></a><a href="legal.html#terms" data-i="lTerms"></a><a href="legal.html#rules" data-i="lRules"></a><a href="legal.html#law" data-i="lLaw"></a></p>
   <p class="ver" data-ver></p>
 </main>
 
-<nav class="dock" aria-label="Main">
-  <button id="tab-report" class="on"><span data-ico="edit" data-size="22"></span><span data-i="dReport"></span></button>
-  <a href="map.html"><span data-ico="map" data-size="22"></span><span data-i="mapLink"></span></a>
-  <button id="tab-check"><span data-ico="search" data-size="22"></span><span data-i="dCheck"></span></button>
-  <button id="shareBtn"><span data-ico="share" data-size="22"></span><span id="shareLbl" data-i="dShare"></span></button>
-</nav>
-
-<div class="sheet" id="helpSheet" hidden>
-  <h3 data-i="helpTitle"></h3>
-  <div id="emerg"></div>
-  <p class="note" data-i="helpNote"></p>
-  <a class="btn sec" href="legal.html" data-i="lLegal"></a>
-  <button class="btn sec" id="helpClose" data-i="close"></button>
-</div>
-
 <script src="ui.js"></script>
+<script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
   ['drugs','pill'],['trafficking','link'],['fake_docs','doc'],['corrupt_police','shield'],
@@ -146,7 +141,7 @@ const CATS = [
 ];
 
 const T = {
-en:{tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Mpimpa',back:'Back',next:'Continue',stepWord:'Step',step3:'Add evidence and send',dReport:'Report',dCheck:'Check',dShare:'Share',nwTitle:'What happens to your tip',nw1:'A screener reads it. We never ask for your name, number or location.',nw2:'Tips that look credible may be passed to the police or another authority. We do not publish tips.',nw3:'You can delete your tip with your private code. Copies already passed to an authority cannot be recalled.',acceptLbl:'By sending you agree to the',lTerms:'Terms',lRules:'Community rules',lPrivacy:'Privacy notice',lLaw:'The law',lLegal:'Legal and privacy',delTip:'Delete my tip',delNote:'Removes your tip, messages and photos from Mpimpa.',delConfirm:'Delete this tip permanently?',deleted:'Your tip was deleted.',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
+en:{tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Mpimpa',dHome:'Home',dMore:'More',langLbl:'Language',textSize:'Text size',cardReportSub:'Tell us what you know. No name needed.',cardMap:'Neighbourhood map',cardMapSub:'See alerts near you and warn others.',cardCheckSub:'Use your private code to read replies.',howTitle:'How it works',how1:'Tell us what you know',how1s:'No name, no number.',how2:'A screener checks it',how2s:'Credible tips go to the authorities.',how3:'You stay unseen',how3s:'We never ask who you are.',back:'Back',next:'Continue',stepWord:'Step',step3:'Add evidence and send',dReport:'Report',dCheck:'Check',dShare:'Share',nwTitle:'What happens to your tip',nw1:'A screener reads it. We never ask for your name, number or location.',nw2:'Tips that look credible may be passed to the police or another authority. We do not publish tips.',nw3:'You can delete your tip with your private code. Copies already passed to an authority cannot be recalled.',acceptLbl:'By sending you agree to the',lTerms:'Terms',lRules:'Community rules',lPrivacy:'Privacy notice',lLaw:'The law',lLegal:'Legal and privacy',delTip:'Delete my tip',delNote:'Removes your tip, messages and photos from Mpimpa.',delConfirm:'Delete this tip permanently?',deleted:'Your tip was deleted.',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
  step1:'What are you reporting?',step2:'What happened?',
  descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
  area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
@@ -239,15 +234,17 @@ function renderEmerg() {
 function renderChips() {
   const c = $('#chips');
   c.replaceChildren();
-  CATS.forEach(([k, ic]) => {
+  const PAL = ['#00A86B', '#FFB612', '#E03C31', '#3D63F5'];
+  CATS.forEach(([k, ic], i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'cat' + (cat === k ? ' on' : '');
+    b.className = 'tile' + (cat === k ? ' on' : '');
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(cat === k));
+    const d = MP.el(ic, 24, 'disc' + (i % 4 === 1 ? ' dk' : '')); d.style.background = PAL[i % 4];
     const l = document.createElement('span'); l.className = 'l'; l.textContent = t('cat_' + k);
-    b.append(MP.el(ic, 20, 'ico'), l, MP.el('check', 13, 'radio'));
-    b.onclick = () => { cat = k; renderChips(); showErr('#err', ''); setTimeout(() => { if (step === 1 && cat === k) { step = 2; renderStep(); window.scrollTo(0, 0); } }, 220); };
+    b.append(d, l);
+    b.onclick = () => { cat = k; renderChips(); showErr('#err', ''); setTimeout(() => { if (step === 1 && cat === k) { step = 2; renderStep(); window.scrollTo(0, 0); } }, 240); };
     c.append(b);
   });
 }
@@ -287,15 +284,28 @@ function applyLang() {
   renderFreq();
   renderStep();
   renderEmerg();
+  setName();
   if (activeCode && !$('#tipbox').hidden && lastData) showTip(lastData);
 }
 function showErr(id, msg) { const e = $(id); e.classList.remove('ok'); e.textContent = msg; e.hidden = !msg; }
+function setName() {
+  const v = document.body.dataset.view;
+  $('#pageName').textContent = v === 'home' ? 'Mpimpa' : t(v === 'check' ? 'tabCheck' : v === 'done' ? 'doneTitle' : 'tabReport');
+}
 function view(name) {
   document.body.dataset.view = name;
-  ['report', 'done', 'check'].forEach(v => { $('#v-' + v).hidden = v !== name; });
-  $('#tab-report').classList.toggle('on', name !== 'check');
-  $('#tab-check').classList.toggle('on', name === 'check');
+  ['home', 'report', 'done', 'check'].forEach(v => { $('#v-' + v).hidden = v !== name; });
+  MP.setActive(name === 'done' ? 'report' : name);
+  setName();
+  window.scrollTo(0, 0);
 }
+function route() {
+  let h = (location.hash || '#home').slice(1);
+  if (!['home', 'report', 'check', 'done'].includes(h)) h = 'home';
+  if (h === 'done' && !lastCode) h = 'report';
+  view(h);
+}
+function go(name) { if (location.hash === '#' + name) route(); else location.hash = '#' + name; }
 
 /* ---------- network ---------- */
 async function api(path, body) {
@@ -384,8 +394,7 @@ async function send() {
     $('#codeOut').textContent = code;
     $('#refOut').textContent = (res && res.ref) || '';
     resetForm();
-    view('done');
-    window.scrollTo(0, 0);
+    go('done');
   } catch (e) {
     showErr('#err', e && e.code === 'invalid_time' ? t('errClock') : fmtErr());
   } finally {
@@ -408,7 +417,7 @@ function resetForm() {
   photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
   renderChips();
 }
-$('#again').onclick = () => { lastCode = ''; $('#codeOut').textContent = ''; view('report'); };
+$('#again').onclick = () => { lastCode = ''; $('#codeOut').textContent = ''; go('report'); };
 $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(lastCode); $('#copy').textContent = t('copied'); setTimeout(() => { $('#copy').textContent = t('copy'); }, 1800); } catch (_) {}
 };
@@ -464,8 +473,6 @@ $('#delBtn').onclick = async () => {
 };
 
 /* ---------- tabs, language, quick exit ---------- */
-$('#tab-report').onclick = () => view(lastCode && !$('#v-done').hidden ? 'done' : 'report');
-$('#tab-check').onclick = () => view('check');
 $('#lang').onchange = e => { lang = e.target.value; applyLang(); };
 function quickExit() {
   try { sessionStorage.clear(); } catch (_) {}
@@ -482,13 +489,11 @@ $('#helpBtn').onclick = () => { $('#helpSheet').hidden = false; };
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 // hide the screen content when the app is switched away from, so app-switcher previews show nothing
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
-$('#shareBtn').onclick = async () => {
-  const r = await MP.share({ title: 'Mpimpa', text: t('tagline'), url: location.origin + '/' });
-  if (r === 'copied') { $('#shareLbl').textContent = t('linkCopied'); setTimeout(() => { $('#shareLbl').textContent = t('dShare'); }, 1800); }
-};
 MP.fill();
 setDate();
 applyLang();
+addEventListener('hashchange', route);
+route();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

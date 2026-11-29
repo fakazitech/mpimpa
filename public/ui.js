@@ -1,6 +1,6 @@
 /* Mpimpa shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.6.0', BUILD = '006', LEGAL = '2026-11-29';
+  const VERSION = '0.7.0', BUILD = '007', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
@@ -23,6 +23,9 @@ window.MP = (() => {
     noentry: C(12, 12, 10) + '<path d="M6 12h12"/>',
     flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
     close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    dots: C(5, 12, 1.3) + C(12, 12, 1.3) + C(19, 12, 1.3),
+    globe: C(12, 12, 10) + '<path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+    type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
     map: '<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     search: C(11, 11, 7) + '<path d="m21 21-4.3-4.3"/>',
@@ -56,11 +59,52 @@ window.MP = (() => {
       await navigator.clipboard.writeText(o.url); return 'copied';
     } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : 'fail'; }
   };
+
+  // shared chrome: bottom bar on every page, Help and More sheets
+  const $ = q => document.querySelector(q);
+  function setActive(name) { document.querySelectorAll('.dock [data-pg]').forEach(a => a.classList.toggle('on', a.dataset.pg === name)); }
+  function mountChrome(o) {
+    o = o || {};
+    const pg = (id, href, ic, key, label) => `<a href="${href}" data-pg="${id}">${ico(ic, 24)}<span data-i="${key}">${label}</span></a>`;
+    const tmp = document.createElement('div');
+    tmp.innerHTML =
+      '<nav class="dock" aria-label="Main">' +
+        pg('home', './#home', 'house', 'dHome', 'Home') + pg('report', './#report', 'edit', 'dReport', 'Report') +
+        pg('map', 'map.html', 'map', 'mapLink', 'Map') + pg('check', './#check', 'search', 'dCheck', 'Check') +
+        `<button id="moreBtn" type="button">${ico('dots', 24)}<span data-i="dMore">More</span></button></nav>` +
+      '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
+        '<p class="note" data-i="helpNote">Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
+        '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
+      '<div class="sheet" id="moreSheet" hidden><h3 data-i="dMore">More</h3><div class="menu">' +
+        (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
+        (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
+        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Mpimpa</span></button>` +
+        `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
+      '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
+    while (tmp.firstChild) document.body.append(tmp.firstChild);
+    const open = id => { ['helpSheet', 'moreSheet'].forEach(x => { $('#' + x).hidden = x !== id; }); };
+    const shut = () => { $('#helpSheet').hidden = true; $('#moreSheet').hidden = true; };
+    $('#moreBtn').onclick = () => open('moreSheet');
+    $('#moreClose').onclick = shut; $('#helpClose').onclick = shut;
+    const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+    $('#mShare').onclick = async () => {
+      const r = await share({ title: 'Mpimpa', text: 'Speak up. Stay unseen.', url: location.origin + '/' });
+      if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
+    };
+    if (o.size) {
+      const apply = v => { document.documentElement.classList.toggle('lg', v === '1'); document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.sz === v)); };
+      let v = '0'; try { v = localStorage.getItem('mp_size') || '0'; } catch (_) {}
+      apply(v);
+      document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { apply(b.dataset.sz); try { localStorage.setItem('mp_size', b.dataset.sz); } catch (_) {} }; });
+    }
+    setActive(o.page);
+  }
   function fill(root) {
     (root || document).querySelectorAll('[data-ico]').forEach(e => { e.innerHTML = ico(e.dataset.ico, +e.dataset.size || 22); });
     (root || document).querySelectorAll('[data-mark]').forEach(e => { e.innerHTML = logo(); });
     (root || document).querySelectorAll('[data-band]').forEach(e => { e.innerHTML = flag('0 30 100 40', 'xMinYMid slice'); });
     (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD; });
   }
-  return { VERSION, BUILD, LEGAL, ico, el, flag, logo, refOf, share, fill };
+  return { VERSION, BUILD, LEGAL, ico, el, flag, logo, refOf, share, fill, mountChrome, setActive };
 })();

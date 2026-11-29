@@ -15,11 +15,10 @@
 </head>
 <body class="map">
 <div class="top wide">
-  <a class="logo" href="./" aria-label="Mpimpa"><span class="mark" data-mark></span><span class="wm">Mpimpa<small id="who">Around you</small></span></a>
+  <a class="logo" href="./#home" aria-label="Mpimpa home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
   <nav class="nav">
     <button class="nb sq" id="alertBtn" aria-label="Alerts" data-ico="bell"></button>
-    <a class="nb" href="./">Tip</a>
-    <button class="nb help" id="helpBtn">Help</button>
+    <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span>Help</span></button>
     <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
   </nav>
 </div>
@@ -31,9 +30,6 @@
   <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
   <button class="fab" id="fab"></button>
 
-  <div class="sheet" id="helpSheet" hidden>
-    <h3>Need help right now?</h3>
-    <div id="emerg"></div>
     <p class="note">Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
     <button class="btn sec" id="shareApp">Share Mpimpa</button>
     <a class="btn sec" href="legal.html">Legal and privacy</a>
@@ -78,6 +74,7 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="ui.js"></script>
+<script>MP.mountChrome({ page: 'map' });</script>
 <script>
 const CATS = {
   break_in:['house','Break-in'], hijacking:['car','Hijacking'], robbery:['siren','Robbery'], suspicious:['eye','Suspicious activity'],
@@ -310,10 +307,6 @@ $('#helpBtn').onclick = () => { $('#helpSheet').hidden = false; };
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
 
-$('#shareApp').onclick = async () => {
-  const r = await MP.share({ title: 'Mpimpa', text: 'Speak up. Stay unseen.', url: location.origin + '/' });
-  if (r === 'copied') toast('Link copied.');
-};
 MP.fill(); $('#fab').innerHTML = MP.ico('plus', 18) + '<span>Post</span>';
 { // a shared link opens the map on that spot
   const m = /^#(-?\d+\.\d+),(-?\d+\.\d+),(\d+)$/.exec(location.hash);
