@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A1812">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Mpimpa</title>
+<title>Mpimpa Hotline</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -15,7 +15,7 @@
 </head>
 <body class="map">
 <div class="top wide">
-  <a class="logo" href="./#home" aria-label="Mpimpa home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
+  <a class="logo" href="./#home" aria-label="Mpimpa Hotline home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
   <nav class="nav">
     <button class="nb sq" id="alertBtn" aria-label="Alerts" data-ico="bell"></button>
     <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span>Help</span></button>
@@ -27,20 +27,25 @@
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint" hidden></div>
   <div class="toast" id="toast" hidden></div>
+  <div class="tools" id="tools">
+    <button id="goBtn" aria-label="Find a city, town or province" data-ico="search"></button>
+    <button id="layBtn" aria-label="Map type" data-ico="layers"></button>
+    <button id="fltBtn" aria-label="Filter pins" data-ico="filter"></button>
+  </div>
   <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
   <button class="fab" id="fab"></button>
 
-    <p class="note">Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
-    <button class="btn sec" id="shareApp">Share Mpimpa</button>
+    <p class="note">Mpimpa Hotline is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
+    <button class="btn sec" id="shareApp">Share Mpimpa Hotline</button>
     <a class="btn sec" href="legal.html">Legal and privacy</a>
     <button class="btn sec" id="helpClose">Close</button>
     <p class="ver" data-ver></p>
   </div>
 
   <div class="sheet" id="welcome" hidden>
-    <h3>Welcome to Mpimpa Map</h3>
+    <h3>Welcome to Mpimpa Hotline Map</h3>
     <p style="margin:0 0 6px">See what is happening around you: crime, hazards, outages and road blocks. Report what you see, and confirm what others report.</p>
-    <p class="note">No name, no phone number. You get a random nickname. Pins show an <b>area of about 150 m</b>, never a house, and carry no free text. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
+    <p class="note">No name, no phone number. You get a random nickname. Pins show an <b>area of about 150 m</b>, never a house, and carry no free text. Your location stays on your phone and is only used to zoom the map to your area. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
     <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
     <button class="btn" id="joinBtn">Continue</button>
@@ -61,6 +66,28 @@
     <p style="margin:0 0 8px">Call the police first. This map is not an emergency service and nobody is watching it live.</p>
     <a class="btn red" href="tel:10111">Call SAPS 10111</a>
     <button class="btn sec" id="dangerOk">No, continue with the report</button>
+  </div>
+
+  <div class="sheet" id="goSheet" hidden>
+    <h3>Go to a place</h3>
+    <input type="search" id="placeQ" placeholder="Search a city, town or province" autocomplete="off" enterkeyhint="search" aria-label="Search places">
+    <div class="row2"><button class="btn sec" id="myArea" type="button">Use my location (15 km around me)</button></div>
+    <div class="scroll"><div class="plist" id="plist"></div></div>
+    <button class="btn sec" id="goClose">Close</button>
+  </div>
+
+  <div class="sheet" id="laySheet" hidden>
+    <h3>Map type</h3>
+    <div class="lays" id="lays"></div>
+    <button class="btn sec" id="layClose">Close</button>
+  </div>
+
+  <div class="sheet" id="fltSheet" hidden>
+    <h3>Filter pins</h3>
+    <p class="note" id="fltCount"></p>
+    <div class="mchips" id="fltChips"></div>
+    <div class="row2"><button class="tag" id="fltConf" type="button">Confirmed only</button><button class="tag" id="fltReset" type="button">Show all</button></div>
+    <button class="btn sec" id="fltClose">Close</button>
   </div>
 
   <div class="sheet" id="alertSheet" hidden>
@@ -147,7 +174,7 @@ $('#joinBtn').onclick = async () => {
     const ts = String(Date.now());
     const r = await api('POST', '/join', { ts, nonce: await pow(ts) });
     token = r.token; nick = r.pseudonym; store.set('mp_token', token); store.set('mp_nick', nick); store.set('mp_terms', MP.LEGAL);
-    $('#welcome').hidden = true; $('#fab').hidden = false; $('#who').textContent = 'You are ' + nick; load();
+    $('#welcome').hidden = true; $('#fab').hidden = false; $('#who').textContent = 'You are ' + nick; load(); goMyArea();
   } catch (_) { showErr('#werr', 'Could not set up. Check your connection and try again. If your phone clock is wrong, fix it.'); }
   $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'Continue';
 };
@@ -155,10 +182,20 @@ $('#joinBtn').onclick = async () => {
 /* ---------- map ---------- */
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-28.5, 24.5], 6);
 map.attributionControl.setPrefix('Leaflet');
-L.tileLayer('/api/tiles/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Map data &copy; OpenStreetMap contributors' }).addTo(map);
+const OSMA = 'Map data &copy; OpenStreetMap contributors';
+const SRC = { street: { path: '/api/tiles/', nat: 19, att: OSMA }, sat: { path: '/api/tiles/sat/', nat: 18, att: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }, topo: { path: '/api/tiles/topo/', nat: 17, att: OSMA + ', SRTM | &copy; OpenTopoMap (CC-BY-SA)' } };
+const LAYERS = [['dark', 'Street, dark', 'street'], ['light', 'Street, light', 'street'], ['sat', 'Satellite', 'sat'], ['topo', 'Terrain', 'topo']];
+let base = null;
+function setLayer(k) {
+  const d = LAYERS.find(x => x[0] === k) || LAYERS[0], s = SRC[d[2]];
+  if (base) map.removeLayer(base);
+  base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, attribution: s.att }).addTo(map);
+  base.bringToBack(); $('#map').dataset.lay = d[0]; store.set('mp_layer', d[0]);
+}
+setLayer(store.get('mp_layer') || 'dark');
 const layer = L.layerGroup().addTo(map);
 let pins = [];
-const MINZ = 12;
+const MINZ = 11;
 
 function setHint() {
   const hnt = $('#hint');
@@ -167,7 +204,7 @@ function setHint() {
 }
 function draw() {
   layer.clearLayers();
-  pins.forEach(p => {
+  pins.filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
@@ -188,7 +225,7 @@ function popup(p, label) {
   box.append(h('div', { class: 'm ref2', text: ref }));
   const shareBtn = h('button', { text: 'Share', onclick: async () => {
     const url = location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
-    const r = await MP.share({ title: 'Mpimpa Map', text: label + ' reported nearby (' + ref + ')', url });
+    const r = await MP.share({ title: 'Mpimpa Hotline Map', text: label + ' reported nearby (' + ref + ')', url });
     if (r === 'copied') toast('Link copied.');
   } });
   if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' }, shareBtn)); return box; }
@@ -207,9 +244,10 @@ let loadT;
 async function load() {
   setHint();
   if (!token || map.getZoom() < MINZ) { pins = []; draw(); return; }
-  const b = map.getBounds();
+  const b = map.getBounds(), c = map.getCenter();
+  const hs = Math.min((b.getNorth() - b.getSouth()) / 2, 0.29), ws = Math.min((b.getEast() - b.getWest()) / 2, 0.39); // server limit; wide desktop screens load around the centre
   try {
-    const r = await api('GET', '/pins?south=' + b.getSouth() + '&west=' + b.getWest() + '&north=' + b.getNorth() + '&east=' + b.getEast());
+    const r = await api('GET', '/pins?south=' + (c.lat - hs) + '&west=' + (c.lng - ws) + '&north=' + (c.lat + hs) + '&east=' + (c.lng + ws));
     pins = r.pins; draw();
   } catch (e) { if (e.code === 'too_wide') { pins = []; draw(); } }
 }
@@ -218,12 +256,187 @@ setInterval(() => { if (!document.hidden) load(); }, 60000);
 
 /* ---------- my location (only when tapped) ---------- */
 let here = null;
-function locate(cb) {
+function locate(cb, bad) {
   if (!navigator.geolocation) return toast('Your phone cannot share location.');
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
-    () => toast('Could not get your location. You can still move the map by hand.'), { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+    () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
 $('#locBtn').onclick = () => locate(p => map.setView([p.lat, p.lng], 15));
+
+/* ---------- sheets, places, map type, filters, my area ---------- */
+const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet'];
+function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
+function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
+function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
+
+const PROV = [['GP', 'Gauteng', -26.2, 28.1, 9], ['WC', 'Western Cape', -33.5, 20.5, 8], ['EC', 'Eastern Cape', -32.5, 26.5, 8], ['KZN', 'KwaZulu-Natal', -29.0, 30.9, 8],
+  ['FS', 'Free State', -28.5, 26.5, 8], ['LP', 'Limpopo', -23.5, 29.5, 8], ['MP', 'Mpumalanga', -25.8, 30.0, 8], ['NW', 'North West', -26.5, 25.5, 8], ['NC', 'Northern Cape', -29.5, 21.5, 7]];
+const PN = Object.fromEntries(PROV.map(p => [p[0], p[1]]));
+const PL = `Johannesburg|GP|-26.2041|28.0473
+Pretoria (Tshwane)|GP|-25.7479|28.2293
+Soweto|GP|-26.2678|27.8585
+Sandton|GP|-26.1076|28.0567
+Centurion|GP|-25.8603|28.1894
+Midrand|GP|-25.9992|28.1263
+Benoni|GP|-26.1885|28.3208
+Boksburg|GP|-26.2125|28.2596
+Germiston|GP|-26.2309|28.1677
+Roodepoort|GP|-26.1625|27.8672
+Randburg|GP|-26.0936|28.0064
+Krugersdorp|GP|-26.1017|27.7733
+Vereeniging|GP|-26.6731|27.9261
+Vanderbijlpark|GP|-26.7114|27.8379
+Alberton|GP|-26.2677|28.1220
+Springs|GP|-26.25|28.45
+Kempton Park|GP|-26.1|28.23
+Tembisa|GP|-25.9964|28.2268
+Alexandra|GP|-26.1028|28.0956
+Mamelodi|GP|-25.7137|28.3585
+Soshanguve|GP|-25.5169|28.1019
+Randfontein|GP|-26.185|27.701
+Cape Town|WC|-33.9249|18.4241
+Stellenbosch|WC|-33.9321|18.8602
+Paarl|WC|-33.7342|18.9621
+George|WC|-33.963|22.4617
+Mossel Bay|WC|-34.1831|22.146
+Knysna|WC|-34.0363|23.0471
+Worcester|WC|-33.6465|19.4485
+Hermanus|WC|-34.4187|19.2345
+Mitchells Plain|WC|-34.05|18.6167
+Khayelitsha|WC|-34.0396|18.6746
+Somerset West|WC|-34.0782|18.8433
+Oudtshoorn|WC|-33.592|22.202
+Bellville|WC|-33.9|18.63
+Malmesbury|WC|-33.4614|18.7283
+Gqeberha (Port Elizabeth)|EC|-33.9608|25.6022
+East London|EC|-33.0153|27.9116
+Mthatha|EC|-31.5889|28.7844
+Makhanda (Grahamstown)|EC|-33.3042|26.5328
+Komani (Queenstown)|EC|-31.8976|26.8753
+Kariega (Uitenhage)|EC|-33.7578|25.397
+Jeffreys Bay|EC|-34.0505|24.9206
+Bhisho|EC|-32.847|27.442
+Butterworth|EC|-32.33|28.15
+Durban|KZN|-29.8587|31.0218
+Pietermaritzburg|KZN|-29.6006|30.3794
+Richards Bay|KZN|-28.783|32.0377
+Ladysmith|KZN|-28.5522|29.7794
+Newcastle|KZN|-27.7577|29.9318
+Umlazi|KZN|-29.9667|30.8833
+Pinetown|KZN|-29.8167|30.8667
+Ballito|KZN|-29.539|31.214
+Port Shepstone|KZN|-30.7414|30.455
+Empangeni|KZN|-28.75|31.9
+Vryheid|KZN|-27.769|30.794
+KwaDukuza (Stanger)|KZN|-29.327|31.29
+Bloemfontein|FS|-29.0852|26.1596
+Welkom|FS|-27.9774|26.7346
+Bethlehem|FS|-28.23|28.307
+Kroonstad|FS|-27.65|27.2333
+Sasolburg|FS|-26.8167|27.8167
+Parys|FS|-26.9|27.46
+Botshabelo|FS|-29.2333|26.7167
+Phuthaditjhaba|FS|-28.5333|28.8167
+Polokwane|LP|-23.9045|29.4689
+Tzaneen|LP|-23.8332|30.1635
+Thohoyandou|LP|-22.9456|30.485
+Musina|LP|-22.353|30.04
+Mokopane|LP|-24.1944|29.0097
+Lephalale|LP|-23.6833|27.7167
+Phalaborwa|LP|-23.943|31.141
+Makhado (Louis Trichardt)|LP|-23.043|29.904
+Mbombela (Nelspruit)|MP|-25.4753|30.9694
+eMalahleni (Witbank)|MP|-25.8713|29.2332
+Secunda|MP|-26.55|29.17
+Middelburg|MP|-25.77|29.465
+Ermelo|MP|-26.533|29.983
+Standerton|MP|-26.933|29.25
+Mashishing (Lydenburg)|MP|-25.097|30.457
+White River|MP|-25.33|31.01
+Barberton|MP|-25.786|31.053
+Hazyview|MP|-25.05|31.13
+Mahikeng|NW|-25.856|25.6403
+Rustenburg|NW|-25.6676|27.2421
+Potchefstroom|NW|-26.7145|27.097
+Klerksdorp|NW|-26.8521|26.6667
+Brits|NW|-25.635|27.78
+Lichtenburg|NW|-26.15|26.16
+Mogwase|NW|-25.25|27.22
+Vryburg|NW|-26.95|24.73
+Kimberley|NC|-28.7282|24.7499
+Upington|NC|-28.4478|21.2561
+Springbok|NC|-29.664|17.886
+Kuruman|NC|-27.4528|23.4325
+De Aar|NC|-30.649|24.012
+Kathu|NC|-27.696|23.048
+Calvinia|NC|-31.47|19.776
+Port Nolloth|NC|-29.25|16.867
+Postmasburg|NC|-28.33|23.067`.split('\n').map(l => { const [n, p, a, b] = l.split('|'); return { n, p, lat: +a, lng: +b }; });
+const POP = ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria (Tshwane)', 'Gqeberha (Port Elizabeth)', 'Bloemfontein', 'Polokwane', 'Mbombela (Nelspruit)', 'Kimberley', 'Soweto'];
+
+function renderGo() {
+  const q = $('#placeQ').value.trim().toLowerCase(), box = $('#plist'); box.replaceChildren();
+  const provRows = PROV.filter(p => !q || p[1].toLowerCase().includes(q)).map(p => ({ kind: 'prov', n: p[1], sub: 'Province', lat: p[2], lng: p[3], z: p[4] }));
+  const places = (q ? PL.filter(x => x.n.toLowerCase().includes(q) || PN[x.p].toLowerCase().includes(q)) : POP.map(n => PL.find(x => x.n === n)))
+    .map(x => ({ kind: 'place', n: x.n, sub: PN[x.p], lat: x.lat, lng: x.lng, z: 12 }));
+  const rows = [...provRows, ...places].slice(0, 40);
+  if (!rows.length) { box.append(h('p', { class: 'note', text: 'No match. Try a bigger town nearby or the province name.' })); return; }
+  rows.forEach(r => box.append(h('button', { class: 'prow', type: 'button', onclick: () => {
+    closeSheets(); map.setView([r.lat, r.lng], r.z);
+    if (r.kind === 'prov') toast('Zoom in on a town to see pins.');
+  } }, h('b', { text: r.n }), h('small', { text: r.sub }))));
+}
+$('#goBtn').onclick = () => toggleSheet('goSheet', () => { $('#placeQ').value = ''; renderGo(); });
+$('#placeQ').oninput = renderGo;
+$('#goClose').onclick = closeSheets;
+$('#myArea').onclick = () => { closeSheets(); goMyArea(); };
+
+function renderLay() {
+  const w = $('#lays'); w.replaceChildren();
+  LAYERS.forEach(([k, name]) => w.append(h('button', { class: 'lay' + ($('#map').dataset.lay === k ? ' on' : ''), type: 'button', onclick: () => { setLayer(k); closeSheets(); } },
+    h('i', { class: 'sw-' + k }), name)));
+}
+$('#layBtn').onclick = () => toggleSheet('laySheet', renderLay);
+$('#layClose').onclick = closeSheets;
+
+let flt = { hide: [], conf: false };
+try { flt = Object.assign(flt, JSON.parse(store.get('mp_flt') || '{}')); } catch (_) {}
+function visible(p) { return !flt.hide.includes(p.category) && (!flt.conf || p.confirmed); }
+function saveFlt() { store.set('mp_flt', JSON.stringify(flt)); $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf); draw(); renderFlt(); }
+function renderFlt() {
+  const c = $('#fltChips'); c.replaceChildren();
+  Object.entries(CATS).forEach(([k, [em, l]]) => c.append(h('button', { class: 'mchip' + (flt.hide.includes(k) ? '' : ' on'), type: 'button', onclick: () => {
+    flt.hide = flt.hide.includes(k) ? flt.hide.filter(x => x !== k) : [...flt.hide, k]; saveFlt();
+  } }, MP.el(em, 22, 'e'), l)));
+  $('#fltConf').classList.toggle('on', flt.conf);
+  const n = pins.filter(visible).length;
+  $('#fltCount').textContent = map.getZoom() < MINZ ? 'Zoom in to see pins. Gold means shown.' : 'Showing ' + n + ' of ' + pins.length + ' pins in view. Gold means shown.';
+}
+$('#fltBtn').onclick = () => toggleSheet('fltSheet', renderFlt);
+$('#fltConf').onclick = () => { flt.conf = !flt.conf; saveFlt(); };
+$('#fltReset').onclick = () => { flt = { hide: [], conf: false }; saveFlt(); };
+$('#fltClose').onclick = closeSheets;
+$('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf);
+
+const youLayer = L.layerGroup().addTo(map);
+function showHere(p) {
+  youLayer.clearLayers();
+  L.circle([p.lat, p.lng], { radius: 15000, color: '#FFB612', weight: 1, opacity: 0.5, dashArray: '6 8', fill: false, interactive: false }).addTo(youLayer);
+  L.circleMarker([p.lat, p.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2F54EB', fillOpacity: 1, interactive: false }).addTo(youLayer);
+}
+function pickArea(msg) { toast(msg); $('#placeQ').value = ''; renderGo(); openSheet('goSheet'); }
+function goMyArea() {
+  toast('Finding your area…');
+  locate(p => {
+    if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return pickArea('You seem to be outside South Africa. Pick an area.');
+    showHere(p);
+    map.setView([p.lat, p.lng], Math.max(map.getBoundsZoom(L.latLng(p.lat, p.lng).toBounds(30000)), MINZ)); // 15 km each way, never so far out that pins hide
+  }, () => pickArea('Could not find you. Pick your area instead.'));
+}
+async function launchArea() {
+  try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'denied') return pickArea('Location is off. Pick your area.'); } catch (_) {}
+  goMyArea();
+}
 
 /* ---------- report flow ---------- */
 let cat = null, tagSel = new Set();
@@ -237,9 +450,9 @@ function renderChips() {
 function openReport() {
   cat = null; tagSel = new Set(); showErr('#serr', ''); $('#place').disabled = true; renderChips();
   if (map.getZoom() < 14) map.setZoom(15);
-  $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
+  closeSheets(); $('#tools').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
 }
-function closeReport() { $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
+function closeReport() { $('#tools').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 $('#fab').onclick = () => { if (!token) return showWelcome(); if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); openReport(); };
 $('#cancel').onclick = closeReport;
 async function sendPin() {
@@ -252,7 +465,7 @@ async function sendPin() {
     closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.'); load();
   } catch (e) {
     $('#place').disabled = false;
-    showErr('#serr', e.code === 'out_of_area' ? 'Mpimpa Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
+    showErr('#serr', e.code === 'out_of_area' ? 'Mpimpa Hotline Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
   }
 }
 $('#place').onclick = () => {
@@ -281,7 +494,7 @@ async function alertPoll() {
         if (!seeded) return;
         const msg = (CATS[x.category] || [])[1] + ' reported near you';
         toast(msg);
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mpimpa Map', { body: msg }); } catch (_) {}
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mpimpa Hotline Map', { body: msg }); } catch (_) {}
       });
       seeded = true;
     } catch (_) {}
@@ -294,7 +507,7 @@ function renderAlert() {
   [1, 2, 5, 10].forEach(k => r.append(h('button', { class: 'tag' + (alertCfg.km === k ? ' on' : ''), text: k + ' km', onclick: () => { alertCfg.km = k; store.set('mp_alert', JSON.stringify(alertCfg)); seeded = false; seen.clear(); renderAlert(); } })));
 }
 function runAlerts() { clearInterval(alertT); if (alertCfg.on) { alertPoll(); alertT = setInterval(alertPoll, 90000); } }
-$('#alertBtn').onclick = () => { renderAlert(); $('#alertSheet').hidden = false; };
+$('#alertBtn').onclick = () => toggleSheet('alertSheet', renderAlert);
 $('#alertClose').onclick = () => { $('#alertSheet').hidden = true; };
 $('#alertToggle').onclick = async () => {
   alertCfg.on = !alertCfg.on; seeded = false; seen.clear(); store.set('mp_alert', JSON.stringify(alertCfg));
@@ -308,15 +521,17 @@ $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
 
 MP.fill(); $('#fab').innerHTML = MP.ico('plus', 18) + '<span>Post</span>';
+let deepLink = false;
 { // a shared link opens the map on that spot
   const m = /^#(-?\d+\.\d+),(-?\d+\.\d+),(\d+)$/.exec(location.hash);
-  if (m && +m[1] < -22 && +m[1] > -35 && +m[2] > 16 && +m[2] < 33) map.setView([+m[1], +m[2]], Math.min(18, Math.max(12, +m[3])));
+  if (m && +m[1] < -22 && +m[1] > -35 && +m[2] > 16 && +m[2] < 33) { deepLink = true; map.setView([+m[1], +m[2]], Math.min(18, Math.max(12, +m[3]))); }
 }
 
 /* ---------- start ---------- */
 if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); } else showWelcome();
 if (token && store.get('mp_terms') !== MP.LEGAL) showWelcome();
 setHint(); load();
+if (token && store.get('mp_terms') === MP.LEGAL && !deepLink) launchArea();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

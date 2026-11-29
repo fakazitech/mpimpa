@@ -1,6 +1,6 @@
 {
-  "name": "Mpimpa",
-  "short_name": "Mpimpa",
+  "name": "Mpimpa Hotline",
+  "short_name": "Mpimpa Hotline",
   "description": "Share what is happening in your community, quietly.",
   "start_url": "./",
   "scope": "./",

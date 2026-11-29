@@ -1,4 +1,4 @@
-# Mpimpa build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
+# Mpimpa Hotline build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
 
 Tagline: "Speak up. Stay unseen."
 

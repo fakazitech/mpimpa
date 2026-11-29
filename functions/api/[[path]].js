@@ -338,12 +338,14 @@ async function admin(request, env, sub, method) {
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tx2lng = (x, z) => x / 2 ** z * 360 - 180;
 const ty2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
-async function tile(request, env, z, x, y) {
+const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const TOPO = 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png';
+async function tile(request, env, layer, z, x, y) {
   if (!(z >= 3 && z <= 19) || !(x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return new Response('bad tile', { status: 400 });
   // only serve tiles that touch South Africa (with margin), so this cannot be used as a free world proxy
   const w = tx2lng(x, z), e = tx2lng(x + 1, z), n = ty2lat(y, z), sth = ty2lat(y + 1, z);
   if (e < 15.5 || w > 34 || n < -36 || sth > -21) return new Response('out of area', { status: 404 });
-  const tpl = env.TILE_URL || OSM;
+  const tpl = layer === 'sat' ? (env.SAT_URL || SAT) : layer === 'topo' ? (env.TOPO_URL || TOPO) : (env.TILE_URL || OSM);
   const url = tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
   let r;
   try { r = await fetch(url, {
@@ -360,8 +362,8 @@ async function tile(request, env, z, x, y) {
 /* ---------- router ---------- */
 export async function onRequest({ request, env, params }) {
   try {
-    const tm = (params.path || []).join('/').match(/^tiles\/(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
-    if (tm && request.method === 'GET') return await tile(request, env, +tm[1], +tm[2], +tm[3]);
+    const tm = (params.path || []).join('/').match(/^tiles\/(?:(sat|topo)\/)?(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
+    if (tm && request.method === 'GET') return await tile(request, env, tm[1] || 'street', +tm[2], +tm[3], +tm[4]);
     if (!env.DB || !env.EVIDENCE || !env.SESSION_SECRET || !env.CODE_PEPPER) return fail('misconfigured', 500);
     const path = '/' + (params.path || []).join('/');
     const m = request.method;

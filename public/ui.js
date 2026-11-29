@@ -1,6 +1,6 @@
-/* Mpimpa shared UI: icons, brand mark, version. One place to bump the build. */
+/* Mpimpa Hotline shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.8.0', BUILD = '010', LEGAL = '2026-11-29';
+  const VERSION = '0.9.0', BUILD = '011', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
@@ -28,6 +28,8 @@ window.MP = (() => {
     type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
     map: '<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     search: C(11, 11, 7) + '<path d="m21 21-4.3-4.3"/>',
     back: '<path d="m15 18-6-6 6-6"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -73,12 +75,12 @@ window.MP = (() => {
         pg('map', 'map.html', 'map', 'mapLink', 'Map') + pg('check', './#check', 'search', 'dCheck', 'Check') +
         `<button id="moreBtn" type="button">${ico('dots', 24)}<span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
-        '<p class="note" data-i="helpNote">Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
+        '<p class="note" data-i="helpNote">Mpimpa Hotline is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
       '<div class="sheet" id="moreSheet" hidden><h3 data-i="dMore">More</h3><div class="menu">' +
         (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
-        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Mpimpa</span></button>` +
+        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Mpimpa Hotline</span></button>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
     while (tmp.firstChild) document.body.append(tmp.firstChild);
@@ -89,7 +91,7 @@ window.MP = (() => {
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Mpimpa', text: 'Speak up. Stay unseen.', url: location.origin + '/' });
+      const r = await share({ title: 'Mpimpa Hotline', text: 'Speak up. Stay unseen.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     if (o.size) {
