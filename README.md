@@ -55,7 +55,7 @@ Open `/map.html`. No new secrets or bindings are needed.
 - Map pages are in English only for now.
 
 ## Version
-Build 007, version 0.7.0 (set in `public/ui.js`; bump VERSION/BUILD there and the cache name in `public/sw.js`).
+Build 008, version 0.7.1 (set in `public/ui.js`; bump VERSION/BUILD there and the cache name in `public/sw.js`).
 
 ## Legal and governance
 - `public/legal.html`: privacy notice, terms, community rules, law summary. Fill the highlighted placeholders before launch.
