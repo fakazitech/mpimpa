@@ -120,6 +120,40 @@ async function submitTip(request, env) {
 }
 
 /* ---------- public: check a tip and talk to the screener ---------- */
+async function removeTips(env, tips) {
+  for (const t of tips) {
+    let keys = [];
+    try { keys = JSON.parse(t.evidence || '[]'); } catch (_) {}
+    for (const k of keys) { try { await env.EVIDENCE.delete(k); } catch (_) {} }
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM tip_messages WHERE tip_id = ?').bind(t.id),
+      env.DB.prepare('DELETE FROM tips WHERE id = ?').bind(t.id)
+    ]);
+  }
+}
+// reporter deletes their own tip (and photos) with their private code
+async function deleteTip(request, env) {
+  const b = await readJson(request);
+  if (!b || typeof b.code !== 'string') return fail('bad_request');
+  const t = await env.DB.prepare('SELECT id, evidence FROM tips WHERE code_hash = ?').bind(await codeHash(env, b.code)).first();
+  if (!t) return fail('not_found', 404);
+  await removeTips(env, [t]);
+  return json({ ok: true });
+}
+// retention: closed/rejected tips after 12 months, map pins 30 days after they expire
+async function purge(env) {
+  const tipCut = new Date(Date.now() - 365 * 864e5).toISOString();
+  const { results } = await env.DB.prepare("SELECT id, evidence FROM tips WHERE status IN ('closed','rejected') AND updated_at < ? LIMIT 500").bind(tipCut).all();
+  await removeTips(env, results);
+  const pinCut = Date.now() - 30 * 864e5;
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM map_pins WHERE expires_at < ?').bind(pinCut).first();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM map_votes WHERE pin_id IN (SELECT id FROM map_pins WHERE expires_at < ?)').bind(pinCut),
+    env.DB.prepare('DELETE FROM map_flags WHERE pin_id IN (SELECT id FROM map_pins WHERE expires_at < ?)').bind(pinCut),
+    env.DB.prepare('DELETE FROM map_pins WHERE expires_at < ?').bind(pinCut)
+  ]);
+  return { tips: results.length, pins: n ? n.n : 0 };
+}
 const refOf = id => 'INC-' + id.replace(/-/g, '').slice(0, 6).toUpperCase();
 async function findByCode(env, code) {
   return env.DB.prepare('SELECT id, status, public_reply, updated_at FROM tips WHERE code_hash = ?').bind(await codeHash(env, code)).first();
@@ -278,6 +312,11 @@ async function admin(request, env, sub, method) {
     return new Response(o.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-disposition': 'inline' } });
   }
 
+  if (sub === '/purge' && method === 'POST') {
+    if (me.role !== 'admin') return fail('forbidden', 403);
+    return json(await purge(env));
+  }
+
   if (sub === '/screeners') {
     if (me.role !== 'admin') return fail('forbidden', 403);
     if (method === 'GET') {
@@ -303,6 +342,7 @@ export async function onRequest({ request, env, params }) {
     if (path === '/tips' && m === 'POST') return await submitTip(request, env);
     if (path === '/check' && m === 'POST') return await checkTip(request, env);
     if (path === '/message' && m === 'POST') return await reporterMessage(request, env);
+    if (path === '/delete' && m === 'POST') return await deleteTip(request, env);
     if (path.startsWith('/map/')) return await handleMap(request, env, path.slice(4), H);
     if (path.startsWith('/admin/')) return await admin(request, env, path.slice(6), m);
     return fail('not_found', 404);

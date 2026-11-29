@@ -86,6 +86,7 @@ dialog::backdrop{background:#000a}
       <button class="btn sm" id="newTip">+ Helpline tip</button>
       <button class="btn sec sm" id="modBtn">Map moderation</button>
       <button class="btn sec sm" id="addScr" hidden>+ Screener</button>
+      <button class="btn sec sm" id="purgeBtn" hidden>Clean up old data</button>
       <button class="btn sec sm" id="logout">Sign out</button>
     </div>
   </header>
@@ -183,7 +184,7 @@ async function boot() {
     const me = await api('GET', '/me');
     myRole = me.role;
     $('#v-login').hidden = true; $('#v-app').hidden = false;
-    $('#addScr').hidden = myRole !== 'admin';
+    $('#addScr').hidden = myRole !== 'admin'; $('#purgeBtn').hidden = $('#addScr').hidden;
     loadList();
     clearInterval(timer);
     timer = setInterval(loadList, 60000);
@@ -359,8 +360,14 @@ $('#modBtn').onclick = () => { dlg3.showModal(); loadMod(); };
 $('#m-st').onchange = loadMod;
 $('#mClose').onclick = () => dlg3.close();
 
+$('#purgeBtn').onclick = async () => {
+  if (!confirm('Delete tips closed or rejected more than 12 months ago, and map pins expired more than 30 days ago?')) return;
+  try { const r = await api('POST', '/purge'); alert('Deleted ' + r.tips + ' tips and ' + r.pins + ' map pins.'); loadList(); }
+  catch (_) { alert('Could not run the clean-up.'); }
+};
+
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Mpimpa version 0.5.0, build 005</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Mpimpa version 0.6.0, build 006</p>
 </body>
 </html>

@@ -19,7 +19,7 @@
   <nav class="nav">
     <button class="nb sq" id="alertBtn" aria-label="Alerts" data-ico="bell"></button>
     <a class="nb" href="./">Tip</a>
-    <button class="nb" id="helpBtn">Help</button>
+    <button class="nb help" id="helpBtn">Help</button>
     <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
   </nav>
 </div>
@@ -36,6 +36,7 @@
     <div id="emerg"></div>
     <p class="note">Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
     <button class="btn sec" id="shareApp">Share Mpimpa</button>
+    <a class="btn sec" href="legal.html">Legal and privacy</a>
     <button class="btn sec" id="helpClose">Close</button>
     <p class="ver" data-ver></p>
   </div>
@@ -44,6 +45,7 @@
     <h3>Welcome to Mpimpa Map</h3>
     <p style="margin:0 0 6px">See what is happening around you: crime, hazards, outages and road blocks. Report what you see, and confirm what others report.</p>
     <p class="note">No name, no phone number. You get a random nickname. Pins show an <b>area of about 150 m</b>, never a house, and carry no free text. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
+    <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
     <button class="btn" id="joinBtn">Continue</button>
   </div>
@@ -140,11 +142,14 @@ async function pow(ts) {
 }
 function showWelcome() { $('#welcome').hidden = false; $('#fab').hidden = true; }
 $('#joinBtn').onclick = async () => {
-  showErr('#werr', ''); $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Setting up…';
+  showErr('#werr', '');
+  if (!$('#wok').checked) return showErr('#werr', 'Please confirm you are 18 or older and accept the terms to continue.');
+  if (token) { store.set('mp_terms', MP.LEGAL); $('#welcome').hidden = true; $('#fab').hidden = false; load(); return; }
+  $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Setting up…';
   try {
     const ts = String(Date.now());
     const r = await api('POST', '/join', { ts, nonce: await pow(ts) });
-    token = r.token; nick = r.pseudonym; store.set('mp_token', token); store.set('mp_nick', nick);
+    token = r.token; nick = r.pseudonym; store.set('mp_token', token); store.set('mp_nick', nick); store.set('mp_terms', MP.LEGAL);
     $('#welcome').hidden = true; $('#fab').hidden = false; $('#who').textContent = 'You are ' + nick; load();
   } catch (_) { showErr('#werr', 'Could not set up. Check your connection and try again. If your phone clock is wrong, fix it.'); }
   $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'Continue';
@@ -195,7 +200,7 @@ function popup(p, label) {
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
   } });
   box.append(h('div', { class: 'acts' }, act('confirm', 'Still there'), act('gone', 'Not there'), shareBtn,
-    h('button', { text: 'Report', onclick: async () => {
+    h('button', { class: 'danger', text: 'Report', onclick: async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
     } })));
@@ -317,6 +322,7 @@ MP.fill(); $('#fab').innerHTML = MP.ico('plus', 18) + '<span>Post</span>';
 
 /* ---------- start ---------- */
 if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); } else showWelcome();
+if (token && store.get('mp_terms') !== MP.LEGAL) showWelcome();
 setHint(); load();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

@@ -55,4 +55,9 @@ Open `/map.html`. No new secrets or bindings are needed.
 - Map pages are in English only for now.
 
 ## Version
-Build 005, version 0.5.0 (set in `public/ui.js`; bump VERSION/BUILD there and the cache name in `public/sw.js`).
+Build 006, version 0.6.0 (set in `public/ui.js`; bump VERSION/BUILD there and the cache name in `public/sw.js`).
+
+## Legal and governance
+- `public/legal.html`: privacy notice, terms, community rules, law summary. Fill the highlighted placeholders before launch.
+- `docs/GOVERNANCE.md`: roles, retention, screening, incident response, launch checklist, open legal questions. Not reviewed by an attorney.
+- Admin: "Clean up old data" enforces the retention schedule. Reporters can delete their own tip from the Check tab.

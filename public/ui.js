@@ -1,6 +1,6 @@
 /* Mpimpa shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.5.0', BUILD = '005';
+  const VERSION = '0.6.0', BUILD = '006', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
@@ -23,6 +23,10 @@ window.MP = (() => {
     noentry: C(12, 12, 10) + '<path d="M6 12h12"/>',
     flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
     close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    map: '<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    search: C(11, 11, 7) + '<path d="m21 21-4.3-4.3"/>',
+    back: '<path d="m15 18-6-6 6-6"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     locate: C(12, 12, 3) + '<path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
@@ -58,5 +62,5 @@ window.MP = (() => {
     (root || document).querySelectorAll('[data-band]').forEach(e => { e.innerHTML = flag('0 30 100 40', 'xMinYMid slice'); });
     (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD; });
   }
-  return { VERSION, BUILD, ico, el, flag, logo, refOf, share, fill };
+  return { VERSION, BUILD, LEGAL, ico, el, flag, logo, refOf, share, fill };
 })();

@@ -18,48 +18,63 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
-<body>
+<body data-view="report" data-step="1">
 <header class="top">
   <a class="logo" href="./" aria-label="Mpimpa"><span class="mark" data-mark></span><span>Mpimpa</span></a>
   <nav class="nav">
     <select id="lang" aria-label="Language">
       <option value="en">EN</option><option value="zu">ZU</option><option value="xh">XH</option><option value="af">AF</option><option value="st">ST</option>
     </select>
-    <a class="nb" href="map.html" data-i="mapLink"></a>
-    <button class="nb" id="helpBtn" data-i="help"></button>
+    <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span data-i="help"></span></button>
     <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
   </nav>
 </header>
 <section class="hero">
   <h1 data-i="tagline"></h1>
   <p data-i="heroSub"></p>
-  <button class="share" id="shareBtn"><span data-ico="share" data-size="18"></span><span id="shareLbl" data-i="share"></span></button>
 </section>
 <div class="band" data-band aria-hidden="true"></div>
-<nav class="tabs">
-  <button id="tab-report" class="on" data-i="tabReport"></button>
-  <button id="tab-check" data-i="tabCheck"></button>
-</nav>
 <main>
   <section id="v-report">
-    <h2 data-i="step1"></h2>
-    <div class="cats" id="chips" role="radiogroup"></div>
-    <h2 data-i="step2"></h2>
-    <textarea id="desc" maxlength="4000" data-ph="descPh"></textarea>
-    <label data-i="whenLbl"></label>
-    <div class="two"><input type="date" id="wdate" aria-label="Date"><input type="time" id="wtime" aria-label="Time"></div>
-    <div class="tags" id="freq"></div>
-    <label for="area" data-i="area"></label>
-    <input type="text" id="area" maxlength="200" autocomplete="off">
-    <label for="addr" data-i="address"></label>
-    <input type="text" id="addr" maxlength="300" autocomplete="off">
-    <label data-i="photos"></label>
-    <input type="file" id="file" accept="image/*" multiple>
-    <div class="note" data-i="photosNote"></div>
-    <div class="thumbs" id="thumbs"></div>
-    <label class="cb"><input type="checkbox" id="confirm"><span data-i="confirm"></span></label>
+    <div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="note" id="stepLbl" style="margin:0"></p>
+
+    <div class="step" id="s1">
+      <h2 data-i="step1"></h2>
+      <div class="cats" id="chips" role="radiogroup"></div>
+    </div>
+
+    <div class="step" id="s2" hidden>
+      <h2 data-i="step2"></h2>
+      <textarea id="desc" maxlength="4000" data-ph="descPh"></textarea>
+      <label data-i="whenLbl"></label>
+      <div class="two"><input type="date" id="wdate" aria-label="Date"><input type="time" id="wtime" aria-label="Time"></div>
+      <div class="tags" id="freq"></div>
+      <label for="area" data-i="area"></label>
+      <input type="text" id="area" maxlength="200" autocomplete="off" enterkeyhint="next">
+      <label for="addr" data-i="address"></label>
+      <input type="text" id="addr" maxlength="300" autocomplete="off" enterkeyhint="done">
+    </div>
+
+    <div class="step" id="s3" hidden>
+      <h2 data-i="step3"></h2>
+      <label data-i="photos"></label>
+      <input type="file" id="file" accept="image/*" multiple>
+      <div class="note" data-i="photosNote"></div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="box legalbox">
+        <h3 data-i="nwTitle"></h3>
+        <ul><li data-i="nw1"></li><li data-i="nw2"></li><li data-i="nw3"></li></ul>
+      </div>
+      <label class="cb"><input type="checkbox" id="confirm"><span data-i="confirm"></span></label>
+      <p class="note"><span data-i="acceptLbl"></span> <a href="legal.html#terms" data-i="lTerms"></a>, <a href="legal.html#rules" data-i="lRules"></a>, <a href="legal.html#privacy" data-i="lPrivacy"></a>.</p>
+    </div>
+
     <div class="err" id="err" hidden></div>
-    <button class="btn" id="submit" data-i="submit"></button>
+    <div class="actions">
+      <button class="btn sec" id="back" hidden data-i="back"></button>
+      <button class="btn" id="submit"></button>
+    </div>
   </section>
 
   <section id="v-done" hidden>
@@ -75,7 +90,7 @@
 
   <section id="v-check" hidden>
     <h2 data-i="checkTitle"></h2>
-    <input type="text" id="codeIn" data-ph="codePh" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <input type="text" id="codeIn" data-ph="codePh" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
     <button class="btn" id="checkBtn" data-i="check"></button>
     <div class="err" id="cerr" hidden></div>
     <div id="tipbox" hidden>
@@ -89,6 +104,8 @@
       <label for="msgIn" data-i="reply"></label>
       <textarea id="msgIn" maxlength="2000"></textarea>
       <button class="btn sec" id="msgBtn" data-i="send"></button>
+      <button class="btn sec danger" id="delBtn" data-i="delTip"></button>
+      <p class="note" data-i="delNote"></p>
     </div>
   </section>
 
@@ -101,13 +118,22 @@
       <li data-i="priv4"></li>
     </ul>
   </details>
+  <p class="legal"><a href="legal.html#privacy" data-i="lPrivacy"></a><a href="legal.html#terms" data-i="lTerms"></a><a href="legal.html#rules" data-i="lRules"></a><a href="legal.html#law" data-i="lLaw"></a></p>
   <p class="ver" data-ver></p>
 </main>
+
+<nav class="dock" aria-label="Main">
+  <button id="tab-report" class="on"><span data-ico="edit" data-size="22"></span><span data-i="dReport"></span></button>
+  <a href="map.html"><span data-ico="map" data-size="22"></span><span data-i="mapLink"></span></a>
+  <button id="tab-check"><span data-ico="search" data-size="22"></span><span data-i="dCheck"></span></button>
+  <button id="shareBtn"><span data-ico="share" data-size="22"></span><span id="shareLbl" data-i="dShare"></span></button>
+</nav>
 
 <div class="sheet" id="helpSheet" hidden>
   <h3 data-i="helpTitle"></h3>
   <div id="emerg"></div>
   <p class="note" data-i="helpNote"></p>
+  <a class="btn sec" href="legal.html" data-i="lLegal"></a>
   <button class="btn sec" id="helpClose" data-i="close"></button>
 </div>
 
@@ -120,7 +146,7 @@ const CATS = [
 ];
 
 const T = {
-en:{tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Mpimpa',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
+en:{tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Mpimpa',back:'Back',next:'Continue',stepWord:'Step',step3:'Add evidence and send',dReport:'Report',dCheck:'Check',dShare:'Share',nwTitle:'What happens to your tip',nw1:'A screener reads it. We never ask for your name, number or location.',nw2:'Tips that look credible may be passed to the police or another authority. We do not publish tips.',nw3:'You can delete your tip with your private code. Copies already passed to an authority cannot be recalled.',acceptLbl:'By sending you agree to the',lTerms:'Terms',lRules:'Community rules',lPrivacy:'Privacy notice',lLaw:'The law',lLegal:'Legal and privacy',delTip:'Delete my tip',delNote:'Removes your tip, messages and photos from Mpimpa.',delConfirm:'Delete this tip permanently?',deleted:'Your tip was deleted.',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
  step1:'What are you reporting?',step2:'What happened?',
  descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
  area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
@@ -221,9 +247,19 @@ function renderChips() {
     b.setAttribute('aria-checked', String(cat === k));
     const l = document.createElement('span'); l.className = 'l'; l.textContent = t('cat_' + k);
     b.append(MP.el(ic, 20, 'ico'), l, MP.el('check', 13, 'radio'));
-    b.onclick = () => { cat = k; renderChips(); };
+    b.onclick = () => { cat = k; renderChips(); showErr('#err', ''); setTimeout(() => { if (step === 1 && cat === k) { step = 2; renderStep(); window.scrollTo(0, 0); } }, 220); };
     c.append(b);
   });
+}
+let step = 1;
+function renderStep() {
+  document.body.dataset.step = step;
+  [1, 2, 3].forEach(n => { $('#s' + n).hidden = n !== step; });
+  document.querySelectorAll('#prog i').forEach((e, i) => { e.className = i + 1 < step ? 'done' : i + 1 === step ? 'on' : ''; });
+  $('#stepLbl').textContent = t('stepWord') + ' ' + step + ' / 3';
+  $('#back').hidden = step === 1;
+  $('#submit').hidden = step === 1;
+  $('#submit').textContent = t(step === 3 ? 'submit' : 'next');
 }
 let freq = null;
 function renderFreq() {
@@ -249,11 +285,13 @@ function applyLang() {
   $('#lang').value = lang;
   renderChips();
   renderFreq();
+  renderStep();
   renderEmerg();
   if (activeCode && !$('#tipbox').hidden && lastData) showTip(lastData);
 }
-function showErr(id, msg) { const e = $(id); e.textContent = msg; e.hidden = !msg; }
+function showErr(id, msg) { const e = $(id); e.classList.remove('ok'); e.textContent = msg; e.hidden = !msg; }
 function view(name) {
+  document.body.dataset.view = name;
   ['report', 'done', 'check'].forEach(v => { $('#v-' + v).hidden = v !== name; });
   $('#tab-report').classList.toggle('on', name !== 'check');
   $('#tab-check').classList.toggle('on', name === 'check');
@@ -326,11 +364,8 @@ $('#file').addEventListener('change', async e => {
 
 /* ---------- submit ---------- */
 function fmtErr() { return navigator.onLine === false ? t('errSend') : t('errSend'); }
-$('#submit').onclick = async () => {
-  showErr('#err', '');
+async function send() {
   const desc = $('#desc').value;
-  if (!cat) return showErr('#err', t('errCat'));
-  if (desc.trim().length < 20) return showErr('#err', t('errDesc'));
   if (!$('#confirm').checked) return showErr('#err', t('errConfirm'));
   const btn = $('#submit');
   btn.disabled = true; btn.textContent = t('securing');
@@ -354,13 +389,21 @@ $('#submit').onclick = async () => {
   } catch (e) {
     showErr('#err', e && e.code === 'invalid_time' ? t('errClock') : fmtErr());
   } finally {
-    btn.disabled = false; btn.textContent = t('submit');
+    btn.disabled = false; renderStep();
   }
+}
+$('#submit').onclick = () => {
+  showErr('#err', '');
+  if (step === 1) { if (!cat) return showErr('#err', t('errCat')); step = 2; }
+  else if (step === 2) { if ($('#desc').value.trim().length < 20) return showErr('#err', t('errDesc')); step = 3; }
+  else return send();
+  renderStep(); window.scrollTo(0, 0);
 };
+$('#back').onclick = () => { step = Math.max(1, step - 1); showErr('#err', ''); renderStep(); window.scrollTo(0, 0); };
 function resetForm() {
   cat = null;
   ['#desc', '#area', '#addr'].forEach(s => { $(s).value = ''; });
-  freq = null; setDate(); renderFreq();
+  freq = null; step = 1; setDate(); renderFreq(); renderStep();
   $('#confirm').checked = false;
   photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
   renderChips();
@@ -411,6 +454,15 @@ $('#msgBtn').onclick = async () => {
   finally { $('#msgBtn').disabled = false; }
 };
 
+$('#delBtn').onclick = async () => {
+  if (!activeCode || !confirm(t('delConfirm'))) return;
+  try {
+    await api('delete', JSON.stringify({ code: activeCode }));
+    activeCode = null; lastData = null; $('#tipbox').hidden = true; $('#codeIn').value = '';
+    showErr('#cerr', t('deleted')); $('#cerr').classList.add('ok');
+  } catch (_) { showErr('#cerr', t('errSend')); }
+};
+
 /* ---------- tabs, language, quick exit ---------- */
 $('#tab-report').onclick = () => view(lastCode && !$('#v-done').hidden ? 'done' : 'report');
 $('#tab-check').onclick = () => view('check');
@@ -432,7 +484,7 @@ $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
 $('#shareBtn').onclick = async () => {
   const r = await MP.share({ title: 'Mpimpa', text: t('tagline'), url: location.origin + '/' });
-  if (r === 'copied') { $('#shareLbl').textContent = t('linkCopied'); setTimeout(() => { $('#shareLbl').textContent = t('share'); }, 1800); }
+  if (r === 'copied') { $('#shareLbl').textContent = t('linkCopied'); setTimeout(() => { $('#shareLbl').textContent = t('dShare'); }, 1800); }
 };
 MP.fill();
 setDate();
