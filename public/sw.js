@@ -1,4 +1,4 @@
-const V = 'mpimpa-b008';
+const V = 'mpimpa-b009';
 const SHELL = ['./', 'index.html', 'map.html', 'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
