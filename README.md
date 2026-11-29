@@ -61,3 +61,7 @@ Build 008, version 0.7.1 (set in `public/ui.js`; bump VERSION/BUILD there and th
 - `public/legal.html`: privacy notice, terms, community rules, law summary. Fill the highlighted placeholders before launch.
 - `docs/GOVERNANCE.md`: roles, retention, screening, incident response, launch checklist, open legal questions. Not reviewed by an attorney.
 - Admin: "Clean up old data" enforces the retention schedule. Reporters can delete their own tip from the Check tab.
+
+## Map tiles (build 010)
+Tiles are proxied through `/api/tiles/{z}/{x}/{y}.png` so the provider never sees user IPs. Only tiles touching South Africa are served.
+Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/{x}/{y}` (key included), e.g. an AfriGIS or MapTiler URL. Unset = OpenStreetMap (development only; not allowed for production traffic).

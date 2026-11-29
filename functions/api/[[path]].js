@@ -333,9 +333,35 @@ async function admin(request, env, sub, method) {
   return fail('not_found', 404);
 }
 
+/* ---------- map tiles (proxied: the tile provider never sees the user's IP, address or referrer) ---------- */
+// TILE_URL (optional secret) = provider template with {z} {x} {y}, key included, e.g. an AfriGIS or MapTiler URL.
+const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const tx2lng = (x, z) => x / 2 ** z * 360 - 180;
+const ty2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+async function tile(request, env, z, x, y) {
+  if (!(z >= 3 && z <= 19) || !(x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return new Response('bad tile', { status: 400 });
+  // only serve tiles that touch South Africa (with margin), so this cannot be used as a free world proxy
+  const w = tx2lng(x, z), e = tx2lng(x + 1, z), n = ty2lat(y, z), sth = ty2lat(y + 1, z);
+  if (e < 15.5 || w > 34 || n < -36 || sth > -21) return new Response('out of area', { status: 404 });
+  const tpl = env.TILE_URL || OSM;
+  const url = tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
+  let r;
+  try { r = await fetch(url, {
+    headers: { 'user-agent': 'Mpimpa/0.8 (+https://mpimpa.pages.dev)', 'referer': 'https://mpimpa.pages.dev/' },
+    cf: { cacheEverything: true, cacheTtl: 86400 }
+  }); } catch (e) { r = null; }
+  if (!r || !r.ok) return new Response('tile unavailable', { status: 502, headers: { 'cache-control': 'no-store' } });
+  return new Response(r.body, { headers: {
+    'content-type': r.headers.get('content-type') || 'image/png',
+    'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
+  } });
+}
+
 /* ---------- router ---------- */
 export async function onRequest({ request, env, params }) {
   try {
+    const tm = (params.path || []).join('/').match(/^tiles\/(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
+    if (tm && request.method === 'GET') return await tile(request, env, +tm[1], +tm[2], +tm[3]);
     if (!env.DB || !env.EVIDENCE || !env.SESSION_SECRET || !env.CODE_PEPPER) return fail('misconfigured', 500);
     const path = '/' + (params.path || []).join('/');
     const m = request.method;
