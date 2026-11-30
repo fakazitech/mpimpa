@@ -3,8 +3,8 @@
 
 const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only
 const G = 0.0015;                                    // grid size in degrees (~165 m)
-const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 6, gbv_response: 3, hazard: 48, outage: 24, roadblock: 6, fire: 6 };
-const TAGS = ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called'];
+const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 6, gbv_response: 3, hazard: 48, outage: 24, roadblock: 6, fire: 6, crash: 4, traffic: 2, pothole: 168, stalled: 3, animals: 4, flood: 12, roadworks: 72, lights_out: 4 };
+const TAGS = ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called', 'lane_blocked', 'all_lanes', 'shoulder'];
 const A = ['Swift', 'Brave', 'Calm', 'Bright', 'Quiet', 'Kind', 'Steady', 'Sharp', 'Gentle', 'Bold', 'Wise', 'Keen'];
 const B = ['Impala', 'Kudu', 'Eagle', 'Baobab', 'Springbok', 'Heron', 'Gecko', 'Protea', 'Ibis', 'Mongoose', 'Sable', 'Oryx'];
 const LIMITS = { pins: 5, votes: 40, flags: 10 }; // per user per hour

@@ -274,3 +274,11 @@ body.map .dock{position:relative;flex:none}
 .sheet .row2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 #wrap .toast{left:64px;right:12px;top:12px;text-align:center}
 #wrap .sheet{z-index:1100}
+
+/* build 012: road + safety groups, drive mode */
+.grp{display:flex;gap:8px;margin:0 0 12px}
+.grp button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.grp button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.sheet h4{margin:14px 0 8px;font-size:14px;color:var(--mut);font-weight:600}
+.mchips.four{grid-template-columns:repeat(4,1fr)}
+body.drive .fab{height:64px;font-size:18px;padding:0 24px 0 20px}

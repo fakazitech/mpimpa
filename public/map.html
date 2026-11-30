@@ -31,6 +31,7 @@
     <button id="goBtn" aria-label="Find a city, town or province" data-ico="search"></button>
     <button id="layBtn" aria-label="Map type" data-ico="layers"></button>
     <button id="fltBtn" aria-label="Filter pins" data-ico="filter"></button>
+    <button id="driveBtn" aria-label="Drive mode" data-ico="nav"></button>
   </div>
   <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
   <button class="fab" id="fab"></button>
@@ -53,7 +54,9 @@
 
   <div class="sheet" id="sheet" hidden>
     <h3>What is happening?</h3>
-    <div class="chips" id="chips"></div>
+    <p class="note" id="driveNote" hidden>Only report as a passenger, or when you have stopped safely.</p>
+    <div class="grp" id="grp"><button type="button" data-g="road">On the road</button><button type="button" data-g="safe">Safety</button></div>
+    <div class="mchips" id="chips"></div>
     <div class="tags" id="tags"></div>
     <p class="note">Move the map so the circle sits over the area. We save the nearest ~150 m block, not the exact spot.</p>
     <div class="err" id="serr" hidden></div>
@@ -105,11 +108,15 @@
 <script>
 const CATS = {
   break_in:['house','Break-in'], hijacking:['car','Hijacking'], robbery:['siren','Robbery'], suspicious:['eye','Suspicious activity'],
-  gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], fire:['flame','Fire']
+  gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], fire:['flame','Fire'],
+  crash:['burst','Crash'], traffic:['car','Traffic'], pothole:['pothole','Pothole'], stalled:['wrench','Breakdown'], animals:['paw','Animals'],
+  flood:['drop','Flooding'], roadworks:['cone','Roadworks'], lights_out:['signal','Traffic lights out']
 };
-const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called' };
-const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31' };
-const DARKPIN = ['suspicious', 'hazard'];
+const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called', lane_blocked:'Lane blocked', all_lanes:'All lanes blocked', shoulder:'On the shoulder' };
+const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
+  safe: ['Safety', ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'], ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called']] };
+const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#FFB612', pothole: '#FFB612', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#FFB612', lights_out: '#2F54EB' };
+const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
 const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
 const $ = s => document.querySelector(s);
 
@@ -261,7 +268,7 @@ function locate(cb, bad) {
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
     () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
-$('#locBtn').onclick = () => locate(p => map.setView([p.lat, p.lng], 15));
+$('#locBtn').onclick = () => { follow = true; locate(p => map.setView([p.lat, p.lng], 15)); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet'];
@@ -405,9 +412,12 @@ function visible(p) { return !flt.hide.includes(p.category) && (!flt.conf || p.c
 function saveFlt() { store.set('mp_flt', JSON.stringify(flt)); $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf); draw(); renderFlt(); }
 function renderFlt() {
   const c = $('#fltChips'); c.replaceChildren();
-  Object.entries(CATS).forEach(([k, [em, l]]) => c.append(h('button', { class: 'mchip' + (flt.hide.includes(k) ? '' : ' on'), type: 'button', onclick: () => {
-    flt.hide = flt.hide.includes(k) ? flt.hide.filter(x => x !== k) : [...flt.hide, k]; saveFlt();
-  } }, MP.el(em, 22, 'e'), l)));
+  Object.values(GROUPS).forEach(([gl, keys]) => {
+    c.append(h('h4', { text: gl, style: 'grid-column:1/-1;margin:6px 0 0' }));
+    keys.forEach(k => { const [em, l] = CATS[k]; c.append(h('button', { class: 'mchip' + (flt.hide.includes(k) ? '' : ' on'), type: 'button', onclick: () => {
+      flt.hide = flt.hide.includes(k) ? flt.hide.filter(x => x !== k) : [...flt.hide, k]; saveFlt();
+    } }, MP.el(em, 22, 'e'), l)); });
+  });
   $('#fltConf').classList.toggle('on', flt.conf);
   const n = pins.filter(visible).length;
   $('#fltCount').textContent = map.getZoom() < MINZ ? 'Zoom in to see pins. Gold means shown.' : 'Showing ' + n + ' of ' + pins.length + ' pins in view. Gold means shown.';
@@ -438,17 +448,57 @@ async function launchArea() {
   goMyArea();
 }
 
+/* ---------- drive mode: follow me, warn about hazards ahead. Position stays on this phone. ---------- */
+let driving = false, follow = true, watchId = null, wake = null;
+const told = new Set();
+function bearing(a, b, c, d) {
+  const r = x => x * Math.PI / 180, y = Math.sin(r(d - b)) * Math.cos(r(c)), x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+async function keepAwake() { try { if (driving && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (_) {} }
+function onFix(pos) {
+  const p = { lat: pos.coords.latitude, lng: pos.coords.longitude }, hd = pos.coords.heading, sp = pos.coords.speed;
+  here = p; youLayer.clearLayers();
+  L.circleMarker([p.lat, p.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2F54EB', fillOpacity: 1, interactive: false }).addTo(youLayer);
+  if (follow) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: true });
+  const moving = hd != null && !isNaN(hd) && sp > 3;
+  pins.filter(x => GROUPS.road[1].includes(x.category) && !x.mine && visible(x) && !told.has(x.id)).forEach(x => {
+    const d = dist(p.lat, p.lng, x.lat, x.lng);
+    if (d > 0.8) return;
+    if (moving) { const diff = Math.abs(((bearing(p.lat, p.lng, x.lat, x.lng) - hd) + 540) % 360 - 180); if (diff > 70) return; } else if (d > 0.3) return;
+    told.add(x.id);
+    toast(CATS[x.category][1] + ' ' + (d < 0.1 ? 'right here' : (moving ? 'ahead, ' : 'about ') + Math.round(d * 20) * 50 + ' m'));
+    try { navigator.vibrate && navigator.vibrate(200); } catch (_) {}
+  });
+}
+function driveOff() {
+  driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive');
+  if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
+  try { wake && wake.release(); } catch (_) {} wake = null;
+}
+function driveOn() {
+  if (!navigator.geolocation) return toast('Your phone cannot share location.');
+  driving = true; follow = true; told.clear(); $('#driveBtn').classList.add('on'); document.body.classList.add('drive');
+  watchId = navigator.geolocation.watchPosition(onFix, e => { window.__geoErr = e.code; if (e.code === 1) { toast('Location is off. Drive mode is off.'); driveOff(); } else toast('Waiting for GPS…'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 60000 });
+  keepAwake(); toast('Drive mode on. Report only as a passenger or when stopped.');
+}
+$('#driveBtn').onclick = () => { closeSheets(); driving ? (driveOff(), toast('Drive mode off.')) : driveOn(); };
+map.on('dragstart', () => { if (driving) follow = false; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+
 /* ---------- report flow ---------- */
-let cat = null, tagSel = new Set();
+let cat = null, tagSel = new Set(), grp = store.get('mp_grp') === 'safe' ? 'safe' : 'road';
 function renderChips() {
   const c = $('#chips'); c.replaceChildren();
-  Object.entries(CATS).forEach(([k, [em, l]]) => c.append(h('button', { class: 'mchip' + (cat === k ? ' on' : ''), onclick: () => { cat = k; renderChips(); $('#place').disabled = false; } },
-    MP.el(em, 22, 'e'), l)));
+  c.classList.toggle('four', grp === 'road');
+  document.querySelectorAll('#grp button').forEach(b => { b.classList.toggle('on', b.dataset.g === grp); b.onclick = () => { grp = b.dataset.g; store.set('mp_grp', grp); cat = null; tagSel = new Set(); $('#place').disabled = true; renderChips(); }; });
+  GROUPS[grp][1].forEach(k => { const [em, l] = CATS[k]; c.append(h('button', { class: 'mchip' + (cat === k ? ' on' : ''), type: 'button', onclick: () => { cat = k; renderChips(); $('#place').disabled = false; } },
+    MP.el(em, 22, 'e'), l)); });
   const t = $('#tags'); t.replaceChildren();
-  Object.entries(TAGS).forEach(([k, l]) => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); renderChips(); } }, l)));
+  GROUPS[grp][2].map(k => [k, TAGS[k]]).forEach(([k, l]) => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); renderChips(); } }, l)));
 }
 function openReport() {
-  cat = null; tagSel = new Set(); showErr('#serr', ''); $('#place').disabled = true; renderChips();
+  cat = null; tagSel = new Set(); showErr('#serr', ''); $('#place').disabled = true; $('#driveNote').hidden = !driving; renderChips();
   if (map.getZoom() < 14) map.setZoom(15);
   closeSheets(); $('#tools').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
 }

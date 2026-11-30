@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS map_users (
 CREATE TABLE IF NOT EXISTS map_pins (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES map_users(id),
-  category TEXT NOT NULL CHECK (category IN ('break_in','hijacking','robbery','suspicious','gbv_response','hazard','outage','roadblock','fire')),
+  category TEXT NOT NULL CHECK (category IN ('break_in','hijacking','robbery','suspicious','gbv_response','hazard','outage','roadblock','fire','crash','traffic','pothole','stalled','animals','flood','roadworks','lights_out')),
   ci INTEGER NOT NULL,
   cj INTEGER NOT NULL,
   lat REAL NOT NULL,

@@ -1,6 +1,6 @@
 /* Mpimpa Hotline shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.9.0', BUILD = '011', LEGAL = '2026-11-29';
+  const VERSION = '0.10.0', BUILD = '012', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
@@ -28,6 +28,14 @@ window.MP = (() => {
     type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
     map: '<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    pothole: '<ellipse cx="12" cy="15" rx="8" ry="4"/><path d="M4 9h5M15 9h5M12 5v3"/>',
+    paw: C(6.5, 10, 1.7) + C(10.5, 6, 1.7) + C(15.5, 6, 1.7) + C(19, 10, 1.7) + '<path d="M7.5 18c0-2.6 2-4.5 4.5-4.5s4.5 1.9 4.5 4.5c0 1.6-1.8 2-4.5 2s-4.5-.4-4.5-2z"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    cone: '<path d="M12 3 7 19h10z"/><path d="M4 21h16M9 12h6"/>',
+    signal: '<rect x="8" y="2" width="8" height="20" rx="3"/>' + C(12, 7, 1.2) + C(12, 12, 1.2) + C(12, 17, 1.2),
+    burst: '<path d="M12 2v4M5 5l3 3M19 5l-3 3M2 13h4M18 13h4"/>' + C(12, 15, 4),
+    nav: '<path d="m3 11 18-8-8 18-2-8z"/>',
     filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
     layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     search: C(11, 11, 7) + '<path d="m21 21-4.3-4.3"/>',
