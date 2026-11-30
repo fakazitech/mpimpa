@@ -1,4 +1,4 @@
-# Mpimpa Hotline build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
+# Haibo (repo: haibo) build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
 
 Tagline: "Speak up. Stay unseen."
 
@@ -11,13 +11,13 @@ Tagline: "Speak up. Stay unseen."
 - `wrangler.example.toml`  optional, only if you deploy with wrangler
 
 ## Deploy (dashboard, no CLI needed)
-1. Cloudflare dashboard > Storage & Databases > D1 > Create database `mpimpa`. Open its Console and paste all of `schema.sql`, then run.
-2. Storage & Databases > R2 > Create bucket `mpimpa-evidence` (keep it private, no public access).
+1. Cloudflare dashboard > Storage & Databases > D1 > Create database `haibo`. Open its Console and paste all of `schema.sql`, then run.
+2. Storage & Databases > R2 > Create bucket `haibo-evidence` (keep it private, no public access).
 3. Push this folder to GitHub. Workers & Pages > Create > Pages > Connect to Git.
    - Framework preset: None. Build command: leave empty. Build output directory: `public`.
 4. Project > Settings > Bindings (set for Production):
-   - D1 database binding: variable `DB`, database `mpimpa`
-   - R2 bucket binding: variable `EVIDENCE`, bucket `mpimpa-evidence`
+   - D1 database binding: variable `DB`, database `haibo`
+   - R2 bucket binding: variable `EVIDENCE`, bucket `haibo-evidence`
 5. Project > Settings > Variables and Secrets (add as encrypted secrets):
    - `SESSION_SECRET`  long random string (40+ chars)
    - `CODE_PEPPER`      long random string (40+ chars). NEVER change it after launch or every tip code stops working.
@@ -65,3 +65,9 @@ Build 008, version 0.7.1 (set in `public/ui.js`; bump VERSION/BUILD there and th
 ## Map tiles (build 010)
 Tiles are proxied through `/api/tiles/{z}/{x}/{y}.png` so the provider never sees user IPs. Only tiles touching South Africa are served.
 Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/{x}/{y}` (key included), e.g. an AfriGIS or MapTiler URL. Unset = OpenStreetMap (development only; not allowed for production traffic).
+
+## Build 014 (v0.12.0): Haibo
+- Renamed to Haibo. D1 `haibo`, R2 `haibo-evidence`, Pages project `haibo` (haibo-app.pages.dev). Bindings `DB` and `EVIDENCE`; secrets CODE_PEPPER, SESSION_SECRET, SETUP_TOKEN.
+- No manual SQL needed after deploy: the server upgrades the map table on the first new-category pin.
+- Guests can browse the map; joining happens on first post/confirm. Places come from `/api/poi` (OpenStreetMap via our proxy).
+- Admin > More: Load/Remove demo data.

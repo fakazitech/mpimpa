@@ -1,14 +1,23 @@
 {
-  "name": "Mpimpa Hotline",
-  "short_name": "Mpimpa Hotline",
-  "description": "Share what is happening in your community, quietly.",
+  "name": "Haibo",
+  "short_name": "Haibo",
+  "description": "Live alerts, safer trips and an anonymous hotline. Built in South Africa.",
   "start_url": "map.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "shortcuts": [{ "name": "Report a tip", "url": "./#report" }, { "name": "Check my tip", "url": "./#check" }],
+  "shortcuts": [
+    {
+      "name": "Report a tip",
+      "url": "./#report"
+    },
+    {
+      "name": "Check my tip",
+      "url": "./#check"
+    }
+  ],
   "orientation": "portrait",
-  "background_color": "#0A1812",
-  "theme_color": "#0A1812",
+  "background_color": "#E9ECEF",
+  "theme_color": "#30363B",
   "icons": [
     {
       "src": "icon-192.png",

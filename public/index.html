@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A1812">
+<meta name="theme-color" content="#30363B">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Mpimpa Hotline</title>
+<title>Haibo</title>
 <meta name="description" content="Speak up. Stay unseen. Report what you know, quietly.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mpimpa Hotline">
+<meta property="og:title" content="Haibo">
 <meta property="og:description" content="Speak up. Stay unseen. Report what you know, quietly.">
-<meta property="og:image" content="https://mpimpa.pages.dev/og.png">
+<meta property="og:image" content="https://haibo-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="ui.css">
@@ -20,7 +20,7 @@
 </head>
 <body data-view="home" data-step="1">
 <header class="top">
-  <a class="logo" href="./#home" aria-label="Mpimpa Hotline home"><span class="mark" data-mark></span><span id="pageName">Mpimpa Hotline</span></a>
+  <a class="logo" href="./#home" aria-label="Haibo home"><span class="mark" data-mark></span><span id="pageName">Haibo</span></a>
   <nav class="nav">
     <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span data-i="help"></span></button>
     <button class="nb sq" id="exit" aria-label="Close" data-ico="close"></button>
@@ -28,12 +28,18 @@
 </header>
 <main>
   <section class="view" id="v-home">
-    <h1 class="slogan" data-i="tagline"></h1>
-    <p class="sub" data-i="heroSub"></p>
+    <div class="hero-card">
+      <h1 class="slogan" data-i="homeH"></h1>
+      <p class="sub" data-i="homeSub"></p>
+      <i class="trim"></i>
+    </div>
     <div class="cards">
-      <a class="card green" href="map.html"><span class="ci" data-ico="map" data-size="28"></span><span><b data-i="cardMap"></b><small data-i="cardMapSub"></small></span></a>
-      <a class="card gold" href="#report"><span class="ci" data-ico="edit" data-size="28"></span><span><b data-i="tabReport"></b><small data-i="cardReportSub"></small></span></a>
-      <a class="card blue" href="#check"><span class="ci" data-ico="search" data-size="28"></span><span><b data-i="tabCheck"></b><small data-i="cardCheckSub"></small></span></a>
+      <a class="card green" href="map.html"><span class="ci" data-ico="map" data-size="24"></span><span><b data-i="tLive"></b><small data-i="tLiveS"></small></span></a>
+      <a class="card blue" href="map.html#drive"><span class="ci" data-ico="nav" data-size="24"></span><span><b data-i="tTravel"></b><small data-i="tTravelS"></small></span></a>
+      <a class="card gold" href="map.html#post"><span class="ci" data-ico="plus" data-size="24"></span><span><b data-i="tPost"></b><small data-i="tPostS"></small></span></a>
+      <a class="card red" href="#report"><span class="ci" data-ico="phone" data-size="24"></span><span><b data-i="tHot"></b><small data-i="tHotS"></small></span></a>
+      <a class="card" href="map.html#places"><span class="ci" data-ico="building" data-size="24"></span><span><b data-i="tPlaces"></b><small data-i="tPlacesS"></small></span></a>
+      <a class="card" href="#check"><span class="ci" data-ico="search" data-size="24"></span><span><b data-i="tCheck"></b><small data-i="tCheckS"></small></span></a>
     </div>
     <h2 data-i="howTitle"></h2>
     <ol class="how">
@@ -141,7 +147,7 @@ const CATS = [
 ];
 
 const T = {
-en:{tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Mpimpa Hotline is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Mpimpa Hotline',dHome:'Home',dMore:'More',langLbl:'Language',textSize:'Text size',cardReportSub:'Tell us what you know. No name needed.',cardMap:'Live map',cardMapSub:'Traffic, hazards and safety alerts near you.',cardCheckSub:'Use your private code to read replies.',howTitle:'How it works',how1:'Tell us what you know',how1s:'No name, no number.',how2:'A screener checks it',how2s:'Credible tips go to the authorities.',how3:'You stay unseen',how3s:'We never ask who you are.',back:'Back',next:'Continue',stepWord:'Step',step3:'Add evidence and send',dReport:'Report',dCheck:'Check',dShare:'Share',nwTitle:'What happens to your tip',nw1:'A screener reads it. We never ask for your name, number or location.',nw2:'Tips that look credible may be passed to the police or another authority. We do not publish tips.',nw3:'You can delete your tip with your private code. Copies already passed to an authority cannot be recalled.',acceptLbl:'By sending you agree to the',lTerms:'Terms',lRules:'Community rules',lPrivacy:'Privacy notice',lLaw:'The law',lLegal:'Legal and privacy',delTip:'Delete my tip',delNote:'Removes your tip, messages and photos from Mpimpa.',delConfirm:'Delete this tip permanently?',deleted:'Your tip was deleted.',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
+en:{homeH:'Heads up, Mzansi.',homeSub:'Live alerts from people around you, safer trips, and a hotline that keeps you anonymous.',tLive:'Live map',tLiveS:'Alerts and hazards near you',tTravel:'Safe travel',tTravelS:'Road hazards ahead of you',tPost:'Post an alert',tPostS:'Warn your neighbours',tHot:'Anonymous hotline',tHotS:'Tell us. No name needed.',tPlaces:'Places nearby',tPlacesS:'Clinics, police, taxi ranks',tCheck:'Check my tip',tCheckS:'Use your private code',dPost:'Post',dHotline:'Hotline',lPlans:'Plans and pricing',tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Haibo is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Haibo',dHome:'Home',dMore:'More',langLbl:'Language',textSize:'Text size',cardReportSub:'Tell us what you know. No name needed.',cardMap:'Live map',cardMapSub:'Traffic, hazards and safety alerts near you.',cardCheckSub:'Use your private code to read replies.',howTitle:'How the hotline works',how1:'Tell us what you know',how1s:'No name, no number.',how2:'A screener checks it',how2s:'Credible tips go to the authorities.',how3:'You stay unseen',how3s:'We never ask who you are.',back:'Back',next:'Continue',stepWord:'Step',step3:'Add evidence and send',dReport:'Report',dCheck:'Check',dShare:'Share',nwTitle:'What happens to your tip',nw1:'A screener reads it. We never ask for your name, number or location.',nw2:'Tips that look credible may be passed to the police or another authority. We do not publish tips.',nw3:'You can delete your tip with your private code. Copies already passed to an authority cannot be recalled.',acceptLbl:'By sending you agree to the',lTerms:'Terms',lRules:'Community rules',lPrivacy:'Privacy notice',lLaw:'The law',lLegal:'Legal and privacy',delTip:'Delete my tip',delNote:'Removes your tip, messages and photos from Haibo.',delConfirm:'Delete this tip permanently?',deleted:'Your tip was deleted.',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
  step1:'What are you reporting?',step2:'What happened?',
  descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
  area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
@@ -234,14 +240,13 @@ function renderEmerg() {
 function renderChips() {
   const c = $('#chips');
   c.replaceChildren();
-  const PAL = ['#00A86B', '#FFB612', '#E03C31', '#3D63F5'];
   CATS.forEach(([k, ic], i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tile' + (cat === k ? ' on' : '');
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(cat === k));
-    const d = MP.el(ic, 24, 'disc' + (i % 4 === 1 ? ' dk' : '')); d.style.background = PAL[i % 4];
+    const d = MP.el(ic, 24, 'disc');
     const l = document.createElement('span'); l.className = 'l'; l.textContent = t('cat_' + k);
     b.append(d, l);
     b.onclick = () => { cat = k; renderChips(); showErr('#err', ''); setTimeout(() => { if (step === 1 && cat === k) { step = 2; renderStep(); window.scrollTo(0, 0); } }, 240); };
@@ -290,12 +295,12 @@ function applyLang() {
 function showErr(id, msg) { const e = $(id); e.classList.remove('ok'); e.textContent = msg; e.hidden = !msg; }
 function setName() {
   const v = document.body.dataset.view;
-  $('#pageName').textContent = v === 'home' ? 'Mpimpa Hotline' : t(v === 'check' ? 'tabCheck' : v === 'done' ? 'doneTitle' : 'tabReport');
+  $('#pageName').textContent = v === 'home' ? 'Haibo' : t(v === 'check' ? 'tabCheck' : v === 'done' ? 'doneTitle' : 'tabReport');
 }
 function view(name) {
   document.body.dataset.view = name;
   ['home', 'report', 'done', 'check'].forEach(v => { $('#v-' + v).hidden = v !== name; });
-  MP.setActive(name === 'done' ? 'report' : name);
+  MP.setActive(name === 'home' ? 'home' : 'report');
   setName();
   window.scrollTo(0, 0);
 }

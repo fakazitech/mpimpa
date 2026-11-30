@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Mpimpa Hotline Screeners</title>
+<title>Haibo Screeners</title>
 <style>
 :root{--bg:#10151c;--card:#18212c;--line:#2a3846;--tx:#eaf0f6;--mut:#93a4b5;--acc:#ffb81c;--grn:#00a05a;--red:#e5484d;--blu:#4c8dff}
 *{box-sizing:border-box}
@@ -54,7 +54,7 @@ dialog::backdrop{background:#000a}
 </head>
 <body>
 <div id="v-login" class="login" hidden>
-  <h2>Mpimpa Hotline screeners</h2>
+  <h2>Haibo screeners</h2>
   <div id="loginForm">
     <label for="em">Email</label><input id="em" type="email" autocomplete="username">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
@@ -74,7 +74,7 @@ dialog::backdrop{background:#000a}
 
 <div id="v-app" hidden>
   <header>
-    <div class="brand">Mpimpa Hotline <span style="color:var(--mut);font-weight:500">screeners</span></div>
+    <div class="brand">Haibo <span style="color:var(--mut);font-weight:500">screeners</span></div>
     <div class="row">
       <select id="flt" style="width:auto">
         <option value="open">Open (new, reviewing, need info)</option>
@@ -87,6 +87,8 @@ dialog::backdrop{background:#000a}
       <button class="btn sec sm" id="modBtn">Map moderation</button>
       <button class="btn sec sm" id="addScr" hidden>+ Screener</button>
       <button class="btn sec sm" id="purgeBtn" hidden>Clean up old data</button>
+      <button class="btn sec sm" id="demoOn" hidden>Load demo data</button>
+      <button class="btn sec sm" id="demoOff" hidden>Remove demo data</button>
       <button class="btn sec sm" id="logout">Sign out</button>
     </div>
   </header>
@@ -184,7 +186,7 @@ async function boot() {
     const me = await api('GET', '/me');
     myRole = me.role;
     $('#v-login').hidden = true; $('#v-app').hidden = false;
-    $('#addScr').hidden = myRole !== 'admin'; $('#purgeBtn').hidden = $('#addScr').hidden;
+    $('#addScr').hidden = myRole !== 'admin'; $('#purgeBtn').hidden = $('#addScr').hidden; $('#demoOn').hidden = $('#addScr').hidden; $('#demoOff').hidden = $('#addScr').hidden;
     loadList();
     clearInterval(timer);
     timer = setInterval(loadList, 60000);
@@ -366,8 +368,17 @@ $('#purgeBtn').onclick = async () => {
   catch (_) { alert('Could not run the clean-up.'); }
 };
 
+$('#demoOn').onclick = async () => {
+  if (!confirm('Add 10 demo tips (prefixed [DEMO]) and 3 hidden demo map pins so you can try the screener tools? Nothing is shown to the public.')) return;
+  try { const r = await api('POST', '/demo', { action: 'seed' }); alert(r.already ? 'Demo data is already loaded.' : 'Added ' + r.tips + ' demo tips and ' + r.pins + ' demo map pins.'); loadList(); } catch (_) { alert('Could not load demo data.'); }
+};
+$('#demoOff').onclick = async () => {
+  if (!confirm('Remove all [DEMO] tips and demo map data?')) return;
+  try { const r = await api('POST', '/demo', { action: 'clear' }); alert('Removed ' + r.tips + ' demo tips and ' + r.pins + ' demo pins.'); loadList(); } catch (_) { alert('Could not remove demo data.'); }
+};
+
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Mpimpa Hotline version 0.11.0, build 013</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Haibo version 0.12.0, build 014</p>
 </body>
 </html>

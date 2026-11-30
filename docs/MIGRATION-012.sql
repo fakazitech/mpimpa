@@ -1,5 +1,5 @@
--- Mpimpa Hotline build 012 migration: allow road-hazard pin categories.
--- Run ONCE in Cloudflare D1 console (Workers & Pages > D1 > mpimpa > Console) BEFORE or right after deploying build 012.
+-- Haibo build 012 migration: allow road-hazard pin categories.
+-- Run ONCE in Cloudflare D1 console (Workers & Pages > D1 > haibo > Console) BEFORE or right after deploying build 012.
 -- Keeps existing pins, votes and flags.
 CREATE TABLE tmp_votes AS SELECT * FROM map_votes;
 CREATE TABLE tmp_flags AS SELECT * FROM map_flags;

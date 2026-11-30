@@ -1,4 +1,4 @@
-// Mpimpa map API (build 003). Pins are snapped to ~165 m grid cells and carry no free text,
+// Haibo map API (build 003). Pins are snapped to ~165 m grid cells and carry no free text,
 // so a pin can describe an incident in an area but never name a person or a house.
 
 const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only
@@ -25,6 +25,30 @@ async function authUser(request, env, H) {
   const h = H.hex(await H.hmac(env.CODE_PEPPER, 'mu:' + m[2]));
   if (!H.timingEq(h, u.secret_hash)) return null;
   return u;
+}
+
+// The pins table has a CHECK list of categories. If the live database predates a category, rebuild the table once (atomic batch).
+let schemaOk = false;
+async function ensureSchema(env) {
+  if (schemaOk) return;
+  const r = await env.DB.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'map_pins'").first();
+  if (r && r.sql && Object.keys(TTL_H).every(k => r.sql.includes("'" + k + "'"))) { schemaOk = true; return; }
+  const cats = Object.keys(TTL_H).map(k => "'" + k + "'").join(',');
+  const q = x => env.DB.prepare(x);
+  try {
+    await env.DB.batch([
+      q('DROP TABLE IF EXISTS tmp_votes'), q('DROP TABLE IF EXISTS tmp_flags'), q('DROP TABLE IF EXISTS map_pins_new'),
+      q('CREATE TABLE tmp_votes AS SELECT * FROM map_votes'), q('CREATE TABLE tmp_flags AS SELECT * FROM map_flags'),
+      q('PRAGMA defer_foreign_keys = ON'),
+      q("CREATE TABLE map_pins_new (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES map_users(id), category TEXT NOT NULL CHECK (category IN (" + cats + ")), ci INTEGER NOT NULL, cj INTEGER NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, tags TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','hidden','flagged','removed')))"),
+      q('INSERT INTO map_pins_new SELECT id, user_id, category, ci, cj, lat, lng, tags, created_at, expires_at, status FROM map_pins'),
+      q('DROP TABLE map_pins'), q('ALTER TABLE map_pins_new RENAME TO map_pins'),
+      q('CREATE INDEX IF NOT EXISTS pins_geo ON map_pins(status, lat, lng)'), q('CREATE INDEX IF NOT EXISTS pins_cell ON map_pins(category, ci, cj, status)'), q('CREATE INDEX IF NOT EXISTS pins_user ON map_pins(user_id, created_at)'),
+      q('INSERT OR IGNORE INTO map_votes SELECT * FROM tmp_votes'), q('INSERT OR IGNORE INTO map_flags SELECT * FROM tmp_flags'),
+      q('DROP TABLE tmp_votes'), q('DROP TABLE tmp_flags')
+    ]);
+    schemaOk = true;
+  } catch (e) { console.error('schema_upgrade_failed', e && e.message); }
 }
 
 async function overLimit(env, table, col, userId, limit) {
@@ -77,6 +101,7 @@ async function listPins(request, env, H, me) {
 }
 
 async function createPin(request, env, H, me) {
+  await ensureSchema(env);
   const b = await H.readJson(request);
   if (!b || !(b.category in TTL_H)) return H.fail('invalid_category');
   const lat = num(b.lat), lng = num(b.lng);
@@ -139,6 +164,8 @@ export async function handleMap(request, env, path, H) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
   const me = await authUser(request, env, H);
+  // Reading the map needs no account: guests see the same coarse pins, just without "mine" or their votes.
+  if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
   if (!me) return H.fail('unauthorised', 401);
   if (me.banned) return H.fail('banned', 403);
   let x;

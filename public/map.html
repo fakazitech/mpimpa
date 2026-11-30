@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A1812">
+<meta name="theme-color" content="#30363B">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Mpimpa Hotline</title>
+<title>Haibo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -15,7 +15,7 @@
 </head>
 <body class="map">
 <div class="top wide">
-  <a class="logo" href="./#home" aria-label="Mpimpa Hotline home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
+  <a class="logo" href="./#home" aria-label="Haibo home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
   <nav class="nav">
     <button class="nb sq" id="alertBtn" aria-label="Alerts" data-ico="bell"></button>
     <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span>Help</span></button>
@@ -43,20 +43,27 @@
   <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
   <button class="fab" id="fab"></button>
 
-    <p class="note">Mpimpa Hotline is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
-    <button class="btn sec" id="shareApp">Share Mpimpa Hotline</button>
+    <p class="note">Haibo is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
+    <div id="acct" hidden>
+      <p class="note">Your Haibo ID lives on this phone. Keep a backup key so you can restore it on a new phone. Anyone with the key can act as you, so keep it private.</p>
+      <button class="btn sec" id="bkCopy" type="button">Copy backup key</button>
+      <button class="btn sec" id="signOut" type="button">Sign out of this phone</button>
+    </div>
+    <button class="btn sec" id="bkRestore" type="button">Restore with a backup key</button>
+    <button class="btn sec" id="shareApp">Share Haibo</button>
     <a class="btn sec" href="legal.html">Legal and privacy</a>
     <button class="btn sec" id="helpClose">Close</button>
     <p class="ver" data-ver></p>
   </div>
 
   <div class="sheet" id="welcome" hidden>
-    <h3>Welcome to Mpimpa Hotline Map</h3>
-    <p style="margin:0 0 6px">See what is happening around you: crime, hazards, outages and road blocks. Report what you see, and confirm what others report.</p>
-    <p class="note">No name, no phone number. You get a random nickname. Safety pins show an <b>area of about 150 m</b> and road reports about 50 m, never a house, and carry no free text. Your location stays on your phone and is only used to zoom the map to your area. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
+    <h3>Join Haibo in one tap</h3>
+    <p style="margin:0 0 6px">To post or confirm an alert you need a Haibo ID. No name, no phone, no email: you get a random nickname.</p>
+    <p class="note">Alerts show an <b>area</b> (about 150 m, road reports about 50 m), never a house, and carry no free text. Your location stays on your phone. Never name or accuse a person here. To report a dealer or corrupt official, use the Hotline.</p>
     <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
-    <button class="btn" id="joinBtn">Continue</button>
+    <button class="btn" id="joinBtn">Join</button>
+    <button class="btn sec" id="notNow" type="button">Not now</button>
   </div>
 
   <div class="sheet" id="sheet" hidden>
@@ -89,6 +96,9 @@
   <div class="sheet" id="laySheet" hidden>
     <h3>Map type</h3>
     <div class="lays" id="lays"></div>
+    <h4 style="margin:10px 0 4px">Places on the map</h4>
+    <div class="mchips" id="poiChips"></div>
+    <button class="btn sec" id="sampleTg" type="button"></button>
     <button class="btn sec" id="layClose">Close</button>
   </div>
 
@@ -179,7 +189,7 @@ async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined
   });
   let d = null; try { d = await r.json(); } catch (_) {}
-  if (r.status === 401 && path !== '/join') { token = null; store.set('mp_token', ''); showWelcome(); }
+  if (r.status === 401 && path !== '/join') { token = null; store.set('mp_token', ''); requireJoin(); }
   if (!r.ok) { const e = new Error((d && d.error) || 'http_' + r.status); e.code = e.message; throw e; }
   return d;
 }
@@ -191,19 +201,26 @@ async function pow(ts) {
     if (n % 1500 === 0) await new Promise(r => setTimeout(r, 0));
   }
 }
-function showWelcome() { $('#welcome').hidden = false; $('#fab').hidden = true; }
+let joinNext = null;
+const joined = () => !!token && store.get('mp_terms') === MP.LEGAL;
+function showWelcome() { $('#welcome').hidden = false; }
+function requireJoin(next) { if (next && joined()) return next(); joinNext = next || null; closeSheetsSafe(); showWelcome(); }
+const gate = fn => (...a) => joined() ? fn(...a) : requireJoin(() => fn(...a));
+function closeSheetsSafe() { try { closeSheets(); } catch (_) {} }
+$('#notNow').onclick = () => { joinNext = null; $('#welcome').hidden = true; };
 $('#joinBtn').onclick = async () => {
   showErr('#werr', '');
-  if (!$('#wok').checked) return showErr('#werr', 'Please confirm you are 18 or older and accept the terms to continue.');
-  if (token) { store.set('mp_terms', MP.LEGAL); $('#welcome').hidden = true; $('#fab').hidden = false; load(); return; }
+  if (!$('#wok').checked) return showErr('#werr', 'Please confirm you are 18 or older and accept the terms.');
+  const fin = () => { $('#welcome').hidden = true; const n = joinNext; joinNext = null; load(); n && n(); };
+  if (token) { store.set('mp_terms', MP.LEGAL); return fin(); }
   $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Setting up…';
   try {
     const ts = String(Date.now());
     const r = await api('POST', '/join', { ts, nonce: await pow(ts) });
     token = r.token; nick = r.pseudonym; store.set('mp_token', token); store.set('mp_nick', nick); store.set('mp_terms', MP.LEGAL);
-    $('#welcome').hidden = true; $('#fab').hidden = false; $('#who').textContent = 'You are ' + nick; load(); goMyArea();
+    $('#who').textContent = 'You are ' + nick; acctShow(); fin();
   } catch (_) { showErr('#werr', 'Could not set up. Check your connection and try again. If your phone clock is wrong, fix it.'); }
-  $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'Continue';
+  $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'Join';
 };
 
 /* ---------- map ---------- */
@@ -219,23 +236,22 @@ function setLayer(k) {
   base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, attribution: s.att }).addTo(map);
   base.bringToBack(); $('#map').dataset.lay = d[0]; store.set('mp_layer', d[0]);
 }
-setLayer(store.get('mp_layer') || 'dark');
+setLayer(store.get('mp_layer') || 'light');
 const layer = L.layerGroup().addTo(map);
 let pins = [];
 const MINZ = 11;
 
 function setHint() {
   const hnt = $('#hint');
-  if (!token) { hnt.hidden = true; return; }
   if (map.getZoom() < MINZ) { hnt.textContent = 'Zoom in or tap the locate button to see pins near you.'; hnt.hidden = false; } else hnt.hidden = true;
 }
 function draw() {
   layer.clearLayers();
-  pins.filter(visible).forEach(p => {
+  pins.concat(samplePins()).filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
-    L.marker([p.lat, p.lng], { icon }).addTo(layer).bindPopup(() => popup(p, label));
+    L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).bindPopup(() => popup(p, label));
   });
 }
 function whenStr(ms) {
@@ -243,6 +259,7 @@ function whenStr(ms) {
   return d.toDateString() === new Date().toDateString() ? 'Today ' + hm : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }) + ' ' + hm;
 }
 function popup(p, label) {
+  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Haibo looks. Real alerts come from your neighbours.' }));
   const [ic] = CATS[p.category] || ['help'];
   const ref = MP.refOf('MAP', p.id);
   const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
@@ -252,19 +269,19 @@ function popup(p, label) {
   box.append(h('div', { class: 'm ref2', text: ref }));
   const shareBtn = h('button', { text: 'Share', onclick: async () => {
     const url = location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
-    const r = await MP.share({ title: 'Mpimpa Hotline Map', text: label + ' reported nearby (' + ref + ')', url });
+    const r = await MP.share({ title: 'Haibo Map', text: label + ' reported nearby (' + ref + ')', url });
     if (r === 'copied') toast('Link copied.');
   } });
   if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' }, shareBtn)); return box; }
-  const act = (v, text) => h('button', { class: p.my_vote === v ? 'sel' : '', text, onclick: async () => {
+  const act = (v, text) => h('button', { class: p.my_vote === v ? 'sel' : '', text, onclick: gate(async () => {
     try { await api('POST', '/pins/' + p.id + '/vote', { v }); map.closePopup(); load(); toast('Thanks. That helps your neighbours.'); }
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
-  } });
+  }) });
   box.append(h('div', { class: 'acts' }, act('confirm', 'Still there'), act('gone', 'Not there'), shareBtn,
-    h('button', { class: 'danger', text: 'Report', onclick: async () => {
+    h('button', { class: 'danger', text: 'Report', onclick: gate(async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
-    } })));
+    }) })));
   return box;
 }
 // Strava-style: we ask for a box rounded out to a ~2 km grid, never the exact spot you are looking at or standing on
@@ -273,16 +290,83 @@ const qbox = (c, hs, ws) => ({ s: +(Math.floor((c.lat - hs) / Q) * Q).toFixed(4)
 let loadT;
 async function load() {
   setHint();
-  if (!token || map.getZoom() < MINZ) { pins = []; draw(); return; }
+  if (map.getZoom() < MINZ) { pins = []; draw(); return; }
   const b = map.getBounds(), c = map.getCenter();
   const q = qbox(c, Math.min((b.getNorth() - b.getSouth()) / 2, 0.27), Math.min((b.getEast() - b.getWest()) / 2, 0.36)); // server limit; wide desktop screens load around the centre
   try {
     const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e);
     pins = r.pins; draw();
   } catch (e) { if (e.code === 'too_wide') { pins = []; draw(); } }
+  loadPoi();
 }
 map.on('moveend', () => { clearTimeout(loadT); loadT = setTimeout(load, 400); });
+map.on('zoomend', () => { draw(); });
 setInterval(() => { if (!document.hidden) load(); }, 60000);
+
+
+/* ---------- sample alerts (so a new area never looks empty) ---------- */
+const SC = [[-26.2041, 28.0473], [-26.1076, 28.0567], [-25.7479, 28.2293], [-33.9249, 18.4241], [-33.9321, 18.8602], [-29.8587, 31.0218], [-29.9, 30.95], [-33.9608, 25.6022], [-33.0153, 27.9116], [-29.1, 26.2], [-23.9, 29.45], [-25.47, 30.98], [-28.74, 24.77], [-26.18, 27.9]];
+const SKEYS = ['crash', 'traffic', 'pothole', 'hazard', 'roadworks', 'lights_out', 'stalled', 'animals', 'flood'];
+let sampleOn = store.get('mp_sample') !== '0';
+function samplePins() {
+  if (!sampleOn || map.getZoom() < MINZ || pins.length >= 4) return [];
+  const b = map.getBounds().pad(0.2), out = [];
+  SC.forEach((c, ci) => { for (let i = 0; i < 6; i++) {
+    const r1 = Math.sin(ci * 12.9898 + i * 78.233) * 43758.5453, r2 = Math.sin(ci * 39.346 + i * 11.135) * 24634.6345;
+    const la = c[0] + ((r1 - Math.floor(r1)) - 0.5) * 0.05, ln = c[1] + ((r2 - Math.floor(r2)) - 0.5) * 0.06;
+    const cat = SKEYS[(ci + i * 3) % SKEYS.length];
+    if (CATS[cat] && b.contains([la, ln])) out.push({ id: 's' + ci + '-' + i, category: cat, lat: la, lng: ln, confirmed: i % 3 === 0, confirms: 2 + i % 4, tags: [], created_at: Date.now() - (i + 1) * 17 * 60000, sample: true });
+  } });
+  return out;
+}
+
+/* ---------- places nearby: emoji chips like Google Maps, from OpenStreetMap via our own proxy ---------- */
+const POIG = [
+  ['food', '🍽️', 'Food and drink', { restaurant: '🍽️', cafe: '☕', fast_food: '🍔', bar: '🍺', pub: '🍺', bakery: '🥖', butcher: '🥩', greengrocer: '🥬', alcohol: '🍷', marketplace: '🧺' }],
+  ['shop', '🛒', 'Shops', { supermarket: '🛒', convenience: '🏪', general: '🏪', clothes: '👕', hairdresser: '💇', hardware: '🔧', mobile_phone: '📱', mall: '🛍️', department_store: '🛍️' }],
+  ['health', '🏥', 'Health', { pharmacy: '💊', hospital: '🏥', clinic: '🏥' }],
+  ['safe', '🚓', 'Police and fire', { police: '🚓', fire_station: '🚒' }],
+  ['go', '⛽', 'Fuel, banks, ATMs', { fuel: '⛽', bank: '🏦', atm: '💳', car_wash: '🚿', car_repair: '🔧', post_office: '✉️' }],
+  ['move', '🚕', 'Taxis and buses', { taxi: '🚕', bus_station: '🚌' }],
+  ['learn', '🏫', 'Schools and libraries', { school: '🏫', college: '🎓', university: '🎓', kindergarten: '🧸', library: '📚' }],
+  ['fun', '🌳', 'Parks and fun', { park: '🌳', playground: '🛝', fitness_centre: '🏋️', sports_centre: '⚽', stadium: '🏟️', cinema: '🎬', museum: '🏛️', attraction: '📍', hotel: '🏨', guest_house: '🛏️' }],
+  ['civic', '⛪', 'Community', { place_of_worship: '⛪', community_centre: '🏘️', townhall: '🏛️', toilets: '🚻' }]
+];
+const POIE = {}, POIGR = {};
+POIG.forEach(([g, , , m]) => Object.entries(m).forEach(([t, e]) => { POIE[t] = e; POIGR[t] = g; }));
+let poiOff = []; try { poiOff = JSON.parse(store.get('mp_poioff') || '[]'); } catch (_) {}
+const poiLayer = L.layerGroup().addTo(map), poiCache = new Map(); let poiBusy = '';
+const POIZ = 15;
+function drawPoi() {
+  poiLayer.clearLayers();
+  if (map.getZoom() < POIZ) return;
+  const b = map.getBounds().pad(0.1); let n = 0;
+  for (const list of poiCache.values()) for (const x of list) {
+    if (n >= 70 || poiOff.includes(POIGR[x.t]) || !POIE[x.t] || !b.contains([x.la, x.ln])) continue; n++;
+    const m = L.marker([x.la, x.ln], { icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: '<div class="poi">' + POIE[x.t] + '</div>' }), zIndexOffset: -100 }).addTo(poiLayer);
+    m.bindPopup(() => h('div', { class: 'pop' }, h('b', {}, POIE[x.t] + ' ' + (x.n || x.t.replace(/_/g, ' '))), h('div', { class: 'm', text: x.t.replace(/_/g, ' ') + ' (OpenStreetMap)' })));
+  }
+}
+async function loadPoi() {
+  if (map.getZoom() < POIZ) return drawPoi();
+  const c = map.getCenter(), Q2 = 0.02, hs = 0.012;
+  const s0 = +(Math.floor((c.lat - hs) / Q2) * Q2).toFixed(4), n0 = +(Math.ceil((c.lat + hs) / Q2) * Q2).toFixed(4), w0 = +(Math.floor((c.lng - hs) / Q2) * Q2).toFixed(4), e0 = +(Math.ceil((c.lng + hs) / Q2) * Q2).toFixed(4);
+  const key = s0 + ',' + w0;
+  if (poiCache.has(key) || poiBusy === key) return drawPoi();
+  poiBusy = key;
+  try {
+    const r = await fetch('/api/poi?s=' + s0 + '&w=' + w0 + '&n=' + n0 + '&e=' + e0, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (r.ok) { const d = await r.json(); poiCache.set(key, d.pois || []); if (poiCache.size > 30) poiCache.delete(poiCache.keys().next().value); }
+  } catch (_) {}
+  poiBusy = ''; drawPoi();
+}
+function renderPoiChips() {
+  const w = $('#poiChips'); w.replaceChildren();
+  POIG.forEach(([g, e, l]) => w.append(h('button', { class: 'mchip' + (poiOff.includes(g) ? '' : ' on'), type: 'button', onclick: () => {
+    poiOff = poiOff.includes(g) ? poiOff.filter(x => x !== g) : poiOff.concat(g); store.set('mp_poioff', JSON.stringify(poiOff)); renderPoiChips(); drawPoi();
+  } }, h('span', { style: 'font-size:22px;line-height:1', text: e }), l)));
+  $('#sampleTg').textContent = sampleOn ? 'Hide sample alerts' : 'Show sample alerts';
+}
 
 /* ---------- my location (only when tapped) ---------- */
 let here = null;
@@ -425,7 +509,9 @@ function renderLay() {
   const w = $('#lays'); w.replaceChildren();
   LAYERS.forEach(([k, name]) => w.append(h('button', { class: 'lay' + ($('#map').dataset.lay === k ? ' on' : ''), type: 'button', onclick: () => { setLayer(k); closeSheets(); } },
     h('i', { class: 'sw-' + k }), name)));
+  renderPoiChips();
 }
+$('#sampleTg').onclick = () => { sampleOn = !sampleOn; store.set('mp_sample', sampleOn ? '1' : '0'); renderPoiChips(); draw(); };
 $('#layBtn').onclick = () => toggleSheet('laySheet', renderLay);
 $('#layClose').onclick = closeSheets;
 
@@ -551,13 +637,13 @@ function renderQuick() {
   const q = $('#qbar'); q.replaceChildren();
   QUICK.forEach(k => q.append(h('button', { type: 'button', onclick: () => quick(k) }, MP.el(CATS[k][0], 22, 'e'), CATS[k][1])));
 }
-async function quick(k) {
+const quick = gate(async function (k) {
   if (!here) return toast('Waiting for GPS…');
   if (!quickOk) { if (!confirm('Only report as a passenger, or when you have stopped safely. Continue?')) return; quickOk = true; }
   const z = inZone(here.lat, here.lng), c = z ? blur(here.lat, here.lng) : here;
   try { const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] }); toast(r.merged ? 'Already reported. Counted as a confirmation.' : 'Thanks. ' + CATS[k][1] + ' reported.' + (z ? ' Blurred (privacy zone).' : '')); load(); }
   catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not report.'); }
-}
+});
 const asked = new Set(); let askT = null;
 function askAbout(x) {
   asked.add(x.id); $('#askQ').replaceChildren(MP.el(CATS[x.category][0], 20), CATS[x.category][1] + ' still here?'); $('#ask').hidden = false;
@@ -583,7 +669,7 @@ function openReport() {
   closeSheets(); $('#tools').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
 }
 function closeReport() { $('#tools').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
-$('#fab').onclick = () => { if (!token) return showWelcome(); if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); openReport(); };
+$('#fab').onclick = gate(() => { if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); openReport(); });
 $('#cancel').onclick = closeReport;
 async function sendPin() {
   // the crosshair sits in the visible top half (the sheet covers the centre), so read the spot from it
@@ -596,7 +682,7 @@ async function sendPin() {
     closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.' + (zn ? ' Blurred because it is inside your privacy zone.' : '')); load();
   } catch (e) {
     $('#place').disabled = false;
-    showErr('#serr', e.code === 'out_of_area' ? 'Mpimpa Hotline Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
+    showErr('#serr', e.code === 'out_of_area' ? 'Haibo Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
   }
 }
 $('#place').onclick = () => {
@@ -626,7 +712,7 @@ async function alertPoll() {
         if (!seeded) return;
         const msg = (CATS[x.category] || [])[1] + ' reported near you';
         toast(msg);
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mpimpa Hotline Map', { body: msg }); } catch (_) {}
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Haibo Map', { body: msg }); } catch (_) {}
       });
       seeded = true;
     } catch (_) {}
@@ -648,7 +734,16 @@ $('#alertToggle').onclick = async () => {
   toast(alertCfg.on ? 'Alerts on within ' + alertCfg.km + ' km while this page is open.' : 'Alerts off.');
 };
 
-$('#helpBtn').onclick = () => { $('#helpSheet').hidden = false; };
+function acctShow() { $('#acct').hidden = !token; $('#bkRestore').hidden = !!token; }
+$('#helpBtn').onclick = () => { acctShow(); $('#helpSheet').hidden = false; };
+$('#bkCopy').onclick = async () => { try { await navigator.clipboard.writeText(token); toast('Backup key copied. Store it somewhere safe.'); } catch (_) { prompt('Your backup key', token); } };
+$('#signOut').onclick = () => { if (!confirm('Sign out of this phone? You need your backup key to get this Haibo ID back.')) return; token = null; nick = null; store.set('mp_token', ''); store.set('mp_nick', ''); store.set('mp_terms', ''); $('#who').textContent = 'Around you'; acctShow(); $('#helpSheet').hidden = true; load(); };
+$('#bkRestore').onclick = async () => {
+  const k = (prompt('Paste your backup key') || '').trim(); if (!k) return;
+  const old = token; token = k;
+  try { const r = await api('GET', '/me'); nick = r.pseudonym; store.set('mp_token', k); store.set('mp_nick', nick); store.set('mp_terms', MP.LEGAL); $('#who').textContent = 'You are ' + nick; toast('Restored.'); acctShow(); load(); }
+  catch (_) { token = old; toast('That key did not work.'); }
+};
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
 
@@ -659,11 +754,20 @@ let deepLink = false;
   if (m && +m[1] < -22 && +m[1] > -35 && +m[2] > 16 && +m[2] < 33) { deepLink = true; map.setView([+m[1], +m[2]], Math.min(18, Math.max(12, +m[3]))); }
 }
 
-/* ---------- start ---------- */
-if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); } else showWelcome();
-if (token && store.get('mp_terms') !== MP.LEGAL) showWelcome();
+/* ---------- start (guests can look around straight away; joining only happens when they post or confirm) ---------- */
+if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); }
 setHint(); load();
-if (token && store.get('mp_terms') === MP.LEGAL && !deepLink) launchArea();
+function runAct() {
+  const act = location.hash.replace('#', '');
+  if (!/^(post|drive|places)$/.test(act)) return false;
+  history.replaceState(null, '', location.pathname);
+  if (act === 'post') { goMyArea(); setTimeout(() => $('#fab').click(), 300); }
+  if (act === 'drive') setTimeout(() => $('#driveBtn').click(), 300);
+  if (act === 'places') { goMyArea(); setTimeout(() => { renderLay(); openSheet('laySheet'); }, 600); }
+  return true;
+}
+window.addEventListener('hashchange', runAct);
+if (!runAct() && !deepLink) launchArea();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

@@ -1,4 +1,4 @@
-// Mpimpa API (build 002): Cloudflare Pages Functions + D1 + R2.
+// Haibo API (build 002): Cloudflare Pages Functions + D1 + R2.
 import { handleMap, handleMapAdmin } from '../_lib/map.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
 
@@ -312,6 +312,12 @@ async function admin(request, env, sub, method) {
     return new Response(o.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-disposition': 'inline' } });
   }
 
+  if (sub === '/demo' && method === 'POST') {
+    if (me.role !== 'admin') return fail('forbidden', 403);
+    const b = await readJson(request, 2000);
+    if (!b || !['seed', 'clear'].includes(b.action)) return fail('invalid');
+    return json(await demoData(env, b.action));
+  }
   if (sub === '/purge' && method === 'POST') {
     if (me.role !== 'admin') return fail('forbidden', 403);
     return json(await purge(env));
@@ -349,7 +355,7 @@ async function tile(request, env, layer, z, x, y) {
   const url = tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
   let r;
   try { r = await fetch(url, {
-    headers: { 'user-agent': 'Mpimpa/0.8 (+https://mpimpa.pages.dev)', 'referer': 'https://mpimpa.pages.dev/' },
+    headers: { 'user-agent': 'Haibo/0.12 (+https://haibo-app.pages.dev)', 'referer': 'https://haibo-app.pages.dev/' },
     cf: { cacheEverything: true, cacheTtl: 86400 }
   }); } catch (e) { r = null; }
   if (!r || !r.ok) return new Response('tile unavailable', { status: 502, headers: { 'cache-control': 'no-store' } });
@@ -359,10 +365,81 @@ async function tile(request, env, layer, z, x, y) {
   } });
 }
 
+/* ---------- places (shops, clinics, taxi ranks...) from OpenStreetMap, fetched by us so the provider never sees the user ---------- */
+const POI_AM = 'restaurant|cafe|fast_food|bar|pub|pharmacy|hospital|clinic|police|fire_station|fuel|bank|atm|school|college|university|kindergarten|place_of_worship|library|community_centre|post_office|taxi|bus_station|toilets|car_wash|marketplace|cinema|townhall|courthouse|social_facility';
+const POI_SH = 'supermarket|convenience|bakery|butcher|clothes|hairdresser|hardware|mobile_phone|car_repair|alcohol|mall|department_store|general|greengrocer';
+const POI_LE = 'park|playground|fitness_centre|sports_centre|stadium';
+const POI_TO = 'hotel|guest_house|museum|attraction';
+async function poi(request, env) {
+  const u = new URL(request.url);
+  const [s, w, n, e] = ['s', 'w', 'n', 'e'].map(k => parseFloat(u.searchParams.get(k)));
+  if ([s, w, n, e].some(v => !isFinite(v)) || n <= s || e <= w || n - s > 0.05 || e - w > 0.05) return json({ error: 'bad_box' }, 400);
+  if (s < -35.5 || n > -21 || w < 16 || e > 33.5) return json({ error: 'out_of_area' }, 404);
+  const bb = '(' + [s, w, n, e].map(v => v.toFixed(4)).join(',') + ')';
+  const q = '[out:json][timeout:12];(' + [['amenity', POI_AM], ['shop', POI_SH], ['leisure', POI_LE], ['tourism', POI_TO]].map(([k, v]) => 'nwr["' + k + '"~"^(' + v + ')$"]' + bb + ';').join('') + ');out center 150;';
+  let r;
+  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Haibo/0.12 (+https://haibo-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
+  if (!r || !r.ok) return json({ error: 'upstream' }, 502);
+  let d; try { d = await r.json(); } catch (_) { return json({ error: 'upstream' }, 502); }
+  const out = [];
+  for (const el of (d.elements || [])) {
+    const t = el.tags || {}, la = el.lat != null ? el.lat : el.center && el.center.lat, ln = el.lon != null ? el.lon : el.center && el.center.lon;
+    if (la == null || ln == null) continue;
+    const k = ['amenity', 'shop', 'leisure', 'tourism'].find(x => t[x]);
+    if (!k) continue;
+    out.push({ id: el.id, la: +la.toFixed(5), ln: +ln.toFixed(5), k, t: t[k], n: String(t.name || '').slice(0, 60) });
+  }
+  return json({ pois: out.slice(0, 150) }, 200, { 'cache-control': 'public, max-age=3600' });
+}
+
+/* ---------- demo data for screeners (admin only). Tips are prefixed [DEMO]; demo map pins are never public. ---------- */
+const DEMO_TIPS = [
+  ['drugs', 'new', 'Cars stop outside the same house late at night, someone hands over small packages and the car leaves within a minute. Happens most evenings.'],
+  ['corrupt_police', 'screening', 'An officer at a roadblock asked the driver for cash to let the car go without a fine. Happened on the evening of the 14th, around eight.'],
+  ['illegal_trading', 'new', 'A shop is selling expired baby formula with the dates scratched off. It has been on the shelf for weeks.'],
+  ['building_hijack', 'needs_info', 'A block of flats has been taken over and tenants are being made to pay rent to people who do not own the building.'],
+  ['fake_docs', 'referred', 'Someone near the licensing office offers to sell a roadworthy certificate without any inspection for cash.'],
+  ['corrupt_govt', 'screening', 'A municipal official told a small business owner the permit would only be processed after a payment on the side.'],
+  ['violent_crime', 'new', 'A group meets every Friday near the taxi rank and robs people walking home after dark. Usually between nine and ten.'],
+  ['cover_up', 'closed', 'Dumping of building waste into a stream behind the school, trucks come at night. The area has had a bad smell for a month.'],
+  ['other', 'rejected', 'My neighbour is annoying and I think he is a criminal because of the way he looks.'],
+  ['child_protection', 'new', 'A child in the street is often alone late at night and looks hungry. Adults nearby do not seem to care.']
+];
+async function demoData(env, action) {
+  const q = (x, ...a) => env.DB.prepare(x).bind(...a);
+  if (action === 'clear') {
+    const c = await q("SELECT (SELECT COUNT(*) FROM tips WHERE description LIKE '[DEMO]%') AS t, (SELECT COUNT(*) FROM map_pins WHERE user_id LIKE 'demo-%') AS p, (SELECT COUNT(*) FROM map_users WHERE id LIKE 'demo-%') AS u").first();
+    await env.DB.batch([q("DELETE FROM tips WHERE description LIKE '[DEMO]%'"), q("DELETE FROM map_pins WHERE user_id LIKE 'demo-%'"), q("DELETE FROM map_users WHERE id LIKE 'demo-%'")]);
+    return { tips: c.t, pins: c.p, users: c.u };
+  }
+  const have = await q("SELECT COUNT(*) AS n FROM tips WHERE description LIKE '[DEMO]%'").first();
+  if (have.n > 0) return { tips: 0, pins: 0, users: 0, already: true };
+  const iso = h => new Date(Math.floor((Date.now() - h * 3600e3) / 60000) * 60000).toISOString();
+  const stmts = [];
+  const ids = DEMO_TIPS.map(() => crypto.randomUUID());
+  for (let i = 0; i < DEMO_TIPS.length; i++) {
+    const [cat, st, body] = DEMO_TIPS[i], ts = iso(6 + i * 29), up = iso(2 + i * 11);
+    stmts.push(q("INSERT INTO tips (id, code_hash, category, description, area, address, when_text, language, evidence, source, status, referred_to, public_reply, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NULL, ?, 'en', '[]', 'app', ?, ?, ?, ?, ?)",
+      ids[i], await codeHash(env, newCode()), cat, '[DEMO] ' + body, ['Gauteng', 'Western Cape', 'KwaZulu-Natal', 'Eastern Cape'][i % 4], 'Recently', st,
+      st === 'referred' ? 'Relevant authority (demo)' : null, st === 'needs_info' ? 'Can you tell us roughly what time this happens?' : st === 'referred' ? 'Thank you. This has been passed to the relevant authority.' : null, ts, up));
+  }
+  stmts.push(q("INSERT INTO tip_messages (tip_id, from_reporter, body, created_at) VALUES (?, 0, 'Can you tell us roughly what time this happens?', ?)", ids[3], iso(30)));
+  stmts.push(q("INSERT INTO tip_messages (tip_id, from_reporter, body, created_at) VALUES (?, 1, 'Usually after 9pm, on weekends.', ?)", ids[3], iso(20)));
+  const day = new Date().toISOString().slice(0, 10), now = Date.now();
+  ['Demo Gecko', 'Demo Kudu', 'Demo Impala'].forEach((nm, i) => stmts.push(q('INSERT INTO map_users (id, secret_hash, pseudonym, created_day, banned) VALUES (?, ?, ?, ?, 0)', 'demo-u' + (i + 1), 'demo', nm, day)));
+  const pins = [['demo-u1', 'suspicious', 'flagged'], ['demo-u2', 'hazard', 'flagged'], ['demo-u3', 'break_in', 'hidden']];
+  pins.forEach(([u, c, st], i) => stmts.push(q("INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, created_at, expires_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?)", crypto.randomUUID(), u, c, 1, i, -26.2 + i * 0.01, 28.05, now - 3600e3, now + 6 * 3600e3, st)));
+  stmts.push(q("INSERT OR IGNORE INTO map_flags (pin_id, user_id, ts) SELECT id, 'demo-u1', ? FROM map_pins WHERE user_id LIKE 'demo-%' AND status = 'flagged'", now));
+  await env.DB.batch(stmts);
+  return { tips: DEMO_TIPS.length, pins: pins.length, users: 3 };
+}
+
 /* ---------- router ---------- */
 export async function onRequest({ request, env, params }) {
   try {
-    const tm = (params.path || []).join('/').match(/^tiles\/(?:(sat|topo)\/)?(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
+    const pp = (params.path || []).join('/');
+    if (pp === 'poi' && request.method === 'GET') return await poi(request, env);
+    const tm = pp.match(/^tiles\/(?:(sat|topo)\/)?(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
     if (tm && request.method === 'GET') return await tile(request, env, tm[1] || 'street', +tm[2], +tm[3], +tm[4]);
     if (!env.DB || !env.EVIDENCE || !env.SESSION_SECRET || !env.CODE_PEPPER) return fail('misconfigured', 500);
     const path = '/' + (params.path || []).join('/');

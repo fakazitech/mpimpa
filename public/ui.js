@@ -1,6 +1,6 @@
-/* Mpimpa Hotline shared UI: icons, brand mark, version. One place to bump the build. */
+/* Haibo shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.11.0', BUILD = '013', LEGAL = '2026-11-29';
+  const VERSION = '0.12.0', BUILD = '014', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
@@ -57,10 +57,11 @@ window.MP = (() => {
     '<path d="M0 0L38 50H100M0 100L38 50" stroke="#007A4D" stroke-width="16" fill="none"/>' +
     '<path d="M0 14L31 50L0 86Z" fill="#FFB612"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>';
 
-  // logo: a speech bubble whose 'm' is the whisper. gold on bottle green.
-  const logo = () => '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect width="100" height="100" fill="#007A4D"/>' +
-    '<path d="M26 22H74a10 10 0 0 1 10 10V58a10 10 0 0 1-10 10H46L30 82V68H26a10 10 0 0 1-10-10V32A10 10 0 0 1 26 22z" fill="#FFB612"/>' +
-    '<path d="M34 57V43M34 46a8 8 0 0 1 16 0V57M50 46a8 8 0 0 1 16 0V57" stroke="#0A1812" stroke-width="6" stroke-linecap="round" fill="none"/></svg>';
+  // logo: a person inside a location pin, with the four South African colours as a tiny trim. Charcoal on white.
+  const logo = () => '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect width="100" height="100" fill="#fff"/>' +
+    '<path d="M50 12C36 12 25 23 25 37c0 19 25 42 25 42s25-23 25-42C75 23 64 12 50 12z" fill="none" stroke="#30363B" stroke-width="7" stroke-linejoin="round"/>' +
+    '<circle cx="50" cy="35" r="7.5" fill="#30363B"/><path d="M37 56a13 11 0 0 1 26 0" fill="none" stroke="#30363B" stroke-width="6" stroke-linecap="round"/>' +
+    '<g stroke-width="4.5" stroke-linecap="round"><path d="M28 91h9" stroke="#007A4D"/><path d="M40 91h9" stroke="#FFB612"/><path d="M52 91h9" stroke="#E03C31"/><path d="M64 91h9" stroke="#2F54EB"/></g></svg>';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere
   const share = async o => {
@@ -75,20 +76,22 @@ window.MP = (() => {
   function setActive(name) { document.querySelectorAll('.dock [data-pg]').forEach(a => a.classList.toggle('on', a.dataset.pg === name)); }
   function mountChrome(o) {
     o = o || {};
-    const pg = (id, href, ic, key, label) => `<a href="${href}" data-pg="${id}">${ico(ic, 24)}<span data-i="${key}">${label}</span></a>`;
+    const pg = (id, href, ic, key, label) => `<a href="${href}" data-pg="${id}"><span>${ico(ic, 24)}</span><span data-i="${key}">${label}</span></a>`;
     const tmp = document.createElement('div');
     tmp.innerHTML =
       '<nav class="dock" aria-label="Main">' +
-        pg('home', './#home', 'house', 'dHome', 'Home') + pg('report', './#report', 'edit', 'dReport', 'Report') +
-        pg('map', 'map.html', 'map', 'mapLink', 'Map') + pg('check', './#check', 'search', 'dCheck', 'Check') +
-        `<button id="moreBtn" type="button">${ico('dots', 24)}<span data-i="dMore">More</span></button></nav>` +
+        pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', 'map.html', 'map', 'mapLink', 'Map') +
+        `<a class="post" href="map.html#post" data-pg="post" aria-label="Post an alert"><span>${ico('plus', 26)}</span><span data-i="dPost">Post</span></a>` +
+        pg('report', './#report', 'phone', 'dHotline', 'Hotline') +
+        `<button id="moreBtn" type="button"><span>${ico('dots', 24)}</span><span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
-        '<p class="note" data-i="helpNote">Mpimpa Hotline is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
+        '<p class="note" data-i="helpNote">Haibo is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
       '<div class="sheet" id="moreSheet" hidden><h3 data-i="dMore">More</h3><div class="menu">' +
         (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
-        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Mpimpa Hotline</span></button>` +
+        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Haibo</span></button>` +
+        `<a class="mrow" href="plans.html"><span class="mi">${ico('bag', 22)}</span><span data-i="lPlans">Plans and pricing</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
     while (tmp.firstChild) document.body.append(tmp.firstChild);
@@ -99,7 +102,7 @@ window.MP = (() => {
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Mpimpa Hotline', text: 'Speak up. Stay unseen.', url: location.origin + '/' });
+      const r = await share({ title: 'Haibo', text: 'Heads up, Mzansi.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     if (o.size) {
