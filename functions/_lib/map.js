@@ -2,12 +2,14 @@
 // so a pin can describe an incident in an area but never name a person or a house.
 
 const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only
-const G = 0.0015;                                    // grid size in degrees (~165 m)
+const G = 0.0015;                                    // safety pins: grid size in degrees (~165 m), never a house
+const G_ROAD = 0.0005;                               // road hazards: ~55 m so a pothole or crash is on the right stretch of road
+const FINE = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'];
 const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 6, gbv_response: 3, hazard: 48, outage: 24, roadblock: 6, fire: 6, crash: 4, traffic: 2, pothole: 168, stalled: 3, animals: 4, flood: 12, roadworks: 72, lights_out: 4 };
 const TAGS = ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called', 'lane_blocked', 'all_lanes', 'shoulder'];
 const A = ['Swift', 'Brave', 'Calm', 'Bright', 'Quiet', 'Kind', 'Steady', 'Sharp', 'Gentle', 'Bold', 'Wise', 'Keen'];
 const B = ['Impala', 'Kudu', 'Eagle', 'Baobab', 'Springbok', 'Heron', 'Gecko', 'Protea', 'Ibis', 'Mongoose', 'Sable', 'Oryx'];
-const LIMITS = { pins: 5, votes: 40, flags: 10 }; // per user per hour
+const LIMITS = { pins: 5, road: 20, votes: 40, flags: 10 }; // per user per hour
 const HOUR = 3600 * 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const enc = new TextEncoder();
@@ -80,9 +82,12 @@ async function createPin(request, env, H, me) {
   const lat = num(b.lat), lng = num(b.lng);
   if (isNaN(lat) || isNaN(lng) || lat < LAT0 || lat > LAT1 || lng < LNG0 || lng > LNG1) return H.fail('out_of_area');
   const tags = Array.isArray(b.tags) ? [...new Set(b.tags)].filter(t => TAGS.includes(t)).slice(0, 3) : [];
-  if (await overLimit(env, 'map_pins', 'created_at', me.id, LIMITS.pins)) return H.fail('rate_limited', 429);
+  const fine = FINE.includes(b.category); // road reports have a higher hourly cap than safety pins, so a passenger can report a whole trip
+  const used = await env.DB.prepare('SELECT COUNT(*) AS n FROM map_pins WHERE user_id = ? AND created_at > ? AND category ' + (fine ? '' : 'NOT ') + 'IN (' + FINE.map(() => '?').join(',') + ')').bind(me.id, Date.now() - HOUR, ...FINE).first();
+  if (used.n >= (fine ? LIMITS.road : LIMITS.pins)) return H.fail('rate_limited', 429);
 
-  const ci = Math.floor(lat / G), cj = Math.floor(lng / G);
+  const g = FINE.includes(b.category) ? G_ROAD : G;
+  const ci = Math.floor(lat / g), cj = Math.floor(lng / g);
   const now = Date.now();
   const dup = await env.DB.prepare(
     "SELECT id FROM map_pins WHERE status = 'active' AND category = ? AND ci = ? AND cj = ? AND expires_at > ? AND created_at > ? LIMIT 1"
@@ -94,7 +99,7 @@ async function createPin(request, env, H, me) {
   const id = crypto.randomUUID();
   const created = minute();
   await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * G, (cj + 0.5) * G, JSON.stringify(tags), created, created + TTL_H[b.category] * HOUR).run();
+    .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), created, created + TTL_H[b.category] * HOUR).run();
   return H.json({ id, merged: false });
 }
 

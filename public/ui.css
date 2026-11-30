@@ -282,3 +282,18 @@ body.map .dock{position:relative;flex:none}
 .sheet h4{margin:14px 0 8px;font-size:14px;color:var(--mut);font-weight:600}
 .mchips.four{grid-template-columns:repeat(4,1fr)}
 body.drive .fab{height:64px;font-size:18px;padding:0 24px 0 20px}
+
+/* build 013: privacy zones, quick report bar, still-there card, speed */
+.qbar{position:absolute;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:650;display:flex;gap:8px;justify-content:center}
+.qbar[hidden],.ask[hidden],.spd[hidden]{display:none}
+.qbar button{flex:1;max-width:88px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--tx);font-size:12px;font-weight:600;box-shadow:0 8px 22px #000a;cursor:pointer;font-family:inherit}
+.ask{position:absolute;left:12px;right:12px;bottom:calc(160px + env(safe-area-inset-bottom));z-index:700;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 34px #000b}
+.ask b{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:10px}
+.ask .row2{margin:0}
+.ask .row2 button{flex:1 1 0;min-width:0;padding:0;height:46px;border-radius:12px;border:0;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;background:var(--s2);color:var(--tx)}
+.ask .row2 button.y{background:var(--gold);color:var(--ink)}
+.spd{position:absolute;left:12px;top:124px;z-index:600;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:6px 12px;text-align:center;box-shadow:0 6px 18px #0008}
+.spd b{display:block;font-size:22px;line-height:1.1}
+.spd small{color:var(--mut);font-size:11px}
+.zrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--s2);border-radius:var(--r);padding:10px 14px;margin:6px 0}
+.zrow button{background:none;border:1.5px solid var(--line);color:var(--tx);border-radius:10px;height:36px;padding:0 12px;cursor:pointer;font-family:inherit}

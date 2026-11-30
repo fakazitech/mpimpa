@@ -32,7 +32,14 @@
     <button id="layBtn" aria-label="Map type" data-ico="layers"></button>
     <button id="fltBtn" aria-label="Filter pins" data-ico="filter"></button>
     <button id="driveBtn" aria-label="Drive mode" data-ico="nav"></button>
+    <button id="zoneBtn" aria-label="Privacy zones" data-ico="shield"></button>
   </div>
+  <div class="spd" id="spd" hidden><b id="spdN">0</b><small>km/h</small></div>
+  <div class="ask" id="ask" hidden>
+    <b id="askQ"></b>
+    <div class="row2"><button class="y" id="askY" type="button">Still there</button><button id="askN" type="button">Gone</button><button id="askX" type="button">Skip</button></div>
+  </div>
+  <div class="qbar" id="qbar" hidden></div>
   <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
   <button class="fab" id="fab"></button>
 
@@ -46,7 +53,7 @@
   <div class="sheet" id="welcome" hidden>
     <h3>Welcome to Mpimpa Hotline Map</h3>
     <p style="margin:0 0 6px">See what is happening around you: crime, hazards, outages and road blocks. Report what you see, and confirm what others report.</p>
-    <p class="note">No name, no phone number. You get a random nickname. Pins show an <b>area of about 150 m</b>, never a house, and carry no free text. Your location stays on your phone and is only used to zoom the map to your area. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
+    <p class="note">No name, no phone number. You get a random nickname. Safety pins show an <b>area of about 150 m</b> and road reports about 50 m, never a house, and carry no free text. Your location stays on your phone and is only used to zoom the map to your area. Never name or accuse a person here. To report a dealer or corrupt official, use the Tip-off page instead.</p>
     <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
     <button class="btn" id="joinBtn">Continue</button>
@@ -58,7 +65,7 @@
     <div class="grp" id="grp"><button type="button" data-g="road">On the road</button><button type="button" data-g="safe">Safety</button></div>
     <div class="mchips" id="chips"></div>
     <div class="tags" id="tags"></div>
-    <p class="note">Move the map so the circle sits over the area. We save the nearest ~150 m block, not the exact spot.</p>
+    <p class="note">Move the map so the circle sits over the area. We save the nearest block (about 150 m for safety, 50 m for road reports), not the exact spot.</p>
     <div class="err" id="serr" hidden></div>
     <button class="btn" id="place" disabled>Place pin here</button>
     <button class="btn sec" id="cancel">Cancel</button>
@@ -89,8 +96,20 @@
     <h3>Filter pins</h3>
     <p class="note" id="fltCount"></p>
     <div class="mchips" id="fltChips"></div>
+    <div class="row2"><button class="tag" id="fltRoad" type="button">Road only</button><button class="tag" id="fltSafe" type="button">Safety only</button></div>
     <div class="row2"><button class="tag" id="fltConf" type="button">Confirmed only</button><button class="tag" id="fltReset" type="button">Show all</button></div>
     <button class="btn sec" id="fltClose">Close</button>
+  </div>
+
+  <div class="sheet" id="zoneSheet" hidden>
+    <h3>Privacy zones</h3>
+    <p class="note">Like Strava. Reports you place inside a zone are blurred to about 500 m, so nobody can tell where you live or work. Zones are saved only on this phone. Your live position is never sent or shared.</p>
+    <div class="scroll"><div id="zlist"></div></div>
+    <h4>Add a zone</h4>
+    <div class="row2" id="zname"></div>
+    <div class="row2" id="zrad"></div>
+    <div class="row2"><button class="btn sec" id="zHere" type="button">At my location</button><button class="btn sec" id="zCentre" type="button">At map centre</button></div>
+    <button class="btn sec" id="zoneClose">Close</button>
   </div>
 
   <div class="sheet" id="alertSheet" hidden>
@@ -117,6 +136,7 @@ const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled'
   safe: ['Safety', ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'], ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called']] };
 const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#FFB612', pothole: '#FFB612', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#FFB612', lights_out: '#2F54EB' };
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
+const isRoad = k => GROUPS.road[1].includes(k);
 const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
 const $ = s => document.querySelector(s);
 
@@ -213,7 +233,7 @@ function draw() {
   layer.clearLayers();
   pins.filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
-    L.circle([p.lat, p.lng], { radius: 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
+    L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
     L.marker([p.lat, p.lng], { icon }).addTo(layer).bindPopup(() => popup(p, label));
   });
@@ -226,7 +246,7 @@ function popup(p, label) {
   const [ic] = CATS[p.category] || ['help'];
   const ref = MP.refOf('MAP', p.id);
   const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
-    h('div', { class: 'm', text: whenStr(p.created_at) + ' (' + ago(p.created_at) + '), area of ~150 m' }),
+    h('div', { class: 'm', text: whenStr(p.created_at) + ' (' + ago(p.created_at) + '), area of ~' + (isRoad(p.category) ? '50' : '150') + ' m' }),
     h('span', { class: 'st' + (p.confirmed ? ' c' : ''), text: p.confirmed ? 'Confirmed by ' + p.confirms + ' people' : 'Unconfirmed' }));
   if (p.tags.length) box.append(h('div', { class: 'm', text: p.tags.map(t => TAGS[t]).join(', ') }));
   box.append(h('div', { class: 'm ref2', text: ref }));
@@ -247,14 +267,17 @@ function popup(p, label) {
     } })));
   return box;
 }
+// Strava-style: we ask for a box rounded out to a ~2 km grid, never the exact spot you are looking at or standing on
+const Q = 0.02;
+const qbox = (c, hs, ws) => ({ s: +(Math.floor((c.lat - hs) / Q) * Q).toFixed(4), n: +(Math.ceil((c.lat + hs) / Q) * Q).toFixed(4), w: +(Math.floor((c.lng - ws) / Q) * Q).toFixed(4), e: +(Math.ceil((c.lng + ws) / Q) * Q).toFixed(4) });
 let loadT;
 async function load() {
   setHint();
   if (!token || map.getZoom() < MINZ) { pins = []; draw(); return; }
   const b = map.getBounds(), c = map.getCenter();
-  const hs = Math.min((b.getNorth() - b.getSouth()) / 2, 0.29), ws = Math.min((b.getEast() - b.getWest()) / 2, 0.39); // server limit; wide desktop screens load around the centre
+  const q = qbox(c, Math.min((b.getNorth() - b.getSouth()) / 2, 0.27), Math.min((b.getEast() - b.getWest()) / 2, 0.36)); // server limit; wide desktop screens load around the centre
   try {
-    const r = await api('GET', '/pins?south=' + (c.lat - hs) + '&west=' + (c.lng - ws) + '&north=' + (c.lat + hs) + '&east=' + (c.lng + ws));
+    const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e);
     pins = r.pins; draw();
   } catch (e) { if (e.code === 'too_wide') { pins = []; draw(); } }
 }
@@ -271,7 +294,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; locate(p => map.setView([p.lat, p.lng], 15)); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet'];
+const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -462,6 +485,8 @@ function onFix(pos) {
   L.circleMarker([p.lat, p.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2F54EB', fillOpacity: 1, interactive: false }).addTo(youLayer);
   if (follow) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: true });
   const moving = hd != null && !isNaN(hd) && sp > 3;
+  $('#spdN').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) : '0';
+  if ($('#ask').hidden) { const a = pins.find(x => isRoad(x.category) && !x.mine && x.my_vote == null && !asked.has(x.id) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.12); if (a) askAbout(a); }
   pins.filter(x => GROUPS.road[1].includes(x.category) && !x.mine && visible(x) && !told.has(x.id)).forEach(x => {
     const d = dist(p.lat, p.lng, x.lat, x.lng);
     if (d > 0.8) return;
@@ -472,7 +497,7 @@ function onFix(pos) {
   });
 }
 function driveOff() {
-  driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive');
+  driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive'); $('#spd').hidden = true; $('#qbar').hidden = true; $('#ask').hidden = true;
   if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
   try { wake && wake.release(); } catch (_) {} wake = null;
 }
@@ -480,11 +505,66 @@ function driveOn() {
   if (!navigator.geolocation) return toast('Your phone cannot share location.');
   driving = true; follow = true; told.clear(); $('#driveBtn').classList.add('on'); document.body.classList.add('drive');
   watchId = navigator.geolocation.watchPosition(onFix, e => { window.__geoErr = e.code; if (e.code === 1) { toast('Location is off. Drive mode is off.'); driveOff(); } else toast('Waiting for GPS…'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 60000 });
-  keepAwake(); toast('Drive mode on. Report only as a passenger or when stopped.');
+  $('#spd').hidden = false; $('#qbar').hidden = false; renderQuick(); asked.clear(); keepAwake(); toast('Drive mode on. Report only as a passenger or when stopped.');
 }
 $('#driveBtn').onclick = () => { closeSheets(); driving ? (driveOff(), toast('Drive mode off.')) : driveOn(); };
 map.on('dragstart', () => { if (driving) follow = false; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+
+/* ---------- privacy zones (Strava style): saved on this phone only ---------- */
+let zones = [];
+try { zones = JSON.parse(store.get('mp_zones') || '[]').filter(z => z && isFinite(z.lat) && isFinite(z.lng) && z.r > 0).slice(0, 6); } catch (_) {}
+const zoneLayer = L.layerGroup().addTo(map);
+let zNameSel = 'Home', zRadSel = 500;
+function inZone(lat, lng) { return zones.find(z => dist(lat, lng, z.lat, z.lng) * 1000 <= z.r); }
+function blur(lat, lng) { const g = 0.005; return { lat: (Math.floor(lat / g) + 0.5) * g, lng: (Math.floor(lng / g) + 0.5) * g }; } // ~500 m
+function drawZones() { zoneLayer.clearLayers(); zones.forEach(z => L.circle([z.lat, z.lng], { radius: z.r, color: '#8DA698', weight: 1, dashArray: '2 6', fillOpacity: 0.07, interactive: false }).addTo(zoneLayer)); }
+function saveZones() { store.set('mp_zones', JSON.stringify(zones)); drawZones(); renderZones(); }
+function renderZones() {
+  const l = $('#zlist'); l.replaceChildren();
+  if (!zones.length) l.append(h('p', { class: 'note', text: 'No zones yet. Add your home and work so reports near them are blurred.' }));
+  zones.forEach((z, i) => l.append(h('div', { class: 'zrow' }, h('span', { text: z.n + ', ' + (z.r >= 1000 ? z.r / 1000 + ' km' : z.r + ' m') }),
+    h('button', { type: 'button', text: 'Remove', onclick: () => { zones.splice(i, 1); saveZones(); } }))));
+  const n = $('#zname'); n.replaceChildren();
+  ['Home', 'Work', 'Other'].forEach(x => n.append(h('button', { class: 'tag' + (zNameSel === x ? ' on' : ''), type: 'button', text: x, onclick: () => { zNameSel = x; renderZones(); } })));
+  const r = $('#zrad'); r.replaceChildren();
+  [250, 500, 1000].forEach(x => r.append(h('button', { class: 'tag' + (zRadSel === x ? ' on' : ''), type: 'button', text: x >= 1000 ? '1 km' : x + ' m', onclick: () => { zRadSel = x; renderZones(); } })));
+}
+function addZone(p) {
+  if (zones.length >= 6) return toast('You can have up to 6 zones.');
+  if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return toast('Zones must be in South Africa.');
+  zones.push({ n: zNameSel, lat: +p.lat.toFixed(4), lng: +p.lng.toFixed(4), r: zRadSel }); saveZones(); toast(zNameSel + ' zone added.');
+}
+$('#zoneBtn').onclick = () => toggleSheet('zoneSheet', renderZones);
+$('#zoneClose').onclick = closeSheets;
+$('#zHere').onclick = () => locate(p => addZone(p));
+$('#zCentre').onclick = () => { const c = map.getCenter(); addZone({ lat: c.lat, lng: c.lng }); };
+drawZones();
+
+$('#fltRoad').onclick = () => { flt.hide = GROUPS.safe[1].slice(); saveFlt(); };
+$('#fltSafe').onclick = () => { flt.hide = GROUPS.road[1].slice(); saveFlt(); };
+
+/* ---------- drive extras: one-tap report bar, "still there?" card, speed ---------- */
+let quickOk = false;
+const QUICK = ['crash', 'traffic', 'pothole', 'hazard'];
+function renderQuick() {
+  const q = $('#qbar'); q.replaceChildren();
+  QUICK.forEach(k => q.append(h('button', { type: 'button', onclick: () => quick(k) }, MP.el(CATS[k][0], 22, 'e'), CATS[k][1])));
+}
+async function quick(k) {
+  if (!here) return toast('Waiting for GPS…');
+  if (!quickOk) { if (!confirm('Only report as a passenger, or when you have stopped safely. Continue?')) return; quickOk = true; }
+  const z = inZone(here.lat, here.lng), c = z ? blur(here.lat, here.lng) : here;
+  try { const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] }); toast(r.merged ? 'Already reported. Counted as a confirmation.' : 'Thanks. ' + CATS[k][1] + ' reported.' + (z ? ' Blurred (privacy zone).' : '')); load(); }
+  catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not report.'); }
+}
+const asked = new Set(); let askT = null;
+function askAbout(x) {
+  asked.add(x.id); $('#askQ').replaceChildren(MP.el(CATS[x.category][0], 20), CATS[x.category][1] + ' still here?'); $('#ask').hidden = false;
+  const done = async v => { $('#ask').hidden = true; clearTimeout(askT); if (!v) return; try { await api('POST', '/pins/' + x.id + '/vote', { v }); toast('Thanks. That helps other drivers.'); load(); } catch (_) {} };
+  $('#askY').onclick = () => done('confirm'); $('#askN').onclick = () => done('gone'); $('#askX').onclick = () => done(null);
+  clearTimeout(askT); askT = setTimeout(() => { $('#ask').hidden = true; }, 12000);
+}
 
 /* ---------- report flow ---------- */
 let cat = null, tagSel = new Set(), grp = store.get('mp_grp') === 'safe' ? 'safe' : 'road';
@@ -508,11 +588,12 @@ $('#cancel').onclick = closeReport;
 async function sendPin() {
   // the crosshair sits in the visible top half (the sheet covers the centre), so read the spot from it
   const cr = $('#cross').getBoundingClientRect(), mr = $('#map').getBoundingClientRect();
-  const c = map.containerPointToLatLng(L.point(cr.left + cr.width / 2 - mr.left, cr.top + cr.height / 2 - mr.top));
+  const c0 = map.containerPointToLatLng(L.point(cr.left + cr.width / 2 - mr.left, cr.top + cr.height / 2 - mr.top));
+  const zn = inZone(c0.lat, c0.lng), c = zn ? blur(c0.lat, c0.lng) : c0; // privacy zone: blur before it ever leaves the phone
   $('#place').disabled = true;
   try {
     const r = await api('POST', '/pins', { category: cat, lat: c.lat, lng: c.lng, tags: [...tagSel] });
-    closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.'); load();
+    closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.' + (zn ? ' Blurred because it is inside your privacy zone.' : '')); load();
   } catch (e) {
     $('#place').disabled = false;
     showErr('#serr', e.code === 'out_of_area' ? 'Mpimpa Hotline Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
@@ -538,7 +619,8 @@ async function alertPoll() {
   locate(async p => {
     const dLat = alertCfg.km / 111, dLng = alertCfg.km / (111 * Math.cos(p.lat * Math.PI / 180));
     try {
-      const r = await api('GET', '/pins?south=' + (p.lat - dLat) + '&west=' + (p.lng - dLng) + '&north=' + (p.lat + dLat) + '&east=' + (p.lng + dLng));
+      const q = qbox(p, dLat, dLng);
+      const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e);
       r.pins.filter(x => dist(p.lat, p.lng, x.lat, x.lng) <= alertCfg.km && !x.mine).forEach(x => {
         if (seen.has(x.id)) return; seen.add(x.id);
         if (!seeded) return;
