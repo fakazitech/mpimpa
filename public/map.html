@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#30363B">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Haibo</title>
+<title>Siza</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -15,7 +15,7 @@
 </head>
 <body class="map">
 <div class="top wide">
-  <a class="logo" href="./#home" aria-label="Haibo home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
+  <a class="logo" href="./#home" aria-label="Siza home"><span class="mark" data-mark></span><span class="wm">Map<small id="who">Around you</small></span></a>
   <nav class="nav">
     <button class="nb sq" id="alertBtn" aria-label="Alerts" data-ico="bell"></button>
     <button class="nb help" id="helpBtn"><span data-ico="phone" data-size="16"></span><span>Help</span></button>
@@ -43,22 +43,22 @@
   <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
   <button class="fab" id="fab"></button>
 
-    <p class="note">Haibo is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
+    <p class="note">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
     <div id="acct" hidden>
-      <p class="note">Your Haibo ID lives on this phone. Keep a backup key so you can restore it on a new phone. Anyone with the key can act as you, so keep it private.</p>
+      <p class="note">Your Siza ID lives on this phone. Keep a backup key so you can restore it on a new phone. Anyone with the key can act as you, so keep it private.</p>
       <button class="btn sec" id="bkCopy" type="button">Copy backup key</button>
       <button class="btn sec" id="signOut" type="button">Sign out of this phone</button>
     </div>
     <button class="btn sec" id="bkRestore" type="button">Restore with a backup key</button>
-    <button class="btn sec" id="shareApp">Share Haibo</button>
+    <button class="btn sec" id="shareApp">Share Siza</button>
     <a class="btn sec" href="legal.html">Legal and privacy</a>
     <button class="btn sec" id="helpClose">Close</button>
     <p class="ver" data-ver></p>
   </div>
 
   <div class="sheet" id="welcome" hidden>
-    <h3>Join Haibo in one tap</h3>
-    <p style="margin:0 0 6px">To post or confirm an alert you need a Haibo ID. No name, no phone, no email: you get a random nickname.</p>
+    <h3>Join Siza in one tap</h3>
+    <p style="margin:0 0 6px">To post or confirm an alert you need a Siza ID. No name, no phone, no email: you get a random nickname.</p>
     <p class="note">Alerts show an <b>area</b> (about 150 m, road reports about 50 m), never a house, and carry no free text. Your location stays on your phone. Never name or accuse a person here. To report a dealer or corrupt official, use the Hotline.</p>
     <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
@@ -259,7 +259,7 @@ function whenStr(ms) {
   return d.toDateString() === new Date().toDateString() ? 'Today ' + hm : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }) + ' ' + hm;
 }
 function popup(p, label) {
-  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Haibo looks. Real alerts come from your neighbours.' }));
+  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Siza looks. Real alerts come from your neighbours.' }));
   const [ic] = CATS[p.category] || ['help'];
   const ref = MP.refOf('MAP', p.id);
   const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
@@ -269,7 +269,7 @@ function popup(p, label) {
   box.append(h('div', { class: 'm ref2', text: ref }));
   const shareBtn = h('button', { text: 'Share', onclick: async () => {
     const url = location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
-    const r = await MP.share({ title: 'Haibo Map', text: label + ' reported nearby (' + ref + ')', url });
+    const r = await MP.share({ title: 'Siza Map', text: label + ' reported nearby (' + ref + ')', url });
     if (r === 'copied') toast('Link copied.');
   } });
   if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' }, shareBtn)); return box; }
@@ -682,7 +682,7 @@ async function sendPin() {
     closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.' + (zn ? ' Blurred because it is inside your privacy zone.' : '')); load();
   } catch (e) {
     $('#place').disabled = false;
-    showErr('#serr', e.code === 'out_of_area' ? 'Haibo Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
+    showErr('#serr', e.code === 'out_of_area' ? 'Siza Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
   }
 }
 $('#place').onclick = () => {
@@ -712,7 +712,7 @@ async function alertPoll() {
         if (!seeded) return;
         const msg = (CATS[x.category] || [])[1] + ' reported near you';
         toast(msg);
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Haibo Map', { body: msg }); } catch (_) {}
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Siza Map', { body: msg }); } catch (_) {}
       });
       seeded = true;
     } catch (_) {}
@@ -737,7 +737,7 @@ $('#alertToggle').onclick = async () => {
 function acctShow() { $('#acct').hidden = !token; $('#bkRestore').hidden = !!token; }
 $('#helpBtn').onclick = () => { acctShow(); $('#helpSheet').hidden = false; };
 $('#bkCopy').onclick = async () => { try { await navigator.clipboard.writeText(token); toast('Backup key copied. Store it somewhere safe.'); } catch (_) { prompt('Your backup key', token); } };
-$('#signOut').onclick = () => { if (!confirm('Sign out of this phone? You need your backup key to get this Haibo ID back.')) return; token = null; nick = null; store.set('mp_token', ''); store.set('mp_nick', ''); store.set('mp_terms', ''); $('#who').textContent = 'Around you'; acctShow(); $('#helpSheet').hidden = true; load(); };
+$('#signOut').onclick = () => { if (!confirm('Sign out of this phone? You need your backup key to get this Siza ID back.')) return; token = null; nick = null; store.set('mp_token', ''); store.set('mp_nick', ''); store.set('mp_terms', ''); $('#who').textContent = 'Around you'; acctShow(); $('#helpSheet').hidden = true; load(); };
 $('#bkRestore').onclick = async () => {
   const k = (prompt('Paste your backup key') || '').trim(); if (!k) return;
   const old = token; token = k;

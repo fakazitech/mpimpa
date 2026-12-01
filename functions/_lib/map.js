@@ -1,4 +1,4 @@
-// Haibo map API (build 003). Pins are snapped to ~165 m grid cells and carry no free text,
+// Siza map API (build 003). Pins are snapped to ~165 m grid cells and carry no free text,
 // so a pin can describe an incident in an area but never name a person or a house.
 
 const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only

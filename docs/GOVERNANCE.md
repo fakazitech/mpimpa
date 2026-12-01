@@ -1,10 +1,10 @@
-# Haibo governance and compliance pack
+# Siza governance and compliance pack
 
 Status: draft v0.6 (29 Nov 2026). Written by the product team, **not reviewed by an attorney**. Section numbers and thresholds come from published summaries and should be checked against the current Acts before launch.
 
 ## 1. The honest risk summary
 
-1. **Special personal information.** Tips describe alleged criminal behaviour of third parties. POPIA s26 prohibits processing this unless a s27(1) exception applies (consent, establishing or defending a right or obligation in law, etc.) or the Information Regulator grants authorisation under s27(2). s33 (criminal behaviour) is aimed at bodies charged by law with applying criminal law and at responsible parties who obtained the information lawfully. Haibo is neither the police nor able to get consent from the person named. **Ask a POPIA attorney which ground applies and whether to apply to the Regulator for prior authorisation before launch.** This is the biggest legal question in the project.
+1. **Special personal information.** Tips describe alleged criminal behaviour of third parties. POPIA s26 prohibits processing this unless a s27(1) exception applies (consent, establishing or defending a right or obligation in law, etc.) or the Information Regulator grants authorisation under s27(2). s33 (criminal behaviour) is aimed at bodies charged by law with applying criminal law and at responsible parties who obtained the information lawfully. Siza is neither the police nor able to get consent from the person named. **Ask a POPIA attorney which ground applies and whether to apply to the Regulator for prior authorisation before launch.** This is the biggest legal question in the project.
 2. **Defamation exposure.** Anonymous allegations about named people. Mitigations built in: map pins carry no free text; tips are never published; screeners reject nationality-based and guilt-by-association tips.
 3. **Cross-border transfer (s72).** D1 has no Africa location. Data may sit in Europe. Needs a transfer basis (provider data processing agreement, binding terms) and a line in the privacy notice (done).
 4. **Personal liability.** A sole trader is personally liable. Register a company (Pty Ltd or NPC) and take out cyber and professional indemnity cover before public launch.
@@ -35,7 +35,7 @@ Run the clean-up at least monthly. Put a recurring reminder in the admin calenda
 ## 4. Screening and referral procedure
 
 1. Read the tip. Does it describe conduct (what, where, when)? If it targets a group (nationality, race, religion) or only a relationship, set status `rejected` with a reason.
-2. Is anyone in immediate danger? Haibo is not live. If a reporter's message says so, the screener tells them to call 10111.
+2. Is anyone in immediate danger? Siza is not live. If a reporter's message says so, the screener tells them to call 10111.
 3. Child sexual abuse suspicions: the screener refers to SAPS (Family Violence, Child Protection and Sexual Offences unit) and keeps a record of the referral (s54 of the Sexual Offences Act). Do not copy or forward images.
 4. Corruption of R100 000 or more: refer to the Hawks (DPCI) or the relevant body (e.g. Public Protector, SIU, Corruption Watch). Record the reference number.
 5. Record the referral (to whom, when, reference) in `referred_to` and `screener_notes`. Reply to the reporter through the code-based thread only.
@@ -51,7 +51,7 @@ Run the clean-up at least monthly. Put a recurring reminder in the admin calenda
 ## 6. Law enforcement and third-party requests
 
 - Only act on a written, lawful request (subpoena, court order, s205 Criminal Procedure Act request). Log it.
-- State truthfully that Haibo holds no names, phone numbers or IP addresses.
+- State truthfully that Siza holds no names, phone numbers or IP addresses.
 - Refuse informal requests (including from police acting informally, journalists, or the person named).
 
 ## 7. Vendor management

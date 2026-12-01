@@ -1,4 +1,4 @@
-// Haibo API (build 002): Cloudflare Pages Functions + D1 + R2.
+// Siza API (build 002): Cloudflare Pages Functions + D1 + R2.
 import { handleMap, handleMapAdmin } from '../_lib/map.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
 
@@ -355,7 +355,7 @@ async function tile(request, env, layer, z, x, y) {
   const url = tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
   let r;
   try { r = await fetch(url, {
-    headers: { 'user-agent': 'Haibo/0.12 (+https://haibo-app.pages.dev)', 'referer': 'https://haibo-app.pages.dev/' },
+    headers: { 'user-agent': 'Siza/0.12 (+https://siza-app.pages.dev)', 'referer': 'https://siza-app.pages.dev/' },
     cf: { cacheEverything: true, cacheTtl: 86400 }
   }); } catch (e) { r = null; }
   if (!r || !r.ok) return new Response('tile unavailable', { status: 502, headers: { 'cache-control': 'no-store' } });
@@ -378,7 +378,7 @@ async function poi(request, env) {
   const bb = '(' + [s, w, n, e].map(v => v.toFixed(4)).join(',') + ')';
   const q = '[out:json][timeout:12];(' + [['amenity', POI_AM], ['shop', POI_SH], ['leisure', POI_LE], ['tourism', POI_TO]].map(([k, v]) => 'nwr["' + k + '"~"^(' + v + ')$"]' + bb + ';').join('') + ');out center 150;';
   let r;
-  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Haibo/0.12 (+https://haibo-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
+  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Siza/0.12 (+https://siza-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
   if (!r || !r.ok) return json({ error: 'upstream' }, 502);
   let d; try { d = await r.json(); } catch (_) { return json({ error: 'upstream' }, 502); }
   const out = [];

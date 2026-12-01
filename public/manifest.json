@@ -1,6 +1,6 @@
 {
-  "name": "Haibo",
-  "short_name": "Haibo",
+  "name": "Siza",
+  "short_name": "Siza",
   "description": "Live alerts, safer trips and an anonymous hotline. Built in South Africa.",
   "start_url": "map.html?source=pwa",
   "scope": "./",

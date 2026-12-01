@@ -1,4 +1,4 @@
--- Haibo D1 schema (build 002). Run once in the D1 console.
+-- Siza D1 schema (build 002). Run once in the D1 console.
 CREATE TABLE IF NOT EXISTS tips (
   id TEXT PRIMARY KEY,
   code_hash TEXT NOT NULL UNIQUE,

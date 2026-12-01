@@ -1,6 +1,6 @@
-/* Haibo shared UI: icons, brand mark, version. One place to bump the build. */
+/* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.12.0', BUILD = '014', LEGAL = '2026-11-29';
+  const VERSION = '0.12.1', BUILD = '015', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
@@ -85,12 +85,12 @@ window.MP = (() => {
         pg('report', './#report', 'phone', 'dHotline', 'Hotline') +
         `<button id="moreBtn" type="button"><span>${ico('dots', 24)}</span><span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
-        '<p class="note" data-i="helpNote">Haibo is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
+        '<p class="note" data-i="helpNote">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
       '<div class="sheet" id="moreSheet" hidden><h3 data-i="dMore">More</h3><div class="menu">' +
         (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
-        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Haibo</span></button>` +
+        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Siza</span></button>` +
         `<a class="mrow" href="plans.html"><span class="mi">${ico('bag', 22)}</span><span data-i="lPlans">Plans and pricing</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
@@ -102,7 +102,7 @@ window.MP = (() => {
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Haibo', text: 'Heads up, Mzansi.', url: location.origin + '/' });
+      const r = await share({ title: 'Siza', text: 'Heads up, Mzansi.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     if (o.size) {

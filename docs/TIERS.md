@@ -1,4 +1,4 @@
-# Haibo plans (indicative)
+# Siza plans (indicative)
 
 Safety stays free: hotline, alerts, live map, places, drive mode, privacy zones.
 

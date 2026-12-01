@@ -1,14 +1,14 @@
 # Optional. Pages projects connected to Git can set these bindings in the dashboard instead
 # (Settings > Bindings). If you use this file, rename it to wrangler.toml and fill in database_id.
-name = "haibo"
+name = "siza"
 compatibility_date = "2026-11-01"
 pages_build_output_dir = "public"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "haibo"
+database_name = "siza"
 database_id = "REPLACE-WITH-YOUR-D1-ID"
 
 [[r2_buckets]]
 binding = "EVIDENCE"
-bucket_name = "haibo-evidence"
+bucket_name = "siza-evidence"
