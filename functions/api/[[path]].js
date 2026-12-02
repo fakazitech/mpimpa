@@ -341,7 +341,7 @@ async function admin(request, env, sub, method) {
 
 /* ---------- map tiles (proxied: the tile provider never sees the user's IP, address or referrer) ---------- */
 // TILE_URL (optional secret) = provider template with {z} {x} {y}, key included, e.g. an AfriGIS or MapTiler URL.
-const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png'; // clean, labelled streets. Free for light use; get a licence (or set TILE_URL) before a big launch
 const tx2lng = (x, z) => x / 2 ** z * 360 - 180;
 const ty2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
 const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -355,7 +355,7 @@ async function tile(request, env, layer, z, x, y) {
   const url = tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
   let r;
   try { r = await fetch(url, {
-    headers: { 'user-agent': 'Siza/0.12 (+https://siza-app.pages.dev)', 'referer': 'https://siza-app.pages.dev/' },
+    headers: { 'user-agent': 'Siza/0.14 (+https://siza-app.pages.dev)', 'referer': 'https://siza-app.pages.dev/' },
     cf: { cacheEverything: true, cacheTtl: 86400 }
   }); } catch (e) { r = null; }
   if (!r || !r.ok) return new Response('tile unavailable', { status: 502, headers: { 'cache-control': 'no-store' } });
@@ -378,7 +378,7 @@ async function poi(request, env) {
   const bb = '(' + [s, w, n, e].map(v => v.toFixed(4)).join(',') + ')';
   const q = '[out:json][timeout:12];(' + [['amenity', POI_AM], ['shop', POI_SH], ['leisure', POI_LE], ['tourism', POI_TO]].map(([k, v]) => 'nwr["' + k + '"~"^(' + v + ')$"]' + bb + ';').join('') + ');out center 150;';
   let r;
-  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Siza/0.12 (+https://siza-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
+  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Siza/0.14 (+https://siza-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
   if (!r || !r.ok) return json({ error: 'upstream' }, 502);
   let d; try { d = await r.json(); } catch (_) { return json({ error: 'upstream' }, 502); }
   const out = [];

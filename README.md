@@ -75,3 +75,10 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 ## Build 016 (v0.13.0): reference look
 - Home rebuilt to the Siza Community reference: white header, skyline hero, 3x2 tiles, Latest alerts. Bottom bar: Home, Map, Report, Support, More.
 - Report an incident grid (Crime, Suspicious, Accident, Fire, Weather, Other) then place on map. Safe travel: destination search (`/api/geo`, optional env NOMINATIM_URL), alerts on the way, Start navigation opens Google Maps, Drive mode for in-app hazard warnings.
+
+## Build 018 (v0.14.0): map is the landing page
+- The app opens on the full-screen map (Waze-style light CARTO Voyager tiles, round floating buttons, yellow report button, bottom sheet with "Where to?", Home/Work/New chips, Recent, latest alerts and weather).
+- The sheet shows "No alerts near you" / "N alerts near you" the moment the map loads. Sample alerts are labelled.
+- `#home` and `#alerts` redirect to `map.html`. Dock: Home, Report, Support, More.
+- Default tile provider is CARTO Voyager via `/api/tiles/street`; use a licensed provider (TILE_URL) before a large launch.
+- No routing provider: navigation hands off to Google Maps.
