@@ -1,10 +1,8 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.14.0', BUILD = '018', LEGAL = '2026-11-29';
+  const VERSION = '0.13.2', BUILD = '020', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
-    clock: C(12, 12, 9) + '<path d="M12 7v5l3 2"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
     users: C(9, 8, 3.2) + C(17, 9, 2.6) + '<path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 14.2a4 4 0 0 1 5 3.8v1"/>',
     heart: '<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
@@ -93,7 +91,7 @@ window.MP = (() => {
     const tmp = document.createElement('div');
     tmp.innerHTML =
       '<nav class="dock" aria-label="Main">' +
-        pg('home', 'map.html', 'house', 'dHome', 'Home') +
+        pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', 'map.html', 'map', 'mapLink', 'Map') +
         pg('report', './#incident', 'shield', 'dReport', 'Report') + pg('support', './#support', 'headset', 'dSupport', 'Support') +
         `<button id="moreBtn" type="button"><span>${ico('dots', 24)}</span><span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +

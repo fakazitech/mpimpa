@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>if (!location.hash || location.hash === '#home' || location.hash === '#alerts') location.replace('map.html');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30363B">
@@ -21,7 +20,7 @@
 </head>
 <body data-view="home" data-step="1">
 <header class="top">
-  <a class="logo" id="hLogo" href="map.html" aria-label="Siza Community home"><span class="mark bare" data-mark></span><span class="wm">Siza<small>Community</small></span></a>
+  <a class="logo" id="hLogo" href="./#home" aria-label="Siza Community home"><span class="mark bare" data-mark></span><span class="wm">Siza<small>Community</small></span></a>
   <button class="nb sq" id="hBack" hidden aria-label="Back" data-ico="back"></button>
   <b class="ttl" id="pageName" hidden></b>
   <nav class="nav">
@@ -31,6 +30,26 @@
   </nav>
 </header>
 <main>
+  <section class="view" id="v-home">
+    <div class="hero2">
+      <div class="sw" data-swoosh></div><div class="sky" data-sky></div>
+      <h1 data-i="homeH"></h1>
+      <p data-i="homeSub"></p>
+      <a class="pill" href="#alerts" id="updates"><span data-i="viewUpdates"></span><span data-ico="chev" data-size="16"></span></a>
+    </div>
+    <div class="cards">
+      <a class="card" href="map.html#travel"><span class="ci" data-ico="car" data-size="28"></span><b data-i="tTravel"></b></a>
+      <a class="card" href="#incident"><span class="ci" data-ico="warn" data-size="28"></span><b data-i="tIncident"></b></a>
+      <a class="card" href="map.html#alerts"><span class="ci" data-ico="signal" data-size="28"></span><b data-i="tAlerts"></b></a>
+      <a class="card" href="#support"><span class="ci" data-ico="users" data-size="28"></span><b data-i="tSupport"></b></a>
+      <a class="card" href="map.html#places"><span class="ci" data-ico="building" data-size="28"></span><b data-i="tPlaces"></b></a>
+      <button class="card" type="button" id="tileMore"><span class="ci" data-ico="dots" data-size="28"></span><b data-i="dMore"></b></button>
+    </div>
+    <div class="sec-h" id="alerts"><h2 data-i="latest"></h2><a href="map.html" data-i="seeAll"></a></div>
+    <div id="alertList"></div>
+    <div class="al wx" id="wx" hidden><span class="ai" id="wxI"></span><span><b id="wxT"></b><small id="wxA"></small></span></div>
+  </section>
+
   <section class="view" id="v-incident" hidden>
     <p class="lead" data-i="incLead"></p>
     <div class="igrid" id="igrid"></div>
@@ -287,23 +306,24 @@ function applyLang() {
   if (activeCode && !$('#tipbox').hidden && lastData) showTip(lastData);
 }
 function showErr(id, msg) { const e = $(id); e.classList.remove('ok'); e.textContent = msg; e.hidden = !msg; }
-const VIEWS = ['incident', 'support', 'report', 'done', 'check'];
+const VIEWS = ['home', 'incident', 'support', 'report', 'done', 'check'];
 function setName() {
-  const v = document.body.dataset.view, home = false;
+  const v = document.body.dataset.view, home = v === 'home';
   $('#hLogo').hidden = !home; $('#hBack').hidden = home; $('#pageName').hidden = home;
   $('#pageName').textContent = { incident: t('vIncident'), support: t('vSupport'), report: t('vHot'), check: t('tabCheck'), done: t('doneTitle') }[v] || '';
 }
 function view(name) {
   document.body.dataset.view = name;
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
-  MP.setActive(name === 'incident' ? 'report' : 'support');
+  MP.setActive(name === 'home' ? 'home' : name === 'incident' ? 'report' : 'support');
   setName();
   window.scrollTo(0, 0);
+  if (name === 'home') { latestAlerts(); weatherCard(); }
 }
 function route() {
-  let h = (location.hash || '').slice(1);
-  if (!h || h === 'home' || h === 'alerts') return location.replace('map.html');
-  if (!VIEWS.includes(h)) h = 'support';
+  let h = (location.hash || '#home').slice(1);
+  if (h === 'alerts') { h = 'home'; setTimeout(() => $('#alerts').scrollIntoView({ behavior: 'smooth' }), 80); }
+  if (!VIEWS.includes(h)) h = 'home';
   if (h === 'done' && !lastCode) h = 'report';
   view(h);
 }
@@ -496,7 +516,53 @@ setDate();
 applyLang();
 addEventListener('hashchange', route);
 
-$('#hBack').onclick = () => { const v = document.body.dataset.view; if (['report', 'check', 'done'].includes(v)) go('support'); else location.href = 'map.html'; };
+/* ---------- home: latest alerts near the last area you looked at ---------- */
+const AC = { break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
+const kmBetween = (a, b, c, d) => { const r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function alertRow(p, c, sample) {
+  const [ic, label, hot] = AC[p.category] || ['warn', 'Alert'];
+  const a = document.createElement('a'); a.className = 'al' + (hot ? ' hot' : ''); a.href = 'map.html';
+  const i = document.createElement('span'); i.className = 'ai'; i.innerHTML = MP.ico(ic, 20);
+  const w = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
+  b.textContent = label; if (sample) { const m = document.createElement('span'); m.className = 'smp'; m.textContent = 'Sample'; b.append(m); }
+  s.textContent = (c ? kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' : '') + agoTxt(p.created_at);
+  w.append(b, s);
+  const ch = document.createElement('span'); ch.className = 'chev'; ch.innerHTML = MP.ico('chev', 18);
+  a.append(i, w, ch); return a;
+}
+async function latestAlerts() {
+  const box = $('#alertList'); let c = null;
+  try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
+  let list = [];
+  if (c && isFinite(c.lat) && isFinite(c.lng)) {
+    const g = 0.02, f = v => +v.toFixed(2);
+    try {
+      const r = await fetch('/api/map/pins?south=' + f(Math.floor((c.lat - 0.1) / g) * g) + '&west=' + f(Math.floor((c.lng - 0.1) / g) * g) + '&north=' + f(Math.ceil((c.lat + 0.1) / g) * g) + '&east=' + f(Math.ceil((c.lng + 0.1) / g) * g), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (r.ok) list = ((await r.json()).pins || []).sort((a, b) => b.created_at - a.created_at).slice(0, 3);
+    } catch (_) {}
+  }
+  box.replaceChildren();
+  if (list.length) { list.forEach(p => box.append(alertRow(p, c, false))); return; }
+  const now = Date.now(), c0 = c || { lat: -26.2041, lng: 28.0473 };
+  const demo = [['crash', 0.012, 0.008, 10], ['hazard', -0.006, 0.014, 42], ['roadworks', 0.02, -0.01, 180]].map(([k, dy, dx, m]) => ({ category: k, lat: c0.lat + dy, lng: c0.lng + dx, created_at: now - m * 60000 }));
+  demo.forEach(p => box.append(alertRow(p, c, true)));
+  const n = document.createElement('p'); n.className = 'note'; n.textContent = t(c ? 'noAlerts' : 'sampleAlerts'); box.append(n);
+}
+/* weather and air quality for the last area you looked at */
+const WX = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Storms'];
+const AQ = v => v == null ? '' : v <= 40 ? 'Air quality: Good' : v <= 80 ? 'Air quality: Fair' : v <= 120 ? 'Air quality: Poor' : 'Air quality: Very poor';
+async function weatherCard() {
+  let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
+  if (!c || !isFinite(c.lat)) return;
+  try {
+    const r = await fetch('/api/weather?lat=' + c.lat.toFixed(2) + '&lon=' + c.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.day ? d.code : (d.code === 0 ? 0 : d.code));
+    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : 'Clear night'); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false;
+  } catch (_) {}
+}
+$('#tileMore').onclick = () => $('#moreBtn').click();
+$('#hBack').onclick = () => go(['report', 'check', 'done'].includes(document.body.dataset.view) ? 'support' : 'home');
 
 /* ---------- report an incident: pick the kind, then the spot on the map ---------- */
 const INC = [['crime', 'siren', 'Crime'], ['suspicious', 'eye', 'Suspicious activity'], ['accident', 'car', 'Accident'], ['fire', 'flame', 'Fire'], ['weather', 'drop', 'Weather alert'], ['other', 'dots', 'Other']];
