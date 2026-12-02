@@ -392,6 +392,19 @@ async function poi(request, env) {
   return json({ pois: out.slice(0, 150) }, 200, { 'cache-control': 'public, max-age=3600' });
 }
 
+/* ---------- destination search: addresses and places in South Africa, via our proxy (the provider never sees the device) ---------- */
+async function geo(request, env) {
+  const u = new URL(request.url), q = (u.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
+  if (q.length < 3 || q.length > 80) return json({ error: 'bad_query' }, 400);
+  let r;
+  try { r = await fetch((env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org/search') + '?format=jsonv2&limit=6&countrycodes=za&q=' + encodeURIComponent(q), { headers: { 'user-agent': 'Siza/0.13 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); } catch (_) { r = null; }
+  if (!r || !r.ok) return json({ error: 'upstream' }, 502);
+  let d; try { d = await r.json(); } catch (_) { return json({ error: 'upstream' }, 502); }
+  const out = (Array.isArray(d) ? d : []).map(x => ({ n: String(x.display_name || x.name || '').split(',').slice(0, 3).join(',').trim().slice(0, 90), la: +(+x.lat).toFixed(5), ln: +(+x.lon).toFixed(5) }))
+    .filter(x => x.n && isFinite(x.la) && isFinite(x.ln) && x.la > -35.5 && x.la < -21 && x.ln > 16 && x.ln < 33.5);
+  return json({ places: out }, 200, { 'cache-control': 'public, max-age=3600' });
+}
+
 /* ---------- demo data for screeners (admin only). Tips are prefixed [DEMO]; demo map pins are never public. ---------- */
 const DEMO_TIPS = [
   ['drugs', 'new', 'Cars stop outside the same house late at night, someone hands over small packages and the car leaves within a minute. Happens most evenings.'],
@@ -439,6 +452,7 @@ export async function onRequest({ request, env, params }) {
   try {
     const pp = (params.path || []).join('/');
     if (pp === 'poi' && request.method === 'GET') return await poi(request, env);
+    if (pp === 'geo' && request.method === 'GET') return await geo(request, env);
     const tm = pp.match(/^tiles\/(?:(sat|topo)\/)?(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
     if (tm && request.method === 'GET') return await tile(request, env, tm[1] || 'street', +tm[2], +tm[3], +tm[4]);
     if (!env.DB || !env.EVIDENCE || !env.SESSION_SECRET || !env.CODE_PEPPER) return fail('misconfigured', 500);

@@ -1,8 +1,13 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.12.1', BUILD = '015', LEGAL = '2026-11-29';
+  const VERSION = '0.13.0', BUILD = '016', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
+    headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
+    users: C(9, 8, 3.2) + C(17, 9, 2.6) + '<path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 14.2a4 4 0 0 1 5 3.8v1"/>',
+    heart: '<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+    chev: '<path d="m9 18 6-6-6-6"/>',
+    gear: C(12, 12, 3) + '<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     doc: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
@@ -57,11 +62,17 @@ window.MP = (() => {
     '<path d="M0 0L38 50H100M0 100L38 50" stroke="#007A4D" stroke-width="16" fill="none"/>' +
     '<path d="M0 14L31 50L0 86Z" fill="#FFB612"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>';
 
-  // logo: a person inside a location pin, with the four South African colours as a tiny trim. Charcoal on white.
-  const logo = () => '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect width="100" height="100" fill="#fff"/>' +
-    '<path d="M50 12C36 12 25 23 25 37c0 19 25 42 25 42s25-23 25-42C75 23 64 12 50 12z" fill="none" stroke="#30363B" stroke-width="7" stroke-linejoin="round"/>' +
-    '<circle cx="50" cy="35" r="7.5" fill="#30363B"/><path d="M37 56a13 11 0 0 1 26 0" fill="none" stroke="#30363B" stroke-width="6" stroke-linecap="round"/>' +
-    '<g stroke-width="4.5" stroke-linecap="round"><path d="M28 91h9" stroke="#007A4D"/><path d="M40 91h9" stroke="#FFB612"/><path d="M52 91h9" stroke="#E03C31"/><path d="M64 91h9" stroke="#2F54EB"/></g></svg>';
+  // logo: three people (charcoal, green, red) over a four-colour swoosh. Transparent, so it sits on white or on a white tile.
+  const logo = () => '<svg viewBox="0 0 120 84" width="100%" height="100%" aria-hidden="true">' +
+    '<g fill="none" stroke-linecap="round" stroke-width="8"><path d="M7 66C19 38 46 31 68 40" stroke="#007A4D"/><path d="M26 69C40 47 66 40 92 52" stroke="#FFB612"/><path d="M50 55C68 40 92 39 112 54" stroke="#E03C31"/><path d="M72 70C88 58 104 58 115 67" stroke="#2F54EB"/></g>' +
+    '<circle cx="29" cy="24" r="7.5" fill="#007A4D"/><circle cx="58" cy="11" r="9" fill="#30363B"/><circle cx="89" cy="24" r="8" fill="#E03C31"/></svg>';
+  // a city skyline for the home hero: layered silhouettes and a tall tower
+  const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
+    '<g fill="#7E91A8" opacity=".55"><rect x="0" y="70" width="34" height="60"/><rect x="40" y="52" width="26" height="78"/><rect x="72" y="76" width="38" height="54"/><rect x="118" y="44" width="30" height="86"/><rect x="156" y="68" width="40" height="62"/><rect x="262" y="58" width="32" height="72"/><rect x="302" y="78" width="40" height="52"/><rect x="350" y="48" width="30" height="82"/></g>' +
+    '<g fill="#3D4B5B"><rect x="0" y="96" width="46" height="34"/><rect x="52" y="84" width="30" height="46"/><rect x="90" y="100" width="42" height="30"/><rect x="170" y="86" width="34" height="44"/><rect x="210" y="104" width="44" height="26"/><rect x="262" y="92" width="36" height="38"/><rect x="306" y="80" width="30" height="50"/><rect x="344" y="98" width="56" height="32"/>' +
+    '<path d="M232 130V34h5V130zM223 22h23l-3 14h-17z"/><rect x="233" y="4" width="3" height="20"/></g>' +
+    '<path d="M0 118c60-8 120 4 200 0s140-8 200 2v10H0z" fill="#2B3743"/></svg>';
+  const swoosh = () => '<svg viewBox="0 0 200 64" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M200 6C160 6 130 22 96 54" stroke="#007A4D"/><path d="M200 18C170 18 146 30 120 58" stroke="#FFB612"/><path d="M200 30C182 30 168 38 152 60" stroke="#E03C31"/><path d="M200 42C192 42 186 46 178 60" stroke="#2F54EB"/></g></svg>';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere
   const share = async o => {
@@ -81,8 +92,7 @@ window.MP = (() => {
     tmp.innerHTML =
       '<nav class="dock" aria-label="Main">' +
         pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', 'map.html', 'map', 'mapLink', 'Map') +
-        `<a class="post" href="map.html#post" data-pg="post" aria-label="Post an alert"><span>${ico('plus', 26)}</span><span data-i="dPost">Post</span></a>` +
-        pg('report', './#report', 'phone', 'dHotline', 'Hotline') +
+        pg('report', './#incident', 'shield', 'dReport', 'Report') + pg('support', './#support', 'headset', 'dSupport', 'Support') +
         `<button id="moreBtn" type="button"><span>${ico('dots', 24)}</span><span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
         '<p class="note" data-i="helpNote">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
@@ -102,7 +112,7 @@ window.MP = (() => {
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Siza', text: 'Heads up, Mzansi.', url: location.origin + '/' });
+      const r = await share({ title: 'Siza', text: 'Together for a safer, connected community.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     if (o.size) {
@@ -116,8 +126,10 @@ window.MP = (() => {
   function fill(root) {
     (root || document).querySelectorAll('[data-ico]').forEach(e => { e.innerHTML = ico(e.dataset.ico, +e.dataset.size || 22); });
     (root || document).querySelectorAll('[data-mark]').forEach(e => { e.innerHTML = logo(); });
+    (root || document).querySelectorAll('[data-sky]').forEach(e => { e.innerHTML = skyline(); });
+    (root || document).querySelectorAll('[data-swoosh]').forEach(e => { e.innerHTML = swoosh(); });
     (root || document).querySelectorAll('[data-band]').forEach(e => { e.innerHTML = flag('0 30 100 40', 'xMinYMid slice'); });
     (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD; });
   }
-  return { VERSION, BUILD, LEGAL, ico, el, flag, logo, refOf, share, fill, mountChrome, setActive };
+  return { VERSION, BUILD, LEGAL, ico, el, flag, logo, skyline, refOf, share, fill, mountChrome, setActive };
 })();
