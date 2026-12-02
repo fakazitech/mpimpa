@@ -47,6 +47,7 @@
     </div>
     <div class="sec-h" id="alerts"><h2 data-i="latest"></h2><a href="map.html" data-i="seeAll"></a></div>
     <div id="alertList"></div>
+    <div class="al wx" id="wx" hidden><span class="ai" id="wxI"></span><span><b id="wxT"></b><small id="wxA"></small></span></div>
   </section>
 
   <section class="view" id="v-incident" hidden>
@@ -317,7 +318,7 @@ function view(name) {
   MP.setActive(name === 'home' ? 'home' : name === 'incident' ? 'report' : 'support');
   setName();
   window.scrollTo(0, 0);
-  if (name === 'home') latestAlerts();
+  if (name === 'home') { latestAlerts(); weatherCard(); }
 }
 function route() {
   let h = (location.hash || '#home').slice(1);
@@ -547,6 +548,18 @@ async function latestAlerts() {
   const demo = [['crash', 0.012, 0.008, 10], ['hazard', -0.006, 0.014, 42], ['roadworks', 0.02, -0.01, 180]].map(([k, dy, dx, m]) => ({ category: k, lat: c0.lat + dy, lng: c0.lng + dx, created_at: now - m * 60000 }));
   demo.forEach(p => box.append(alertRow(p, c, true)));
   const n = document.createElement('p'); n.className = 'note'; n.textContent = t(c ? 'noAlerts' : 'sampleAlerts'); box.append(n);
+}
+/* weather and air quality for the last area you looked at */
+const WX = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Storms'];
+const AQ = v => v == null ? '' : v <= 40 ? 'Air quality: Good' : v <= 80 ? 'Air quality: Fair' : v <= 120 ? 'Air quality: Poor' : 'Air quality: Very poor';
+async function weatherCard() {
+  let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
+  if (!c || !isFinite(c.lat)) return;
+  try {
+    const r = await fetch('/api/weather?lat=' + c.lat.toFixed(2) + '&lon=' + c.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.day ? d.code : (d.code === 0 ? 0 : d.code));
+    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : 'Clear night'); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false;
+  } catch (_) {}
 }
 $('#tileMore').onclick = () => $('#moreBtn').click();
 $('#hBack').onclick = () => go(['report', 'check', 'done'].includes(document.body.dataset.view) ? 'support' : 'home');

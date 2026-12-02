@@ -359,3 +359,6 @@ body.travel .loc{bottom:auto;top:128px;left:auto;right:12px;display:none}
 .dest{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ch);display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 4px 12px #30363B66}
 .dest i{transform:rotate(45deg);font-style:normal;font-size:16px}
 body:not([data-view=home]) .nb.bell{display:none}
+
+.al.wx .ai{background:#FFF3D6;font-size:22px}
+.al.wx{cursor:default}

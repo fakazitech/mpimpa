@@ -405,6 +405,19 @@ async function geo(request, env) {
   return json({ places: out }, 200, { 'cache-control': 'public, max-age=3600' });
 }
 
+/* ---------- weather and air quality for the home card (Open-Meteo, no key). Location is rounded to 0.1 degree, about 11 km. ---------- */
+async function weather(request, env) {
+  const u = new URL(request.url), lat = Math.round(+u.searchParams.get('lat') * 10) / 10, lon = Math.round(+u.searchParams.get('lon') * 10) / 10;
+  if (!isFinite(lat) || !isFinite(lon) || lat < -35.5 || lat > -21 || lon < 16 || lon > 33.5) return json({ error: 'out_of_area' }, 400);
+  const W = (env.WEATHER_URL || 'https://api.open-meteo.com/v1/forecast') + '?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code,is_day';
+  const A = (env.AQI_URL || 'https://air-quality-api.open-meteo.com/v1/air-quality') + '?latitude=' + lat + '&longitude=' + lon + '&current=european_aqi';
+  const get = async url => { try { const r = await fetch(url, { headers: { 'user-agent': 'Siza/0.13 (+https://siza-app.pages.dev)' }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
+  const [w, a] = await Promise.all([get(W), get(A)]);
+  if (!w || !w.current || !isFinite(w.current.temperature_2m)) return json({ error: 'upstream' }, 502);
+  const aqi = a && a.current && isFinite(a.current.european_aqi) ? Math.round(a.current.european_aqi) : null;
+  return json({ t: Math.round(w.current.temperature_2m), code: w.current.weather_code | 0, day: w.current.is_day ? 1 : 0, aqi }, 200, { 'cache-control': 'public, max-age=1800' });
+}
+
 /* ---------- demo data for screeners (admin only). Tips are prefixed [DEMO]; demo map pins are never public. ---------- */
 const DEMO_TIPS = [
   ['drugs', 'new', 'Cars stop outside the same house late at night, someone hands over small packages and the car leaves within a minute. Happens most evenings.'],
@@ -453,6 +466,7 @@ export async function onRequest({ request, env, params }) {
     const pp = (params.path || []).join('/');
     if (pp === 'poi' && request.method === 'GET') return await poi(request, env);
     if (pp === 'geo' && request.method === 'GET') return await geo(request, env);
+    if (pp === 'weather' && request.method === 'GET') return await weather(request, env);
     const tm = pp.match(/^tiles\/(?:(sat|topo)\/)?(\d+)\/(\d+)\/(\d+)(?:\.png)?$/);
     if (tm && request.method === 'GET') return await tile(request, env, tm[1] || 'street', +tm[2], +tm[3], +tm[4]);
     if (!env.DB || !env.EVIDENCE || !env.SESSION_SECRET || !env.CODE_PEPPER) return fail('misconfigured', 500);
