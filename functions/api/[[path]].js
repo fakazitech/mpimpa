@@ -341,7 +341,7 @@ async function admin(request, env, sub, method) {
 
 /* ---------- map tiles (proxied: the tile provider never sees the user's IP, address or referrer) ---------- */
 // TILE_URL (optional secret) = provider template with {z} {x} {y}, key included, e.g. an AfriGIS or MapTiler URL.
-const OSM = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png'; // clean, labelled streets. Free for light use; get a licence (or set TILE_URL) before a big launch
+const OSM = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'; // OpenStreetMap standard tiles: no key, light use only. Set TILE_URL to a licensed provider (MapTiler, Stadia, Thunderforest) before a big launch
 const tx2lng = (x, z) => x / 2 ** z * 360 - 180;
 const ty2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
 const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
