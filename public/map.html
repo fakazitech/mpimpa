@@ -180,7 +180,7 @@ let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
 function showErr(id, msg) { const e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
 $('#emerg').append(h('span', { text: 'In danger? Call' }),
-  ...[['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].map(([l, n]) => h('a', { href: 'tel:' + n, text: l })));
+  ...[['112', '112'], ['Ambulance 10177', '10177'], ['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].map(([l, n]) => h('a', { href: 'tel:' + n, text: l })));
 $('#exit').onclick = () => { document.body.replaceChildren(); location.replace('https://www.google.co.za/'); };
 
 /* ---------- identity: random nickname + device token (no phone, no email) ---------- */

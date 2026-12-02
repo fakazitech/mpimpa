@@ -62,9 +62,18 @@
     <a class="sup" href="#check"><span class="si" data-ico="search" data-size="24"></span><span><b data-i="tCheck"></b><small data-i="tCheckS"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <a class="sup" href="map.html#places"><span class="si" data-ico="building" data-size="24"></span><span><b data-i="tPlaces"></b><small data-i="tPlacesS"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <h2 data-i="supNow"></h2>
-    <a class="sup call" href="tel:10111"><span class="si" data-ico="siren" data-size="24"></span><span><b>SAPS 10111</b><small data-i="supPolice"></small></span></a>
-    <a class="sup call" href="tel:0800428428"><span class="si" data-ico="heart" data-size="24"></span><span><b>GBV 0800 428 428</b><small data-i="supGbv"></small></span></a>
-    <a class="sup call" href="tel:0800055555"><span class="si" data-ico="users" data-size="24"></span><span><b>Childline 0800 055 555</b><small data-i="supChild"></small></span></a>
+    <a class="sup call" href="tel:112"><span class="si" data-ico="siren" data-size="24"></span><span><b>Emergency 112</b><small>Any cellphone, any network</small></span></a>
+    <a class="sup call" href="tel:10177"><span class="si" data-ico="heart" data-size="24"></span><span><b>Ambulance 10177</b><small>Medical emergency</small></span></a>
+    <a class="sup call" href="tel:10111"><span class="si" data-ico="siren" data-size="24"></span><span><b>SAPS 10111</b><small>Police flying squad</small></span></a>
+    <h2>More help lines</h2>
+    <a class="sup call" href="tel:0860010111"><span class="si" data-ico="phone" data-size="24"></span><span><b>Crime Stop 08600 10111</b><small>Report crime. You can stay anonymous</small></span></a>
+    <a class="sup call" href="tel:0800428428"><span class="si" data-ico="heart" data-size="24"></span><span><b>GBV 0800 428 428</b><small>Gender-based violence. Free, 24 hours</small></span></a>
+    <a class="sup call" href="tel:0800055555"><span class="si" data-ico="users" data-size="24"></span><span><b>Childline 0800 055 555</b><small>Child protection. You can also dial 116</small></span></a>
+    <a class="sup call" href="tel:0861322322"><span class="si" data-ico="phone" data-size="24"></span><span><b>Lifeline 0861 322 322</b><small>Counselling and emotional support</small></span></a>
+    <a class="sup call" href="tel:0800567567"><span class="si" data-ico="heart" data-size="24"></span><span><b>Mental health 0800 567 567</b><small>SADAG mental health information line</small></span></a>
+    <a class="sup call" href="tel:0861555777"><span class="si" data-ico="phone" data-size="24"></span><span><b>Poison help 0861 555 777</b><small>Poisons Information Helpline</small></span></a>
+    <a class="sup call" href="tel:0870949774"><span class="si" data-ico="phone" data-size="24"></span><span><b>Sea rescue 087 094 9774</b><small>National Sea Rescue Institute (NSRI)</small></span></a>
+    <p class="note" style="font-size:13px;color:#667;margin:8px 4px 0">Numbers can change. Siza is not an emergency service. In danger, call 112 or 10111.</p>
     <details>
       <summary data-i="privTitle"></summary>
       <ul><li data-i="priv1"></li><li data-i="priv2"></li><li data-i="priv3"></li><li data-i="priv4"></li></ul>
@@ -243,7 +252,7 @@ function renderEmerg() {
   const s = document.createElement('span');
   s.textContent = t('emergLbl');
   e.append(s);
-  [['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].forEach(([lbl, num]) => {
+  [['112', '112'], ['Ambulance 10177', '10177'], ['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].forEach(([lbl, num]) => {
     const a = document.createElement('a');
     a.href = 'tel:' + num;
     a.textContent = lbl;
