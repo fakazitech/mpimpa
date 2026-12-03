@@ -90,3 +90,9 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Sample alerts now appear anywhere in South Africa; filter sheet has Show all, Hide all and a sample toggle.
 - Layout fixes: sheets sit above map controls; hotline step 2 no longer overlaps.
 - docs/FEED_AND_CHAT_PLAN.md: proposal only, no feed or chat code yet.
+
+## Build 023 (v0.15.0): night map
+- Map page is full-screen and dark by default (OpenStreetMap tiles with a night filter): round dark floating buttons, yellow report button, speed circle, bottom sheet with "Where to?", Home/Work/New chips, Recent places, latest alerts and weather.
+- Opens at street level (zoom 17) on your position. Your position is a cyan arrow that turns with your heading. Home and Work show as map pins. Alerts within about 3 km are counted.
+- Home page stays the skyline layout; Map is in the dock.
+- Night colours come from a CSS filter on the tiles. A dedicated dark style (MapTiler, Stadia) would look closer to Waze: set TILE_URL.

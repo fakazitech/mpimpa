@@ -14,37 +14,46 @@
 <link rel="stylesheet" href="ui.css">
 </head>
 <body class="map">
-<div class="top wide">
-  <a class="nb sq" id="hBack" href="./#home" aria-label="Back" data-ico="back"></a>
-  <b class="ttl" id="mtitle">Live map</b><span id="who" hidden></span>
-  <nav class="nav">
-    <button class="nb sq" id="alertBtn" aria-label="Community alerts" data-ico="bell"></button>
-    <button class="nb sq" id="helpBtn" aria-label="Need help right now" data-ico="phone"></button>
-    <button class="nb sq" id="exit" aria-label="Quick exit" data-ico="close"></button>
-  </nav>
-</div>
 <div id="wrap">
   <div id="map"></div>
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint" hidden></div>
   <div class="toast" id="toast" hidden></div>
-  <button class="search" id="searchPill" type="button"><span data-ico="search" data-size="20"></span><span id="searchTxt">Search destination or place</span></button>
-  <div class="tools" id="tools">
-    <button id="postBtn" class="pri" aria-label="Post an alert" data-ico="plus"></button>
-    <button id="goBtn" aria-label="Find a city, town or province" data-ico="search"></button>
-    <button id="layBtn" aria-label="Map type" data-ico="layers"></button>
-    <button id="fltBtn" aria-label="Filter pins" data-ico="filter"></button>
-    <button id="driveBtn" aria-label="Drive mode" data-ico="nav"></button>
-    <button id="zoneBtn" aria-label="Privacy zones" data-ico="shield"></button>
+  <span id="who" hidden></span><span id="mtitle" hidden></span>
+  <button class="fb" id="menuBtn" type="button" aria-label="Menu" data-ico="menu"></button>
+  <button class="fb" id="locBtn" type="button" aria-label="Find me" data-ico="locate"></button>
+  <div class="fcol" id="tools">
+    <button class="fb sm" id="exit" type="button" aria-label="Quick exit" data-ico="close" data-size="18"></button>
+    <button class="fb" id="layBtn" type="button" aria-label="Map type and places" data-ico="layers"></button>
+    <button class="fb" id="fltBtn" type="button" aria-label="Filter alerts" data-ico="filter"></button>
+    <button class="fb" id="alertBtn" type="button" aria-label="Community alerts" data-ico="bell"></button>
   </div>
-  <div class="spd" id="spd" hidden><b id="spdN">0</b><small>km/h</small></div>
+  <div class="legacy"><button id="goBtn" type="button" data-ico="search" hidden></button><button id="driveBtn" type="button" aria-label="Drive mode" data-ico="nav"></button><button id="zoneBtn" type="button" data-ico="shield" hidden></button><button id="postBtn" type="button" data-ico="plus" hidden></button><button id="helpBtn" type="button" data-ico="phone" hidden></button></div>
+  <div class="spd" id="spd"><b id="spdN">0</b><small>km/h</small></div>
   <div class="ask" id="ask" hidden>
     <b id="askQ"></b>
     <div class="row2"><button class="y" id="askY" type="button">Still there</button><button id="askN" type="button">Gone</button><button id="askX" type="button">Skip</button></div>
   </div>
   <div class="qbar" id="qbar" hidden></div>
-  <button class="loc" id="locBtn" aria-label="Find me" data-ico="locate"></button>
-  <button class="fab" id="fab"></button>
+  <button class="fab" id="fab" type="button" aria-label="Report something" data-ico="warn" data-size="36"></button>
+  <div class="hs" id="hs">
+    <button class="grab" id="grab" type="button" aria-label="Show more"></button>
+    <div class="row"><span class="ok" id="hOk"></span><div><b id="hT">Checking around you…</b><small id="hS"></small></div></div>
+    <button class="whereto" id="searchPill" type="button"><span data-ico="search" data-size="22"></span><span id="searchTxt">Where to?</span></button>
+    <div class="pchips" id="pchips"></div>
+    <div class="more">
+      <h4>Recent</h4><div id="recent"></div>
+      <h4>Quick links</h4>
+      <div class="shorts">
+        <a href="./#incident"><span data-ico="shield" data-size="24"></span>Report</a>
+        <button type="button" id="sHelp"><span data-ico="phone" data-size="24"></span>Help now</button>
+        <a href="./#support"><span data-ico="headset" data-size="24"></span>Support</a>
+        <button type="button" id="sPlaces"><span data-ico="building" data-size="24"></span>Places</button>
+      </div>
+      <h4>Latest alerts</h4><div id="alertList"></div>
+      <div class="al wx" id="wx" hidden><span class="ai" id="wxI"></span><span><b id="wxT"></b><small id="wxA"></small></span></div>
+    </div>
+  </div>
   <div class="tcard" id="tcard" hidden>
     <div class="row"><span class="ok" id="tOk"></span><div><b id="tT">Checking your route…</b><small id="tS"></small></div><button class="x" id="tX" type="button" aria-label="Close travel card" data-ico="close" data-size="16"></button></div>
     <div id="tNear" hidden><h4><span>Nearby support</span></h4><button class="near" id="tNearBtn" type="button"><span class="ne" id="tNearE"></span><span><b id="tNearN" style="font-size:15px"></b><small id="tNearD"></small></span></button></div>
@@ -101,8 +110,8 @@
   </div>
 
   <div class="sheet" id="goSheet" hidden>
-    <h3>Go to a place</h3>
-    <input type="search" id="placeQ" placeholder="Search a city, town or province" autocomplete="off" enterkeyhint="search" aria-label="Search places">
+    <h3>Where to?</h3>
+    <input type="search" id="placeQ" placeholder="Search an address, place or town" autocomplete="off" enterkeyhint="search" aria-label="Search places">
     <div class="row2"><button class="btn sec" id="myArea" type="button">Use my location (15 km around me)</button></div>
     <div class="scroll"><div class="plist" id="plist"></div></div>
     <button class="btn sec" id="goClose">Close</button>
@@ -259,7 +268,7 @@ function setLayer(k) {
   base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, attribution: s.att }).addTo(map);
   base.bringToBack(); $('#map').dataset.lay = d[0]; store.set('mp_layer', d[0]);
 }
-setLayer(store.get('mp_layer') || 'light');
+setLayer(store.get('mp_layer') || 'dark');
 const layer = L.layerGroup().addTo(map);
 let pins = [];
 const MINZ = 11;
@@ -273,7 +282,7 @@ function draw() {
   pins.concat(samplePins()).filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
-    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
+    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
     L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).bindPopup(() => popup(p, label));
   });
 }
@@ -333,10 +342,10 @@ async function load() {
   setHint();
   if (map.getZoom() < MINZ) { pins = []; draw(); return; }
   const b = map.getBounds(), c = map.getCenter();
-  const q = qbox(c, Math.min((b.getNorth() - b.getSouth()) / 2, 0.27), Math.min((b.getEast() - b.getWest()) / 2, 0.36)); // server limit; wide desktop screens load around the centre
+  const q = qbox(c, Math.min(Math.max((b.getNorth() - b.getSouth()) / 2, 0.03), 0.27), Math.min(Math.max((b.getEast() - b.getWest()) / 2, 0.035), 0.36)); // server limit; wide desktop screens load around the centre
   try {
     const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e);
-    pins = r.pins; draw(); updateTravel();
+    pins = r.pins; draw(); refreshCards();
   } catch (e) { if (e.code === 'too_wide') { pins = []; draw(); } }
   loadPoi();
 }
@@ -545,7 +554,7 @@ async function geoSearch(q) {
     if (!list.length) return;
     box.querySelectorAll('.note').forEach(n => n.remove());
     box.append(h('h4', { text: 'Addresses and places' }));
-    list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => { closeSheets(); setDest({ lat: x.la, lng: x.ln, name: x.n }); } }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
+    list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => choose({ lat: x.la, lng: x.ln, name: x.n }) }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
   } catch (_) {}
 }
 function renderGo() {
@@ -558,12 +567,14 @@ function renderGo() {
   if (!rows.length) { box.append(h('p', { class: 'note', text: 'No match. Try a bigger town nearby or the province name.' })); return; }
   rows.forEach(r => box.append(h('button', { class: 'prow', type: 'button', onclick: () => {
     closeSheets();
-    if (r.kind === 'place' && document.body.classList.contains('travel')) return setDest({ lat: r.lat, lng: r.lng, name: r.n });
+    if (r.kind === 'place') return choose({ lat: r.lat, lng: r.lng, name: r.n });
     map.setView([r.lat, r.lng], r.z);
     if (r.kind === 'prov') toast('Zoom in on a town to see pins.');
   } }, h('b', { text: r.n }), h('small', { text: r.sub }))));
 }
-$('#goBtn').onclick = $('#searchPill').onclick = () => toggleSheet('goSheet', () => { $('#placeQ').value = ''; geoQ = ''; renderGo(); });
+let saving = null;
+function openGo(title, kind) { saving = kind || null; $('#goSheet h3').textContent = title; toggleSheet('goSheet', () => { $('#placeQ').value = ''; geoQ = ''; renderGo(); }); }
+$('#goBtn').onclick = $('#searchPill').onclick = () => openGo('Where to?');
 $('#postBtn').onclick = () => $('#fab').click();
 $('#placeQ').oninput = renderGo;
 $('#goClose').onclick = closeSheets;
@@ -604,19 +615,27 @@ function setSample(on) { sampleOn = on; store.set('mp_sample', on ? '1' : '0'); 
 $('#fltClose').onclick = closeSheets;
 $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf);
 
-const youLayer = L.layerGroup().addTo(map);
-function showHere(p) {
+const youLayer = L.layerGroup().addTo(map), placeLayer = L.layerGroup().addTo(map);
+/* your position: a chunky cyan arrow that turns with your heading, with a soft halo */
+function youIcon(hd) {
+  return L.divIcon({ className: '', iconSize: [56, 56], iconAnchor: [28, 28], html: '<div class="youw"><i class="halo"></i><svg class="youa" viewBox="0 0 48 48" width="46" height="46" style="transform:rotate(' + (hd || 0) + 'deg)"><path d="M24 5 43 38c.8 1.5-.4 3.1-2 2.6L24 33.5 7 40.6c-1.6.5-2.8-1.1-2-2.6z" fill="#2EC4D6" stroke="#0E7C8A" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 5 43 38c.8 1.5-.4 3.1-2 2.6L24 33.5V5z" fill="#1AA3B5"/></svg></div>' });
+}
+function placeIcon(emoji) { return L.divIcon({ className: '', iconSize: [44, 54], iconAnchor: [22, 52], html: '<div class="plpin"><span>' + emoji + '</span></div>' }); }
+function drawPlaces() {
+  placeLayer.clearLayers(); const pl = jget('mp_places', {});
+  [['home', '🏠'], ['work', '💼']].forEach(([k, e]) => { const d = pl[k]; if (d && isFinite(d.lat)) L.marker([d.lat, d.lng], { icon: placeIcon(e), zIndexOffset: 300, interactive: false }).addTo(placeLayer); });
+}
+function showHere(p, hd) {
   youLayer.clearLayers();
-  L.circle([p.lat, p.lng], { radius: 15000, color: '#FFB612', weight: 1, opacity: 0.5, dashArray: '6 8', fill: false, interactive: false }).addTo(youLayer);
-  L.circleMarker([p.lat, p.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2F54EB', fillOpacity: 1, interactive: false }).addTo(youLayer);
+  L.marker([p.lat, p.lng], { icon: youIcon(hd), interactive: false, zIndexOffset: 900 }).addTo(youLayer);
 }
 function pickArea(msg) { toast(msg); $('#placeQ').value = ''; renderGo(); openSheet('goSheet'); }
 function goMyArea() {
   toast('Finding your area…');
   locate(p => {
     if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return pickArea('You seem to be outside South Africa. Pick an area.');
-    showHere(p);
-    map.setView([p.lat, p.lng], Math.max(map.getBoundsZoom(L.latLng(p.lat, p.lng).toBounds(30000)), MINZ)); // 15 km each way, never so far out that pins hide
+    showHere(p); $('#toast').hidden = true;
+    map.setView([p.lat, p.lng], 17); // street level, like a navigation app: your street and the blocks around you
   }, () => pickArea('Could not find you. Pick your area instead.'));
 }
 async function launchArea() {
@@ -648,7 +667,7 @@ function enterTravel(keep) {
   updateTravel();
 }
 function leaveTravel() {
-  document.body.classList.remove('travel'); $('#tcard').hidden = true; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Search destination or place');
+  document.body.classList.remove('travel'); $('#tcard').hidden = true; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Where to?');
   if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null;
 }
 function updateTravel() {
@@ -660,8 +679,8 @@ function updateTravel() {
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
   ok = hit.length === 0;
   $('#tOk').className = 'ok' + (ok ? '' : ' bad'); $('#tOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
-  $('#tT').textContent = dest ? (ok ? tr('Your route is clear') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (ok ? tr('All clear around you') : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you'));
-  $('#tS').textContent = ok ? (dest ? tr('No major incidents on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within 3 km')) : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (ok ? tr('No alerts near you') : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you'));
+  $('#tS').textContent = ok ? (dest ? tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within 3 km')) : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   let best = null;
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = !best;
@@ -675,6 +694,93 @@ $('#tGo').onclick = () => {
   window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + dest.lat + ',' + dest.lng, '_blank', 'noopener');
 };
 
+/* ---------- landing sheet: what is around you, Where to?, saved places, recent, latest alerts, weather ---------- */
+const HOTK = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire', 'crash', 'flood'];
+const jget = (k, d) => { try { return JSON.parse(store.get(k) || 'null') || d; } catch (_) { return d; } };
+function choose(d) {
+  closeSheets();
+  if (saving) { const k = saving; saving = null; savePlace(k, d); return; }
+  addRecent(d); setDest(d);
+}
+function savePlace(k, d) {
+  const pl = jget('mp_places', {});
+  if (k === 'home' || k === 'work') pl[k] = { lat: d.lat, lng: d.lng, name: d.name };
+  else { pl.extra = (pl.extra || []).filter(x => x.name !== d.name).concat({ lat: d.lat, lng: d.lng, name: d.name }).slice(-3); }
+  store.set('mp_places', JSON.stringify(pl)); renderPlaces(); toast('Saved on this phone only.');
+}
+function renderPlaces() {
+  const pl = jget('mp_places', {}), w = $('#pchips'); w.replaceChildren(); drawPlaces();
+  const chip = (emoji, label, k, d) => {
+    let t = 0;
+    const b = h('button', { class: 'pchip', type: 'button' }, h('span', { class: 'pe', text: emoji }), label);
+    b.onclick = () => { if (t === 2) return; d ? (addRecent(d), setDest(d)) : openGo('Set ' + label.toLowerCase(), k); };
+    b.oncontextmenu = e => { e.preventDefault(); openGo('Change ' + label.toLowerCase(), k); };
+    let timer; b.ontouchstart = () => { t = 1; timer = setTimeout(() => { t = 2; openGo('Change ' + label.toLowerCase(), k); }, 650); }; b.ontouchend = b.ontouchmove = () => { clearTimeout(timer); setTimeout(() => { t = 0; }, 50); };
+    return b;
+  };
+  w.append(chip('🏠', 'Home', 'home', pl.home), chip('💼', 'Work', 'work', pl.work));
+  (pl.extra || []).forEach(x => w.append(chip('📍', x.name.split(',')[0].slice(0, 14), 'new', x)));
+  if ((pl.extra || []).length < 3) { const n = h('button', { class: 'pchip new', type: 'button', onclick: () => openGo('Add a place', 'new') }, h('span', { class: 'pe', text: '+' }), 'New'); w.append(n); }
+}
+function addRecent(d) { const r = jget('mp_recent', []).filter(x => x.name !== d.name); r.unshift({ lat: d.lat, lng: d.lng, name: d.name }); store.set('mp_recent', JSON.stringify(r.slice(0, 5))); renderRecent(); }
+function renderRecent() {
+  const r = jget('mp_recent', []), w = $('#recent'); w.replaceChildren();
+  if (!r.length) { w.append(h('p', { class: 'note', text: 'Places you search for show up here. They stay on this phone.' })); return; }
+  r.forEach(x => w.append(h('button', { class: 'rrow', type: 'button', onclick: () => setDest(x) }, h('span', { class: 'ri' }, MP.el('clock', 22)), h('span', {}, h('b', { text: x.name.split(',')[0] }), h('small', { text: x.name.split(',').slice(1).join(',').trim() })))));
+}
+const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function alertRow(p, base, sample) {
+  const [ic, label] = CATS[p.category] || ['alert8', 'Alert'], hot = HOTK.includes(p.category);
+  const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => { map.setView([p.lat, p.lng], 17); $('#hs').classList.remove('open'); } },
+    h('span', { class: 'ai' }, MP.el(ic, 20)),
+    h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
+  return row;
+}
+function updateHome() {
+  const c = map.getCenter(), base = here || { lat: c.lat, lng: c.lng };
+  const real = pins.filter(p => !p.sample && visible(p));
+  const hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= 3), ok = !hit.length, hot = hit.filter(p => HOTK.includes(p.category)).length;
+  $('#hOk').className = 'ok' + (ok ? '' : ' bad'); $('#hOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
+  $('#hT').textContent = ok ? 'No alerts near you' : hit.length + (hit.length === 1 ? ' alert near you' : ' alerts near you');
+  $('#hS').textContent = ok ? 'Nothing reported within 3 km. Tap + to warn your neighbours.' : (hot ? hot + ' serious. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  const box = $('#alertList'); box.replaceChildren();
+  const list = real.slice().sort((a, b) => b.created_at - a.created_at).slice(0, 4);
+  if (list.length) list.forEach(p => box.append(alertRow(p, base, false)));
+  else { const sm = samplePins().slice(0, 3); sm.forEach(p => box.append(alertRow(p, base, true))); box.append(h('p', { class: 'note', text: sm.length ? 'These are sample alerts. Real ones from your neighbours appear here.' : 'No alerts yet.' })); }
+  weatherCard(base);
+}
+const WX = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Storms'];
+const AQ = v => v == null ? '' : v <= 40 ? 'Air quality: Good' : v <= 80 ? 'Air quality: Fair' : v <= 120 ? 'Air quality: Poor' : 'Air quality: Very poor';
+let wxKey = '';
+async function weatherCard(b) {
+  const k = b.lat.toFixed(1) + ',' + b.lng.toFixed(1); if (k === wxKey) return; wxKey = k;
+  try {
+    const r = await fetch('/api/weather?lat=' + b.lat.toFixed(2) + '&lon=' + b.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.code);
+    $('#wxI').textContent = !d.day && d.code === 0 ? '🌙' : e; $('#wxT').textContent = d.t + '°C  ' + (!d.day && d.code === 0 ? 'Clear night' : l); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false;
+  } catch (_) { wxKey = ''; }
+}
+function refreshCards() { updateTravel(); updateHome(); }
+/* sheet: tap or swipe the handle */
+{
+  const g = $('#grab'), hs = $('#hs'); let y0 = null;
+  g.onpointerdown = e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); };
+  g.onpointerup = e => { const dy = e.clientY - y0; y0 = null; if (dy < -24) hs.classList.add('open'); else if (dy > 24) hs.classList.remove('open'); else hs.classList.toggle('open'); };
+  const wrap = $('#wrap'), sync = () => { const t = $('#tcard'), el = !t.hidden ? t : (document.body.classList.contains('travel') || document.body.classList.contains('drive') ? null : hs); wrap.style.setProperty('--sh', (el ? el.offsetHeight : 0) + 'px'); };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(sync); ro.observe(hs); ro.observe($('#tcard')); }
+  new MutationObserver(() => { sync(); wrap.classList.toggle('so', hs.classList.contains('open')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); new MutationObserver(() => { wrap.classList.toggle('so', hs.classList.contains('open')); sync(); }).observe(hs, { attributes: true, attributeFilter: ['class', 'hidden'] }); sync();
+}
+$('#menuBtn').onclick = () => $('#moreBtn').click();
+$('#sHelp').onclick = () => $('#helpBtn').click();
+$('#sPlaces').onclick = () => { $('#hs').classList.remove('open'); renderLay(); openSheet('laySheet'); };
+{
+  const menu = document.querySelector('#moreSheet .menu');
+  if (menu) [['nav', 'Drive mode', 'driveBtn'], ['shield', 'Privacy zones', 'zoneBtn'], ['phone', 'Help and account', 'helpBtn']].reverse().forEach(([ic, l, id]) => {
+    const b = h('button', { class: 'mrow', type: 'button', onclick: () => { $('#moreSheet').hidden = true; $('#' + id).click(); } }, h('span', { class: 'mi' }, MP.el(ic, 22)), h('span', { text: l })); menu.prepend(b);
+  });
+}
+renderPlaces(); renderRecent();
+
 /* ---------- drive mode: follow me, warn about hazards ahead. Position stays on this phone. ---------- */
 let driving = false, follow = true, watchId = null, wake = null;
 const told = new Set();
@@ -683,11 +789,11 @@ function bearing(a, b, c, d) {
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 async function keepAwake() { try { if (driving && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (_) {} }
+let lastHd = 0;
 function onFix(pos) {
   const p = { lat: pos.coords.latitude, lng: pos.coords.longitude }, hd = pos.coords.heading, sp = pos.coords.speed;
-  here = p; youLayer.clearLayers();
-  L.circleMarker([p.lat, p.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2F54EB', fillOpacity: 1, interactive: false }).addTo(youLayer);
-  if (follow) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: true });
+  here = p; showHere(p, hd != null && !isNaN(hd) && sp > 1 ? hd : lastHd); if (hd != null && !isNaN(hd) && sp > 1) lastHd = hd;
+  if (follow) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 17), { animate: true });
   const moving = hd != null && !isNaN(hd) && sp > 3;
   $('#spdN').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) : '0';
   if ($('#ask').hidden) { const a = pins.find(x => isRoad(x.category) && !x.mine && x.my_vote == null && !asked.has(x.id) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.12); if (a) askAbout(a); }
@@ -701,7 +807,7 @@ function onFix(pos) {
   });
 }
 function driveOff() {
-  driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive'); $('#spd').hidden = true; $('#qbar').hidden = true; $('#ask').hidden = true;
+  driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive'); $('#qbar').hidden = true; $('#ask').hidden = true;
   if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
   try { wake && wake.release(); } catch (_) {} wake = null;
 }
@@ -787,9 +893,9 @@ function renderChips() {
 function openReport(f) {
   focus = f && FOCUS[f] || null; cat = focus && focus.length === 1 ? focus[0] : null; tagSel = new Set(); showErr('#serr', ''); $('#place').disabled = !cat; $('#driveNote').hidden = !driving; renderChips();
   if (map.getZoom() < 14) map.setZoom(15);
-  closeSheets(); $('#tools').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
+  closeSheets(); $('#tools').hidden = true; $('#hs').hidden = true; $('#menuBtn').hidden = true; $('#locBtn').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
 }
-function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
+function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#hs').hidden = false; $('#menuBtn').hidden = false; $('#locBtn').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 let postFocus = null;
 $('#fab').onclick = gate(() => { if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); const f = postFocus; postFocus = null; openReport(f); });
 $('#cancel').onclick = closeReport;
@@ -916,7 +1022,7 @@ $('#bkRestore').onclick = async () => {
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
 
-MP.fill(); $('#fab').innerHTML = MP.ico('plus', 18) + '<span>Post</span>';
+MP.fill(); $('#fab').innerHTML = '<svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true"><path d="M32 6 60 56H4z" fill="#FFC400" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M32 22v18" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="47" r="3.2" fill="#111"/><circle cx="50" cy="46" r="11" fill="#111" stroke="#FFC400" stroke-width="2"/><path d="M50 40v12M44 46h12" stroke="#FFC400" stroke-width="3" stroke-linecap="round"/></svg>';
 let deepLink = false;
 { // a shared link opens the map on that spot
   const m = /^#(-?\d+\.\d+),(-?\d+\.\d+),(\d+)$/.exec(location.hash);
