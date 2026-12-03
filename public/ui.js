@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.15.0', BUILD = '023', LEGAL = '2026-11-29';
+  const VERSION = '0.15.0', BUILD = '024', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
@@ -69,12 +69,15 @@ window.MP = (() => {
   const logo = () => '<svg viewBox="0 0 120 84" width="100%" height="100%" aria-hidden="true">' +
     '<g fill="none" stroke-linecap="round" stroke-width="8"><path d="M7 66C19 38 46 31 68 40" stroke="#007A4D"/><path d="M26 69C40 47 66 40 92 52" stroke="#FFB612"/><path d="M50 55C68 40 92 39 112 54" stroke="#E03C31"/><path d="M72 70C88 58 104 58 115 67" stroke="#2F54EB"/></g>' +
     '<circle cx="29" cy="24" r="7.5" fill="#007A4D"/><circle cx="58" cy="11" r="9" fill="#30363B"/><circle cx="89" cy="24" r="8" fill="#E03C31"/></svg>';
-  // a city skyline for the home hero: layered silhouettes and a tall tower
+  // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
   const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
-    '<g fill="#7E91A8" opacity=".55"><rect x="0" y="70" width="34" height="60"/><rect x="40" y="52" width="26" height="78"/><rect x="72" y="76" width="38" height="54"/><rect x="118" y="44" width="30" height="86"/><rect x="156" y="68" width="40" height="62"/><rect x="262" y="58" width="32" height="72"/><rect x="302" y="78" width="40" height="52"/><rect x="350" y="48" width="30" height="82"/></g>' +
-    '<g fill="#3D4B5B"><rect x="0" y="96" width="46" height="34"/><rect x="52" y="84" width="30" height="46"/><rect x="90" y="100" width="42" height="30"/><rect x="170" y="86" width="34" height="44"/><rect x="210" y="104" width="44" height="26"/><rect x="262" y="92" width="36" height="38"/><rect x="306" y="80" width="30" height="50"/><rect x="344" y="98" width="56" height="32"/>' +
-    '<path d="M232 130V34h5V130zM223 22h23l-3 14h-17z"/><rect x="233" y="4" width="3" height="20"/></g>' +
-    '<path d="M0 118c60-8 120 4 200 0s140-8 200 2v10H0z" fill="#2B3743"/></svg>';
+    '<g transform="translate(0 18)"><path d="M0 130V84l28-18 26-6 22-16 22-4 6-6h208l12 8 14 24 16-8 22 4 18 14 10 6v48z" fill="#8497AE" opacity=".6"/>' +
+    '<path d="M0 130V96l30-14 26-18 24-14 12-6 10-6h196l10 6 14 24 12 20 14-6 18 2 16 12 18 10v50z" fill="#566A80"/>' +
+    '<path d="M92 36c14-8 28 0 40-4s26 2 38-2 26 4 38 0 28 2 40-2 22 2 34 0l6 8c-10 4-18 0-30 4s-24-2-36 2-26-2-38 2-24-2-36 2-26-2-40 2l-10-4z" fill="#fff" opacity=".6"/>' +
+    '<path d="M70 62c6-4 12 0 18-2 0 5-6 7-12 6zM292 52c8-4 14 0 18 4-6 4-12 0-18-4z" fill="#fff" opacity=".4"/>' +
+    '<path d="M0 130V104l40-8 36-6 40 8 50 2 52-4 60 6 50-2 44 6 28 2v22z" fill="#3D4B5B"/>' +
+    '<g fill="#2B3743"><rect x="132" y="104" width="12" height="20"/><rect x="146" y="98" width="14" height="26"/><rect x="162" y="106" width="12" height="18"/><rect x="176" y="94" width="16" height="30"/><rect x="194" y="102" width="12" height="22"/><rect x="208" y="96" width="14" height="28"/><rect x="224" y="106" width="16" height="18"/><rect x="242" y="100" width="12" height="24"/><rect x="256" y="108" width="14" height="16"/></g>' +
+    '</g><path d="M0 124c50-6 100 2 160 0s150-6 240 2v6H0z" fill="#2B3743"/></svg>';
   const swoosh = () => '<svg viewBox="0 0 200 64" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M200 6C160 6 130 22 96 54" stroke="#007A4D"/><path d="M200 18C170 18 146 30 120 58" stroke="#FFB612"/><path d="M200 30C182 30 168 38 152 60" stroke="#E03C31"/><path d="M200 42C192 42 186 46 178 60" stroke="#2F54EB"/></g></svg>';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere
