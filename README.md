@@ -82,3 +82,11 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - `#home` and `#alerts` redirect to `map.html`. Dock: Home, Report, Support, More.
 - Default tile provider is OpenStreetMap standard tiles via `/api/tiles/street`; use a licensed provider (TILE_URL) before a large launch.
 - No routing provider: navigation hands off to Google Maps.
+
+## Build 022 (v0.13.3)
+- Language switch now works on every page (shared `i18n.js`, stored as `mp_lang`): isiZulu, isiXhosa, Afrikaans, Sesotho. First-draft translations, need native review. Long privacy paragraphs and the legal pages stay English.
+- Support page: animals (NSPCA), disasters, water, mountain rescue. 5-day weather forecast screen (`#weather`) with warnings.
+- Map reports can carry up to 2 photos and one voice note (members only, deleted on expiry).
+- Sample alerts now appear anywhere in South Africa; filter sheet has Show all, Hide all and a sample toggle.
+- Layout fixes: sheets sit above map controls; hotline step 2 no longer overlaps.
+- docs/FEED_AND_CHAT_PLAN.md: proposal only, no feed or chat code yet.

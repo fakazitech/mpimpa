@@ -47,7 +47,17 @@
     </div>
     <div class="sec-h" id="alerts"><h2 data-i="latest"></h2><a href="map.html" data-i="seeAll"></a></div>
     <div id="alertList"></div>
-    <div class="al wx" id="wx" hidden><span class="ai" id="wxI"></span><span><b id="wxT"></b><small id="wxA"></small></span></div>
+    <a class="al wx" id="wx" href="#weather" hidden><span class="ai" id="wxI"></span><span><b id="wxT"></b><small id="wxA"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
+  </section>
+
+  <section class="view" id="v-weather" hidden>
+    <div class="al wxnow" id="wxNow"><span class="ai" id="wxNowI">⛅</span><span><b id="wxNowT">Weather</b><small id="wxNowS" data-i="wxPick">Pick a place or use your location.</small></span></div>
+    <div class="wxwarn" id="wxWarn" hidden></div>
+    <div id="wxDays"></div>
+    <h2 data-i="wxPlace">Choose a place</h2>
+    <div class="tags" id="wxCities"></div>
+    <button class="btn sec" id="wxLoc" type="button" data-i="wxUse">Use my location</button>
+    <p class="note" data-i="wxNote">Forecast from Open-Meteo. Your exact location is never sent: it is rounded to about 10 km.</p>
   </section>
 
   <section class="view" id="v-incident" hidden>
@@ -73,6 +83,14 @@
     <a class="sup call" href="tel:0800567567"><span class="si" data-ico="heart" data-size="24"></span><span><b>Mental health 0800 567 567</b><small>SADAG mental health information line</small></span></a>
     <a class="sup call" href="tel:0861555777"><span class="si" data-ico="phone" data-size="24"></span><span><b>Poison help 0861 555 777</b><small>Poisons Information Helpline</small></span></a>
     <a class="sup call" href="tel:0870949774"><span class="si" data-ico="phone" data-size="24"></span><span><b>Sea rescue 087 094 9774</b><small>National Sea Rescue Institute (NSRI)</small></span></a>
+    <h2 data-i="supAnimals">Animals and nature</h2>
+    <a class="sup call" href="tel:0119073590"><span class="si" data-ico="heart" data-size="24"></span><span><b>NSPCA 011 907 3590</b><small>Animal cruelty. Also call your local SPCA 24-hour line</small></span></a>
+    <a class="sup" href="https://nspca.co.za/" target="_blank" rel="noopener"><span class="si" data-ico="search" data-size="24"></span><span><b data-i="supFindSpca">Find your local SPCA</b><small>nspca.co.za</small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
+    <h2 data-i="supDisasters">Disasters and weather</h2>
+    <a class="sup call" href="tel:0809114357"><span class="si" data-ico="warn" data-size="24"></span><span><b>Disaster help 080 911 4357</b><small>Western Cape Disaster Risk Management</small></span></a>
+    <a class="sup call" href="tel:0219370300"><span class="si" data-ico="phone" data-size="24"></span><span><b>Mountain rescue 021 937 0300</b><small>Wilderness Search and Rescue, Cape</small></span></a>
+    <a class="sup call" href="tel:0800200200"><span class="si" data-ico="phone" data-size="24"></span><span><b>Water problems 0800 200 200</b><small>Department of Water and Sanitation</small></span></a>
+    <a class="sup" href="#weather"><span class="si" data-ico="cloud" data-size="24"></span><span><b data-i="supForecast">Weather forecast</b><small data-i="supForecastS">Next 5 days where you are</small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <p class="note" style="font-size:13px;color:#667;margin:8px 4px 0">Numbers can change. Siza is not an emergency service. In danger, call 112 or 10111.</p>
     <details>
       <summary data-i="privTitle"></summary>
@@ -159,6 +177,7 @@
   <p class="ver" data-ver></p>
 </main>
 
+<script src="i18n.js"></script>
 <script src="ui.js"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
@@ -168,77 +187,11 @@ const CATS = [
   ['child_protection','book'],['cover_up','eyeoff'],['illegal_trading','bag'],['other','help']
 ];
 
-const T = {
-en:{dSupport:'Support',viewUpdates:'View latest updates',tIncident:'Report an incident',tAlerts:'Community alerts',tSupport:'Get support',latest:'Latest alerts',seeAll:'See all',incLead:'Help keep our community safe',incGo:'Choose the spot on the map',incNote:'Alerts show an area, never a house, and never a name.',supHot:'Anonymous hotline',supHotS:'Tip us off. No name needed.',supNow:'In danger now? Call',supPolice:'Police',supGbv:'Gender-based violence help line',supChild:'Child protection help line',vIncident:'Report an incident',vSupport:'Get support',vHot:'Anonymous hotline',noAlerts:'No alerts near you yet. Be the first to post one.',sampleAlerts:'Sample alerts. Open the map to see what is near you.',homeH:'A safer, stronger community together.',homeSub:'Stay informed. Stay connected. Stay safe.',tLive:'Live map',tLiveS:'Alerts and hazards near you',tTravel:'Safe travel',tTravelS:'Hazards on your way',tPost:'Post an alert',tPostS:'Warn your neighbours',tHot:'Anonymous hotline',tHotS:'Tell us. No name needed.',tPlaces:'Places nearby',tPlacesS:'Clinics, police, taxi ranks',tCheck:'Check my tip',tCheckS:'Use your private code',dPost:'Post',dHotline:'Hotline',lPlans:'Plans and pricing',tagline:'Speak up. Stay unseen.',heroSub:'Report what you know, quietly. No name, no number, no profile.',help:'Help',helpTitle:'Need help right now?',helpNote:'Siza is not an emergency service and nobody watches it live. If someone is in danger, call.',close:'Close',share:'Share Siza',dHome:'Home',dMore:'More',langLbl:'Language',textSize:'Text size',cardReportSub:'Tell us what you know. No name needed.',cardMap:'Live map',cardMapSub:'Traffic, hazards and safety alerts near you.',cardCheckSub:'Use your private code to read replies.',howTitle:'How the hotline works',how1:'Tell us what you know',how1s:'No name, no number.',how2:'A screener checks it',how2s:'Credible tips go to the authorities.',how3:'You stay unseen',how3s:'We never ask who you are.',back:'Back',next:'Continue',stepWord:'Step',step3:'Add evidence and send',dReport:'Report',dCheck:'Check',dShare:'Share',nwTitle:'What happens to your tip',nw1:'A screener reads it. We never ask for your name, number or location.',nw2:'Tips that look credible may be passed to the police or another authority. We do not publish tips.',nw3:'You can delete your tip with your private code. Copies already passed to an authority cannot be recalled.',acceptLbl:'By sending you agree to the',lTerms:'Terms',lRules:'Community rules',lPrivacy:'Privacy notice',lLaw:'The law',lLegal:'Legal and privacy',delTip:'Delete my tip',delNote:'Removes your tip, messages and photos from Siza.',delConfirm:'Delete this tip permanently?',deleted:'Your tip was deleted.',linkCopied:'Link copied',whenLbl:'When did it happen?',freq_once:'Once-off',freq_repeated:'Happens regularly',freq_ongoing:'Happening now',refTitle:'Incident reference',refLbl:'Reference',refNote:'This number is not secret. Quote it to a screener or the helpline. Keep the code above private.',mapLink:'Map',exit:'Quick exit',emergLbl:'In danger right now? Call',tabReport:'Report a tip',tabCheck:'Check my tip',
- step1:'What are you reporting?',step2:'What happened?',
- descPh:'Describe the activity: what you saw or know, what people are doing, how often. Stick to facts, not guesses.',
- area:'Area (suburb / town / province)',address:'Specific address or landmark (optional, only our screeners see this)',when:'When / how often (optional)',
- photos:'Add photos (optional, max 3)',photosNote:'Photos are re-saved so camera and location data is removed.',
- confirm:'I am reporting something I saw or know about. I am not guessing, and I am not reporting anyone because of their nationality, race or who they are related to.',
- submit:'Send anonymously',securing:'Securing your tip…',
- doneTitle:'Tip received',doneBody:'Write down this code. It is the only way to check your tip or answer our questions. We cannot recover it.',
- copy:'Copy code',copied:'Copied',newTip:'Send another tip',
- checkTitle:'Check on your tip',codePh:'MP-XXXX-XXXX-XXXX',check:'Check',notFound:'No tip found for that code. Check it and try again.',
- statusLbl:'Status',reply:'Message to screener',send:'Send',you:'You',screener:'Screener',
- st_new:'Received',st_screening:'Being reviewed',st_needs_info:'We need more details. Reply below.',st_referred:'Passed to the right authorities',st_closed:'Closed',st_rejected:'Could not be actioned',
- errCat:'Choose what you are reporting.',errDesc:'Please describe what happened (at least 20 characters).',errConfirm:'Please tick the box to confirm.',
- errSend:'Could not send. Check your connection and try again. Your text is still here.',errImg:'One photo could not be read.',errClock:'Your phone date or time looks wrong. Fix it and try again.',errCheck:'Could not check right now. Try again.',
- privTitle:'How your privacy works',
- priv1:'We do not ask for your name, phone number or an account. We do not store your IP address, device ID or precise location in our database.',
- priv2:'Photos are re-saved on your phone before sending so camera, date and GPS data are removed.',
- priv3:'No system is perfectly untraceable. Our hosting providers may keep basic network logs. If your safety is at risk, use a device and network that are not linked to you, and do not tell the person you are reporting.',
- priv4:'Tips are read by a person, then passed to the right authority. Nothing is ever published. Knowingly false reports can harm innocent people and can be a crime. This app is not an emergency service: call 10111.',
- cat_drugs:'Drugs (dealing / supply)',cat_trafficking:'Human trafficking / exploitation',cat_fake_docs:'Fake documents / sold permits & licences',cat_corrupt_police:'Police corruption',cat_corrupt_govt:'Government / municipal corruption',cat_building_hijack:'Building hijacking / illegal evictions',cat_violent_crime:'Carjacking, robbery, cash-in-transit heists',cat_gbv_sexual:'GBV / sexual offences',cat_child_protection:'Child abuse / harassment of learners',cat_cover_up:'Cover-up of a crime',cat_illegal_trading:'Illegal / counterfeit trading',cat_other:'Other crime'},
-zu:{tagline:'Khuluma. Hlala ungabonwa.',help:'Usizo',mapLink:'Imephu',exit:'Phuma ngokushesha',emergLbl:'Usengozini manje? Shayela',tabReport:'Bika',tabCheck:'Hlola umbiko wami',
- step1:'Ubika ini?',step2:'Kwenzekeni?',descPh:'Chaza lokho okubonile noma okwaziyo. Sebenzisa amaqiniso, hhayi ukuqagela.',
- area:'Indawo (isizinda / idolobha / isifundazwe)',address:'Ikheli noma uphawu lwendawo (akuphoqelekile)',when:'Nini / kangaki (akuphoqelekile)',
- photos:'Engeza izithombe (akuphoqelekile, ezi-3 kuphela)',
- confirm:'Ngibika engikubonile noma engikwaziyo. Angiqageli, futhi angibiki muntu ngenxa yobuzwe, ubuhlanga noma ubuhlobo.',
- submit:'Thumela ngokungaziwa',securing:'Siqinisa umbiko wakho…',doneTitle:'Umbiko wemukelwe',
- doneBody:'Bhala le khodi. Iyona kuphela indlela yokuhlola umbiko wakho. Ngeke siyibuyisele.',copy:'Kopisha ikhodi',copied:'Kukopishiwe',newTip:'Thumela omunye umbiko',
- checkTitle:'Hlola umbiko wakho',check:'Hlola',notFound:'Awukho umbiko onale khodi. Hlola uphinde uzame.',reply:'Umyalezo kumhloli',send:'Thumela',
- st_new:'Wemukelwe',st_screening:'Uyahlolwa',st_needs_info:'Sidinga imininingwane eyengeziwe. Phendula ngezansi.',st_referred:'Udluliselwe ezinsizeni ezifanele',st_closed:'Uvaliwe',st_rejected:'Ngeke senziwe lutho ngawo',
- errCat:'Khetha ukuthi ubika ini.',errDesc:'Sicela uchaze okwenzekile (okungenani izinhlamvu eziyi-20).',errConfirm:'Sicela umake ibhokisi.',errSend:'Ayithunyelwanga. Hlola uxhumano uphinde uzame. Umbhalo wakho usekhona.',
- cat_drugs:'Izidakamizwa',cat_trafficking:'Ukushushumbiswa kwabantu',cat_fake_docs:'Amadokhumenti amanga / amalayisense adayiswayo',cat_corrupt_police:'Inkohlakalo yamaphoyisa',cat_corrupt_govt:'Inkohlakalo kahulumeni / kamasipala',cat_building_hijack:'Ukuthathwa ngenkani kwezakhiwo',cat_violent_crime:'Ukuthunjwa kwezimoto, ukuphangwa',cat_gbv_sexual:'Udlame lwezocansi / GBV',cat_child_protection:'Ukuhlukunyezwa kwezingane',cat_cover_up:'Ukufihla icala',cat_illegal_trading:'Ukuhweba ngokungemthetho',cat_other:'Obunye ubugebengu'},
-xh:{tagline:'Thetha. Hlala ungabonwa.',help:'Uncedo',mapLink:'Imephu',exit:'Phuma ngoko nangoko',emergLbl:'Usemngciphekweni ngoku? Tsalela',tabReport:'Bika',tabCheck:'Jonga ingxelo yam',
- step1:'Ubika ntoni?',step2:'Kwenzeke ntoni?',descPh:'Chaza oko ukubonileyo okanye ukwaziyo. Sebenzisa inyani, ungakuqikeleli.',
- area:'Indawo (ilali / idolophu / ephondo)',address:'Idilesi okanye uphawu lwendawo (akunyanzelekanga)',when:'Nini / rhoqo (akunyanzelekanga)',
- photos:'Yongeza iifoto (akunyanzelekanga, ezi-3 ubuninzi)',
- confirm:'Ndibika endikubonileyo okanye endikwaziyo. Andiqikeleli, kwaye andibiki mntu ngenxa yobuzwe, ubuhlanga okanye ubudlelwane.',
- submit:'Thumela ngokungaziwa',securing:'Siqinisekisa ingxelo yakho…',doneTitle:'Ingxelo yamkelwe',
- doneBody:'Bhala le khowudi. Yeyona ndlela kuphela yokujonga ingxelo yakho. Asinakuyibuyisa.',copy:'Kopa ikhowudi',copied:'Ikopiwe',newTip:'Thumela enye ingxelo',
- checkTitle:'Jonga ingxelo yakho',check:'Jonga',notFound:'Akukho ngxelo inale khowudi. Jonga uphinde uzame.',reply:'Umyalezo kumhloli',send:'Thumela',
- st_new:'Yamkelwe',st_screening:'Iyahlolwa',st_needs_info:'Sifuna ulwazi oluthe vetshe. Phendula ngezantsi.',st_referred:'Idluliselwe kumagunya afanelekileyo',st_closed:'Ivaliwe',st_rejected:'Ayinakuqhutyekwa',
- errCat:'Khetha into obika ngayo.',errDesc:'Nceda uchaze okwenzekileyo (ubuncinane oonobumba abangama-20).',errConfirm:'Nceda ufakele uphawu kwibhokisi.',errSend:'Ayithunyelwanga. Jonga unxibelelwano uphinde uzame. Okubhaliweyo kusekhona.',
- cat_drugs:'Iziyobisi',cat_trafficking:'Urhwebo ngabantu',cat_fake_docs:'Amaxwebhu obuxoki / iilayisensi ezithengiswayo',cat_corrupt_police:'Inkohlakalo yamapolisa',cat_corrupt_govt:'Inkohlakalo kurhulumente / kumasipala',cat_building_hijack:'Ukuthinjwa kwezakhiwo ngenkani',cat_violent_crime:'Ukuphanjwa kweemoto, ukuphangwa',cat_gbv_sexual:'Ugonyamelo lwesini / GBV',cat_child_protection:'Ukuphathwa gadalala kwabantwana',cat_cover_up:'Ukufihla ulwaphulo-mthetho',cat_illegal_trading:'Urhwebo olungekho mthethweni',cat_other:'Olunye ulwaphulo-mthetho'},
-af:{tagline:'Praat op. Bly onsigbaar.',help:'Hulp',mapLink:'Kaart',exit:'Vinnige uitgang',emergLbl:'In gevaar nou? Bel',tabReport:'Doen verslag',tabCheck:'Kyk my wenk',
- step1:'Waaroor doen jy verslag?',step2:'Wat het gebeur?',descPh:'Beskryf wat jy gesien of weet. Hou by feite, nie raaiwerk nie.',
- area:'Gebied (woonbuurt / dorp / provinsie)',address:'Spesifieke adres of landmerk (opsioneel, net sifters sien dit)',when:'Wanneer / hoe gereeld (opsioneel)',
- photos:'Voeg foto\'s by (opsioneel, maks. 3)',
- confirm:'Ek rapporteer iets wat ek gesien of weet. Ek raai nie, en ek rapporteer niemand weens nasionaliteit, ras of familiebande nie.',
- submit:'Stuur anoniem',securing:'Beveilig jou wenk…',doneTitle:'Wenk ontvang',
- doneBody:'Skryf hierdie kode neer. Dis die enigste manier om jou wenk na te gaan. Ons kan dit nie herstel nie.',copy:'Kopieer kode',copied:'Gekopieer',newTip:'Stuur nog \'n wenk',
- checkTitle:'Kyk jou wenk na',check:'Kyk',notFound:'Geen wenk gevind vir daardie kode nie. Kyk en probeer weer.',reply:'Boodskap aan sifter',send:'Stuur',
- st_new:'Ontvang',st_screening:'Word hersien',st_needs_info:'Ons het meer inligting nodig. Antwoord hieronder.',st_referred:'Aan die owerhede deurgegee',st_closed:'Gesluit',st_rejected:'Kon nie opgevolg word nie',
- errCat:'Kies waaroor jy verslag doen.',errDesc:'Beskryf asseblief wat gebeur het (minstens 20 karakters).',errConfirm:'Merk asseblief die blokkie.',errSend:'Kon nie stuur nie. Kyk jou verbinding en probeer weer. Jou teks is nog hier.',
- cat_drugs:'Dwelms (handel / verskaffing)',cat_trafficking:'Menslike handel / uitbuiting',cat_fake_docs:'Vervalste dokumente / verkoopte permitte en lisensies',cat_corrupt_police:'Polisiekorrupsie',cat_corrupt_govt:'Regerings- / munisipale korrupsie',cat_building_hijack:'Gebou-kaping / onwettige uitsettings',cat_violent_crime:'Voertuigkaping, roof, kontantvervoer-roofte',cat_gbv_sexual:'GBV / seksuele oortredings',cat_child_protection:'Kindermishandeling / teistering van leerders',cat_cover_up:'Toesmeer van \'n misdaad',cat_illegal_trading:'Onwettige / namaakhandel',cat_other:'Ander misdaad'},
-st:{tagline:'Bua. Lula o sa bonoe.',help:'Thuso',mapLink:'Mmapa',exit:'Tsoa kapele',emergLbl:'O kotsing hona joale? Letsetsa',tabReport:'Tlaleha',tabCheck:'Sheba tlaleho ea ka',
- step1:'O tlaleha eng?',step2:'Ho etsahetse eng?',descPh:'Hlalosa seo u se boneng kapa u se tsebang. Sebelisa linnete, eseng ho akanya.',
- area:'Sebaka (sebaka sa bodulo / toropo / provense)',address:'Aterese kapa letšoao la sebaka (ha e qobelloe)',when:'Neng / makhetlo a makae (ha e qobelloe)',
- photos:'Kenya lifoto (ha e qobelloe, tse 3 hofela)',
- confirm:'Ke tlaleha seo ke se boneng kapa ke se tsebang. Ha ke akanye, \'me ha ke tlalehe motho ka lebaka la naha, morabe kapa ho amana le motho.',
- submit:'Romella ka lekunutu',securing:'Re sireletsa tlaleho ea hau…',doneTitle:'Tlaleho e amohetsoe',
- doneBody:'Ngola khoutu ena. Ke eona feela tsela ea ho sheba tlaleho ea hau. Re ke ke ra e khutlisa.',copy:'Kopitsa khoutu',copied:'E kopitsitsoe',newTip:'Romella tlaleho e \'ngoe',
- checkTitle:'Sheba tlaleho ea hau',check:'Sheba',notFound:'Ha ho tlaleho e nang le khoutu eo. Sheba \'me u leke hape.',reply:'Molaetsa ho mohlahlobi',send:'Romela',
- st_new:'E amohetsoe',st_screening:'E ntse e hlahlojoa',st_needs_info:'Re hloka lintlha tse ling. Araba ka tlase.',st_referred:'E fetisetsoe ho ba boholong',st_closed:'E koetsoe',st_rejected:'Ha e ka sebetsoa',
- errCat:'Khetha seo u se tlalehang.',errDesc:'Ka kopo hlalosa se etsahetseng (bonyane litlhaku tse 20).',errConfirm:'Ka kopo tobetsa lebokose.',errSend:'Ha e a romelloa. Sheba khokahano \'me u leke hape. Mongolo oa hau o sa le teng.',
- cat_drugs:'Lithethefatsi',cat_trafficking:'Khoebo ea batho',cat_fake_docs:'Litokomane tsa bohata / ho rekisoa ha litumello',cat_corrupt_police:'Bomenemene ba mapolesa',cat_corrupt_govt:'Bomenemene ba mmuso / masepala',cat_building_hijack:'Ho nkoa ka likhoka ha meaho',cat_violent_crime:'Ho utsoa ha likoloi, bofokisi',cat_gbv_sexual:'Pefo ea thobalano / GBV',cat_child_protection:'Tlhokofatso ea bana',cat_cover_up:'Ho patela botlokotsebe',cat_illegal_trading:'Khoebo e seng molaong',cat_other:'Botlokotsebe bo bong'}
-};
+const T = MPI.T;
 
 const $ = s => document.querySelector(s);
-let lang = (navigator.language || 'en').slice(0, 2);
-if (!T[lang]) lang = 'en';
-const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+let lang = MPI.lang;
+const t = k => MPI.t(k);
 
 let cat = null;
 let photos = [];      // {blob,url}
@@ -312,19 +265,21 @@ function applyLang() {
   renderStep();
   renderEmerg();
   setName();
+  try { renderInc(); latestAlerts(); weatherCard(); if (document.body.dataset.view === 'weather') forecast(); } catch (_) {}
   if (activeCode && !$('#tipbox').hidden && lastData) showTip(lastData);
 }
 function showErr(id, msg) { const e = $(id); e.classList.remove('ok'); e.textContent = msg; e.hidden = !msg; }
-const VIEWS = ['home', 'incident', 'support', 'report', 'done', 'check'];
+const VIEWS = ['home', 'incident', 'support', 'report', 'done', 'check', 'weather'];
 function setName() {
   const v = document.body.dataset.view, home = v === 'home';
   $('#hLogo').hidden = !home; $('#hBack').hidden = home; $('#pageName').hidden = home;
-  $('#pageName').textContent = { incident: t('vIncident'), support: t('vSupport'), report: t('vHot'), check: t('tabCheck'), done: t('doneTitle') }[v] || '';
+  $('#pageName').textContent = { incident: t('vIncident'), support: t('vSupport'), report: t('vHot'), check: t('tabCheck'), done: t('doneTitle'), weather: t('supForecast') }[v] || '';
 }
 function view(name) {
   document.body.dataset.view = name;
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
   MP.setActive(name === 'home' ? 'home' : name === 'incident' ? 'report' : 'support');
+  if (name === 'weather') forecast();
   setName();
   window.scrollTo(0, 0);
   if (name === 'home') { latestAlerts(); weatherCard(); }
@@ -504,7 +459,7 @@ $('#delBtn').onclick = async () => {
 };
 
 /* ---------- tabs, language, quick exit ---------- */
-$('#lang').onchange = e => { lang = e.target.value; applyLang(); };
+$('#lang').onchange = e => { lang = e.target.value; MPI.set(lang); applyLang(); };
 function quickExit() {
   try { sessionStorage.clear(); } catch (_) {}
   document.body.replaceChildren();
@@ -559,17 +514,54 @@ async function latestAlerts() {
   const n = document.createElement('p'); n.className = 'note'; n.textContent = t(c ? 'noAlerts' : 'sampleAlerts'); box.append(n);
 }
 /* weather and air quality for the last area you looked at */
-const WX = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Storms'];
-const AQ = v => v == null ? '' : v <= 40 ? 'Air quality: Good' : v <= 80 ? 'Air quality: Fair' : v <= 120 ? 'Air quality: Poor' : 'Air quality: Very poor';
+const WX0 = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Thunderstorm'];
+const WX = c => { const r = WX0(c); return [r[0], MPI.tr(r[1])]; };
+const AQ = v => v == null ? '' : MPI.tr(v <= 40 ? 'Air quality: Good' : v <= 80 ? 'Air quality: Fair' : v <= 120 ? 'Air quality: Poor' : 'Air quality: Very poor');
 async function weatherCard() {
   let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
-  if (!c || !isFinite(c.lat)) return;
+  if (!c || !isFinite(c.lat)) { $('#wxI').textContent = '⛅'; $('#wxT').textContent = t('supForecast'); $('#wxA').textContent = t('supForecastS'); $('#wx').hidden = false; return; }
   try {
     const r = await fetch('/api/weather?lat=' + c.lat.toFixed(2) + '&lon=' + c.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.day ? d.code : (d.code === 0 ? 0 : d.code));
-    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : 'Clear night'); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false;
+    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false;
   } catch (_) {}
 }
+
+/* ---------- weather forecast: 5 days for the last area you looked at, or a city you pick ---------- */
+const WXC = [['Johannesburg', -26.2, 28.05], ['Cape Town', -33.92, 18.42], ['Durban', -29.86, 31.02], ['Pretoria', -25.75, 28.19], ['Gqeberha', -33.96, 25.6], ['Bloemfontein', -29.12, 26.21], ['Polokwane', -23.9, 29.45], ['Mbombela', -25.47, 30.98], ['Kimberley', -28.74, 24.77], ['Mahikeng', -25.85, 25.64]];
+const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => MPI.tr(d));
+let wxPlace = null;
+async function loadForecast(lat, lng, name) {
+  $('#wxNowT').textContent = name || t('wxHere'); $('#wxNowS').textContent = t('wxLoading'); $('#wxDays').replaceChildren(); $('#wxWarn').hidden = true;
+  try {
+    const r = await fetch('/api/weather?lat=' + lat.toFixed(2) + '&lon=' + lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) throw 0; const d = await r.json(), [e, l] = WX(d.code);
+    $('#wxNowI').textContent = d.day || d.code ? e : '🌙'; $('#wxNowT').textContent = (name ? name + '  ' : '') + d.t + '°C'; $('#wxNowS').textContent = (d.day || d.code ? l : MPI.tr('Clear night')) + (d.aqi != null ? '  ·  ' + AQ(d.aqi) : '');
+    const box = $('#wxDays'); const warns = [];
+    (d.days || []).forEach((x, i) => {
+      const dt = new Date(x.d + 'T12:00:00'), [ie, il] = WX(x.code);
+      const row = document.createElement('div'); row.className = 'al wxd';
+      row.innerHTML = '<span class="ai"></span><span><b></b><small></small></span><span class="wxt"></span>';
+      row.children[0].textContent = ie; row.querySelector('b').textContent = i === 0 ? t('wxToday') : DAYN[dt.getDay()] + ' ' + dt.getDate(); row.querySelector('small').textContent = il + (x.rain >= 20 ? '  ·  ' + x.rain + '% rain' : '');
+      row.querySelector('.wxt').textContent = x.hi + '° / ' + x.lo + '°'; box.append(row);
+      if (x.code >= 95) warns.push((i === 0 ? t('wxToday') : DAYN[dt.getDay()]) + ': thunderstorms');
+      else if (x.rain >= 70) warns.push((i === 0 ? t('wxToday') : DAYN[dt.getDay()]) + ': heavy rain likely');
+      if (x.wind >= 50) warns.push((i === 0 ? t('wxToday') : DAYN[dt.getDay()]) + ': strong wind, ' + x.wind + ' km/h');
+      if (x.hi >= 36) warns.push((i === 0 ? t('wxToday') : DAYN[dt.getDay()]) + ': very hot, ' + x.hi + '°C');
+    });
+    const w = $('#wxWarn'); if (warns.length) { w.textContent = '⚠️ ' + warns.slice(0, 3).join('. ') + '. ' + t('wxCheck'); w.hidden = false; }
+    try { localStorage.setItem('mp_last', JSON.stringify({ lat, lng, z: 12 })); } catch (_) {}
+  } catch (_) { $('#wxNowS').textContent = t('wxFail'); }
+}
+function forecast() {
+  const c = $('#wxCities'); if (!c.children.length) WXC.forEach(([n, la, ln]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag'; b.textContent = n; b.onclick = () => { wxPlace = n; loadForecast(la, ln, n); window.scrollTo(0, 0); }; c.append(b); });
+  let l = null; try { l = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
+  if (l && isFinite(l.lat)) loadForecast(l.lat, l.lng, ''); else loadForecast(-26.2, 28.05, 'Johannesburg');
+}
+$('#wxLoc').onclick = () => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => loadForecast(p.coords.latitude, p.coords.longitude, ''), () => { $('#wxNowS').textContent = t('wxNoLoc'); }, { timeout: 12000 });
+};
 $('#tileMore').onclick = () => $('#moreBtn').click();
 $('#hBack').onclick = () => go(['report', 'check', 'done'].includes(document.body.dataset.view) ? 'support' : 'home');
 
@@ -579,7 +571,7 @@ let incSel = null;
 function renderInc() {
   const g = $('#igrid'); g.replaceChildren();
   INC.forEach(([k, ic, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ig' + (incSel === k ? ' on' : '');
-    b.innerHTML = '<span class="ii">' + MP.ico(ic, 34) + '</span>'; b.append(l); b.onclick = () => { incSel = k; $('#incGo').disabled = false; renderInc(); }; g.append(b); });
+    b.innerHTML = '<span class="ii">' + MP.ico(ic, 34) + '</span>'; b.append(MPI.tr(l)); b.onclick = () => { incSel = k; $('#incGo').disabled = false; renderInc(); }; g.append(b); });
 }
 $('#incGo').onclick = () => { if (incSel) location.href = 'map.html#post:' + incSel; };
 renderInc();

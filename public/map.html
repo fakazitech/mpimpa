@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30363B">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Siza</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -81,6 +81,12 @@
     <div class="grp" id="grp"><button type="button" data-g="road">On the road</button><button type="button" data-g="safe">Safety</button></div>
     <div class="mchips" id="chips"></div>
     <div class="tags" id="tags"></div>
+    <div class="att" id="att">
+      <div class="attb"><label class="tag" for="attPhoto">📷 <span>Photo</span></label><button class="tag" id="attRec" type="button">🎙️ <span id="attRecT">Voice note</span></button><label class="tag" for="attAud">🎧 <span>Upload audio</span></label></div>
+      <input type="file" id="attPhoto" accept="image/*" multiple hidden><input type="file" id="attAud" accept="audio/*" hidden>
+      <div class="athumbs" id="attList"></div>
+      <p class="note" id="attNote">Optional. Photos lose camera and location data. Only signed-in neighbours can see them, and they are deleted when the alert expires.</p>
+    </div>
     <p class="note">Move the map so the circle sits over the area. We save the nearest block (about 150 m for safety, 50 m for road reports), not the exact spot.</p>
     <div class="err" id="serr" hidden></div>
     <button class="btn" id="place" disabled>Place pin here</button>
@@ -116,7 +122,8 @@
     <p class="note" id="fltCount"></p>
     <div class="mchips" id="fltChips"></div>
     <div class="row2"><button class="tag" id="fltRoad" type="button">Road only</button><button class="tag" id="fltSafe" type="button">Safety only</button></div>
-    <div class="row2"><button class="tag" id="fltConf" type="button">Confirmed only</button><button class="tag" id="fltReset" type="button">Show all</button></div>
+    <div class="row2"><button class="tag" id="fltConf" type="button">Confirmed only</button><button class="tag" id="fltSmp" type="button">Sample alerts</button></div>
+    <div class="row2"><button class="tag" id="fltReset" type="button">Show all</button><button class="tag" id="fltNone" type="button">Hide all</button></div>
     <button class="btn sec" id="fltClose">Close</button>
   </div>
 
@@ -141,9 +148,13 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
+<script src="i18n.js"></script>
 <script src="ui.js"></script>
-<script>MP.mountChrome({ page: 'map' });</script>
+<script>MP.mountChrome({ page: 'map', lang: true });
+var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
+document.addEventListener('mp:lang', () => location.reload());</script>
 <script>
+const tr = MPI.tr;
 const CATS = {
   break_in:['house','Break-in'], hijacking:['car','Hijacking'], robbery:['siren','Robbery'], suspicious:['eye','Suspicious activity'],
   gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], fire:['flame','Fire'],
@@ -153,6 +164,9 @@ const CATS = {
 const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called', lane_blocked:'Lane blocked', all_lanes:'All lanes blocked', shoulder:'On the shoulder' };
 const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
   safe: ['Safety', ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'], ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called']] };
+Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
+Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
+GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
 const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#FFB612', pothole: '#FFB612', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#FFB612', lights_out: '#2F54EB' };
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
 const isRoad = k => GROUPS.road[1].includes(k);
@@ -177,8 +191,8 @@ function ago(ms) {
   return hrs < 24 ? hrs + ' h ago' : Math.round(hrs / 24) + ' d ago';
 }
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
-function showErr(id, msg) { const e = $(id); e.textContent = msg || ''; e.hidden = !msg; }
+function toast(msg) { const t = $('#toast'); t.textContent = tr(msg); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
+function showErr(id, msg) { const e = $(id); e.textContent = tr(msg || ''); e.hidden = !msg; }
 $('#emerg').append(h('span', { text: 'In danger? Call' }),
   ...[['112', '112'], ['Ambulance 10177', '10177'], ['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].map(([l, n]) => h('a', { href: 'tel:' + n, text: l })));
 $('#exit').onclick = () => { document.body.replaceChildren(); location.replace('https://www.google.co.za/'); };
@@ -237,7 +251,7 @@ const map = L.map('map', { zoomControl: true, attributionControl: true }).setVie
 map.attributionControl.setPrefix('Leaflet');
 const OSMA = 'Map data &copy; OpenStreetMap contributors';
 const SRC = { street: { path: '/api/tiles/', nat: 19, att: OSMA }, sat: { path: '/api/tiles/sat/', nat: 18, att: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }, topo: { path: '/api/tiles/topo/', nat: 17, att: OSMA + ', SRTM | &copy; OpenTopoMap (CC-BY-SA)' } };
-const LAYERS = [['dark', 'Street, dark', 'street'], ['light', 'Street, light', 'street'], ['sat', 'Satellite', 'sat'], ['topo', 'Terrain', 'topo']];
+const LAYERS = [['dark', tr('Street, dark'), 'street'], ['light', tr('Street, light'), 'street'], ['sat', tr('Satellite'), 'sat'], ['topo', tr('Terrain'), 'topo']];
 let base = null;
 function setLayer(k) {
   const d = LAYERS.find(x => x[0] === k) || LAYERS[0], s = SRC[d[2]];
@@ -252,7 +266,7 @@ const MINZ = 11;
 
 function setHint() {
   const hnt = $('#hint');
-  if (map.getZoom() < MINZ) { hnt.textContent = 'Zoom in or tap the locate button to see pins near you.'; hnt.hidden = false; } else hnt.hidden = true;
+  if (map.getZoom() < MINZ) { hnt.textContent = tr('Zoom in or tap the locate button to see pins near you.'); hnt.hidden = false; } else hnt.hidden = true;
 }
 function draw() {
   layer.clearLayers();
@@ -267,6 +281,22 @@ function whenStr(ms) {
   const d = new Date(ms), hm = d.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', hour12: false });
   return d.toDateString() === new Date().toDateString() ? 'Today ' + hm : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }) + ' ' + hm;
 }
+
+function mediaBox(p) {
+  const wrap = h('div', { class: 'pmedia' }), btn = h('button', { type: 'button', class: 'tag', text: '📎 View photos / voice note', onclick: async () => {
+    btn.disabled = true;
+    try {
+      const r = await api('GET', '/pins/' + p.id + '/media');
+      for (const m of r.media) {
+        const rs = await fetch('/api/map/media/' + m.id, { headers: { authorization: 'Bearer ' + token }, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!rs.ok) continue; const u = URL.createObjectURL(await rs.blob());
+        wrap.append(m.kind === 'photo' ? h('img', { src: u, alt: 'Photo from a neighbour', class: 'pimg' }) : h('audio', { controls: '', src: u }));
+      }
+      btn.remove(); if (!wrap.children.length) wrap.append(h('div', { class: 'm', text: 'Nothing to show.' }));
+    } catch (_) { btn.disabled = false; toast('Could not load the attachments.'); }
+  } });
+  wrap.append(btn); return wrap;
+}
 function popup(p, label) {
   if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Siza looks. Real alerts come from your neighbours.' }));
   const [ic] = CATS[p.category] || ['help'];
@@ -276,6 +306,8 @@ function popup(p, label) {
     h('span', { class: 'st' + (p.confirmed ? ' c' : ''), text: p.confirmed ? 'Confirmed by ' + p.confirms + ' people' : 'Unconfirmed' }));
   if (p.tags.length) box.append(h('div', { class: 'm', text: p.tags.map(t => TAGS[t]).join(', ') }));
   box.append(h('div', { class: 'm ref2', text: ref }));
+  if (p.media && token) box.append(mediaBox(p));
+  else if (p.media) box.append(h('div', { class: 'm', text: '📎 Has photos or a voice note. Join to view.' }));
   const shareBtn = h('button', { text: 'Share', onclick: async () => {
     const url = location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
     const r = await MP.share({ title: 'Siza Map', text: label + ' reported nearby (' + ref + ')', url });
@@ -319,13 +351,18 @@ const SKEYS = ['crash', 'traffic', 'pothole', 'hazard', 'roadworks', 'lights_out
 let sampleOn = store.get('mp_sample') !== '0';
 function samplePins() {
   if (!sampleOn || map.getZoom() < MINZ || pins.length >= 4) return [];
-  const b = map.getBounds().pad(0.2), out = [];
-  SC.forEach((c, ci) => { for (let i = 0; i < 6; i++) {
-    const r1 = Math.sin(ci * 12.9898 + i * 78.233) * 43758.5453, r2 = Math.sin(ci * 39.346 + i * 11.135) * 24634.6345;
-    const la = c[0] + ((r1 - Math.floor(r1)) - 0.5) * 0.05, ln = c[1] + ((r2 - Math.floor(r2)) - 0.5) * 0.06;
-    const cat = SKEYS[(ci + i * 3) % SKEYS.length];
-    if (CATS[cat] && b.contains([la, ln])) out.push({ id: 's' + ci + '-' + i, category: cat, lat: la, lng: ln, confirmed: i % 3 === 0, confirms: 2 + i % 4, tags: [], created_at: Date.now() - (i + 1) * 17 * 60000, sample: true });
-  } });
+  const b = map.getBounds().pad(0.2), out = [], DX = 0.012, DY = 0.010; // one possible sample per ~1 km cell, anywhere in South Africa
+  const sw = b.getSouthWest(), ne = b.getNorthEast();
+  for (let la0 = Math.floor(sw.lat / DY); la0 <= Math.floor(ne.lat / DY) && out.length < 14; la0++) {
+    for (let ln0 = Math.floor(sw.lng / DX); ln0 <= Math.floor(ne.lng / DX) && out.length < 14; ln0++) {
+      const r = Math.sin(la0 * 12.9898 + ln0 * 78.233) * 43758.5453, f = r - Math.floor(r);
+      if (f > 0.22) continue;
+      const r2 = Math.sin(la0 * 39.346 + ln0 * 11.135) * 24634.6345, r3 = Math.sin(la0 * 7.13 + ln0 * 3.77) * 9341.17;
+      const la = (la0 + 0.15 + 0.7 * (r2 - Math.floor(r2))) * DY, ln = (ln0 + 0.15 + 0.7 * (r3 - Math.floor(r3))) * DX;
+      const k = Math.floor(f * 100), cat = SKEYS[k % SKEYS.length];
+      if (CATS[cat]) out.push({ id: 's' + la0 + '_' + ln0, category: cat, lat: la, lng: ln, confirmed: k % 3 === 0, confirms: 2 + k % 4, tags: [], created_at: Date.now() - (1 + k % 6) * 17 * 60000, sample: true });
+    }
+  }
   return out;
 }
 
@@ -341,6 +378,7 @@ const POIG = [
   ['fun', '🌳', 'Parks and fun', { park: '🌳', playground: '🛝', fitness_centre: '🏋️', sports_centre: '⚽', stadium: '🏟️', cinema: '🎬', museum: '🏛️', attraction: '📍', hotel: '🏨', guest_house: '🛏️' }],
   ['civic', '⛪', 'Community', { place_of_worship: '⛪', community_centre: '🏘️', townhall: '🏛️', toilets: '🚻' }]
 ];
+POIG.forEach(g => { g[2] = tr(g[2]); });
 const POIE = {}, POIGR = {};
 POIG.forEach(([g, , , m]) => Object.entries(m).forEach(([t, e]) => { POIE[t] = e; POIGR[t] = g; }));
 let poiOff = []; try { poiOff = JSON.parse(store.get('mp_poioff') || '[]'); } catch (_) {}
@@ -374,7 +412,7 @@ function renderPoiChips() {
   POIG.forEach(([g, e, l]) => w.append(h('button', { class: 'mchip' + (poiOff.includes(g) ? '' : ' on'), type: 'button', onclick: () => {
     poiOff = poiOff.includes(g) ? poiOff.filter(x => x !== g) : poiOff.concat(g); store.set('mp_poioff', JSON.stringify(poiOff)); renderPoiChips(); drawPoi();
   } }, h('span', { style: 'font-size:22px;line-height:1', text: e }), l)));
-  $('#sampleTg').textContent = sampleOn ? 'Hide sample alerts' : 'Show sample alerts';
+  $('#sampleTg').textContent = tr(sampleOn ? 'Hide sample alerts' : 'Show sample alerts');
 }
 
 /* ---------- my location (only when tapped) ---------- */
@@ -513,7 +551,7 @@ async function geoSearch(q) {
 function renderGo() {
   const q = $('#placeQ').value.trim().toLowerCase(), box = $('#plist'); box.replaceChildren();
   clearTimeout(geoT); if (q.length >= 3) geoT = setTimeout(() => geoSearch(q), 450); else geoQ = '';
-  const provRows = PROV.filter(p => !q || p[1].toLowerCase().includes(q)).map(p => ({ kind: 'prov', n: p[1], sub: 'Province', lat: p[2], lng: p[3], z: p[4] }));
+  const provRows = PROV.filter(p => !q || p[1].toLowerCase().includes(q)).map(p => ({ kind: 'prov', n: p[1], sub: tr('Province'), lat: p[2], lng: p[3], z: p[4] }));
   const places = (q ? PL.filter(x => x.n.toLowerCase().includes(q) || PN[x.p].toLowerCase().includes(q)) : POP.map(n => PL.find(x => x.n === n)))
     .map(x => ({ kind: 'place', n: x.n, sub: PN[x.p], lat: x.lat, lng: x.lng, z: 12 }));
   const rows = [...provRows, ...places].slice(0, 40);
@@ -537,7 +575,7 @@ function renderLay() {
     h('i', { class: 'sw-' + k }), name)));
   renderPoiChips();
 }
-$('#sampleTg').onclick = () => { sampleOn = !sampleOn; store.set('mp_sample', sampleOn ? '1' : '0'); renderPoiChips(); draw(); };
+$('#sampleTg').onclick = () => setSample(!sampleOn);
 $('#layBtn').onclick = () => toggleSheet('laySheet', renderLay);
 $('#layClose').onclick = closeSheets;
 
@@ -553,13 +591,16 @@ function renderFlt() {
       flt.hide = flt.hide.includes(k) ? flt.hide.filter(x => x !== k) : [...flt.hide, k]; saveFlt();
     } }, MP.el(em, 22, 'e'), l)); });
   });
-  $('#fltConf').classList.toggle('on', flt.conf);
+  $('#fltConf').classList.toggle('on', flt.conf); $('#fltSmp').classList.toggle('on', sampleOn);
   const n = pins.filter(visible).length;
   $('#fltCount').textContent = map.getZoom() < MINZ ? 'Zoom in to see pins. Gold means shown.' : 'Showing ' + n + ' of ' + pins.length + ' pins in view. Gold means shown.';
 }
 $('#fltBtn').onclick = () => toggleSheet('fltSheet', renderFlt);
 $('#fltConf').onclick = () => { flt.conf = !flt.conf; saveFlt(); };
-$('#fltReset').onclick = () => { flt = { hide: [], conf: false }; saveFlt(); };
+$('#fltReset').onclick = () => { flt = { hide: [], conf: false }; setSample(true); saveFlt(); };
+$('#fltNone').onclick = () => { flt.hide = Object.keys(CATS); setSample(false); saveFlt(); };
+$('#fltSmp').onclick = () => setSample(!sampleOn);
+function setSample(on) { sampleOn = on; store.set('mp_sample', on ? '1' : '0'); $('#fltSmp').classList.toggle('on', on); renderPoiChips(); draw(); renderFlt(); }
 $('#fltClose').onclick = closeSheets;
 $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf);
 
@@ -607,7 +648,7 @@ function enterTravel(keep) {
   updateTravel();
 }
 function leaveTravel() {
-  document.body.classList.remove('travel'); $('#tcard').hidden = true; $('#mtitle').textContent = 'Live map'; $('#searchTxt').textContent = 'Search destination or place';
+  document.body.classList.remove('travel'); $('#tcard').hidden = true; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Search destination or place');
   if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null;
 }
 function updateTravel() {
@@ -619,13 +660,13 @@ function updateTravel() {
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
   ok = hit.length === 0;
   $('#tOk').className = 'ok' + (ok ? '' : ' bad'); $('#tOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
-  $('#tT').textContent = dest ? (ok ? 'Your route is clear' : hit.length + (hit.length === 1 ? ' alert on the way' : ' alerts on the way')) : (ok ? 'All clear around you' : hit.length + (hit.length === 1 ? ' alert near you' : ' alerts near you'));
-  $('#tS').textContent = ok ? (dest ? 'No major incidents on the direct line to ' + dest.name.split(',')[0] : 'No major incidents within 3 km') : (hot ? hot + ' serious. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#tT').textContent = dest ? (ok ? tr('Your route is clear') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (ok ? tr('All clear around you') : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you'));
+  $('#tS').textContent = ok ? (dest ? tr('No major incidents on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within 3 km')) : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   let best = null;
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = !best;
   if (best) { $('#tNearE').textContent = SUPPORT_T[best.x.t]; $('#tNearN').textContent = best.x.n || best.x.t.replace(/_/g, ' '); $('#tNearD').textContent = best.d.toFixed(1) + ' km  •  ' + best.x.t.replace(/_/g, ' '); $('#tNearBtn').onclick = () => map.setView([best.x.la, best.x.ln], 17); }
-  $('#tNote').textContent = dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Search a destination above. Drive mode keeps warning you about hazards ahead.';
+  $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Search a destination above. Drive mode keeps warning you about hazards ahead.');
 }
 $('#tX').onclick = leaveTravel;
 $('#tDrive').onclick = () => $('#driveBtn').click();
@@ -748,10 +789,56 @@ function openReport(f) {
   if (map.getZoom() < 14) map.setZoom(15);
   closeSheets(); $('#tools').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
 }
-function closeReport() { $('#tools').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
+function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 let postFocus = null;
 $('#fab').onclick = gate(() => { if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); const f = postFocus; postFocus = null; openReport(f); });
 $('#cancel').onclick = closeReport;
+
+/* ---------- photos and voice notes on a report ---------- */
+let attPhotos = [], attAudio = null, rec = null, recT = null;
+function reencodeImg(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      let q = 0.78; const go = () => c.toBlob(b => { if (!b) rej(); else if (b.size > 560 * 1024 && q > 0.4) { q -= 0.12; go(); } else res(b); }, 'image/jpeg', q); go(); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(); }; img.src = u;
+  });
+}
+function renderAtt() {
+  const l = $('#attList'); l.replaceChildren();
+  attPhotos.forEach((p, i) => l.append(h('div', { class: 'ath' }, h('img', { src: p.url, alt: '' }), h('button', { type: 'button', 'aria-label': 'Remove photo', text: '×', onclick: () => { URL.revokeObjectURL(p.url); attPhotos.splice(i, 1); renderAtt(); } }))));
+  if (attAudio) l.append(h('div', { class: 'ath au' }, h('audio', { controls: '', src: attAudio.url }), h('button', { type: 'button', 'aria-label': 'Remove voice note', text: '×', onclick: () => { URL.revokeObjectURL(attAudio.url); attAudio = null; renderAtt(); } })));
+}
+function clearAtt() { attPhotos.forEach(p => URL.revokeObjectURL(p.url)); if (attAudio) URL.revokeObjectURL(attAudio.url); attPhotos = []; attAudio = null; renderAtt(); }
+$('#attPhoto').onchange = async e => {
+  for (const f of [...e.target.files]) { if (attPhotos.length >= 2) break; try { const b = await reencodeImg(f); attPhotos.push({ blob: b, url: URL.createObjectURL(b) }); } catch (_) { toast('That photo could not be read.'); } }
+  e.target.value = ''; renderAtt();
+};
+$('#attAud').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 1.5 * 1024 * 1024) { toast('Audio is too big. Keep it under 1.5 MB, about 30 seconds.'); return; }
+  if (attAudio) URL.revokeObjectURL(attAudio.url); attAudio = { blob: f, url: URL.createObjectURL(f) }; renderAtt();
+};
+$('#attRec').onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Recording is not available here. Use Upload audio instead.'); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true }), ch = [];
+    const mt = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(x => MediaRecorder.isTypeSupported(x)) || '';
+    rec = new MediaRecorder(st, mt ? { mimeType: mt, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+    rec.ondataavailable = ev => ev.data.size && ch.push(ev.data);
+    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); clearInterval(recT); const b = new Blob(ch, { type: rec.mimeType || mt || 'audio/webm' }); rec = null; $('#attRecT').textContent = 'Voice note'; $('#attRec').classList.remove('on');
+      if (b.size > 1.5 * 1024 * 1024) { toast('That recording is too long.'); return; } if (attAudio) URL.revokeObjectURL(attAudio.url); attAudio = { blob: b, url: URL.createObjectURL(b) }; renderAtt(); };
+    rec.start(); $('#attRec').classList.add('on'); let n = 0; $('#attRecT').textContent = 'Stop 0:00';
+    recT = setInterval(() => { n++; $('#attRecT').textContent = 'Stop 0:' + String(n).padStart(2, '0'); if (n >= 30) rec.stop(); }, 1000);
+  } catch (_) { rec = null; toast('Microphone permission is needed to record.'); }
+};
+async function uploadAtt(id) {
+  if (!id || (!attPhotos.length && !attAudio)) return;
+  const fd = new FormData(); attPhotos.forEach((p, i) => fd.append('file', p.blob, 'p' + i + '.jpg')); if (attAudio) fd.append('file', attAudio.blob, 'v.bin');
+  try { await fetch('/api/map/pins/' + id + '/media', { method: 'POST', body: fd, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { authorization: 'Bearer ' + token } }); } catch (_) { toast('Pin placed, but the attachment could not be sent.'); }
+}
 async function sendPin() {
   // the crosshair sits in the visible top half (the sheet covers the centre), so read the spot from it
   const cr = $('#cross').getBoundingClientRect(), mr = $('#map').getBoundingClientRect();
@@ -760,6 +847,7 @@ async function sendPin() {
   $('#place').disabled = true;
   try {
     const r = await api('POST', '/pins', { category: cat, lat: c.lat, lng: c.lng, tags: [...tagSel] });
+    await uploadAtt(r.id); clearAtt();
     closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.' + (zn ? ' Blurred because it is inside your privacy zone.' : '')); load();
   } catch (e) {
     $('#place').disabled = false;
@@ -853,6 +941,7 @@ function runAct() {
 window.addEventListener('hashchange', runAct);
 if (!runAct() && !deepLink) launchArea();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+MPI.apply();
 </script>
 </body>
 </html>

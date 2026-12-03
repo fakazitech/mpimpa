@@ -78,13 +78,14 @@ function shape(p, me) {
   const c = p.c || 0, g = p.g || 0;
   return {
     id: p.id, category: p.category, lat: p.lat, lng: p.lng, tags: JSON.parse(p.tags || '[]'),
-    created_at: p.created_at, expires_at: p.expires_at,
+    created_at: p.created_at, expires_at: p.expires_at, media: p.mc || 0,
     confirms: c, gone: g, confirmed: c >= 2, mine: p.user_id === me.id,
     my_vote: p.my_vote === null || p.my_vote === undefined ? null : (p.my_vote ? 'confirm' : 'gone')
   };
 }
 
 async function listPins(request, env, H, me) {
+  await ensureMedia(env);
   const u = new URL(request.url);
   const s = num(u.searchParams.get('south')), w = num(u.searchParams.get('west')), n = num(u.searchParams.get('north')), e = num(u.searchParams.get('east'));
   if ([s, w, n, e].some(isNaN) || n <= s || e <= w) return H.fail('bad_bounds');
@@ -93,6 +94,7 @@ async function listPins(request, env, H, me) {
     'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.created_at, p.expires_at, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
+    '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
     '(SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
     "FROM map_pins p WHERE p.status = 'active' AND p.expires_at > ? AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? " +
     'ORDER BY p.created_at DESC LIMIT 250'
@@ -126,6 +128,72 @@ async function createPin(request, env, H, me) {
   await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), created, created + TTL_H[b.category] * HOUR).run();
   return H.json({ id, merged: false });
+}
+
+
+/* ---------- photos and voice notes on a report ----------
+   Photos are re-encoded on the phone (no camera or GPS data). Files are only shown to signed-in members,
+   are removed when the pin expires or is flagged, and are never served from a guessable public address. */
+const MEDIA_MAX = { photo: 600 * 1024, audio: 1536 * 1024 }, MEDIA_PER_PIN = 3;
+let mediaOk = false;
+async function ensureMedia(env) {
+  if (mediaOk) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS map_media (id TEXT PRIMARY KEY, pin_id TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, ts INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS map_media_pin ON map_media (pin_id)').run();
+  mediaOk = true;
+}
+function sniff(u8) {
+  const a = (...b) => b.every((x, i) => u8[i] === x), at = (o, str) => [...str].every((c, i) => u8[o + i] === c.charCodeAt(0));
+  if (a(0xFF, 0xD8, 0xFF)) return ['photo', 'image/jpeg'];
+  if (a(0x1A, 0x45, 0xDF, 0xA3)) return ['audio', 'audio/webm'];
+  if (at(4, 'ftyp')) return ['audio', 'audio/mp4'];
+  if (at(0, 'OggS')) return ['audio', 'audio/ogg'];
+  if (at(0, 'RIFF') && at(8, 'WAVE')) return ['audio', 'audio/wav'];
+  if (at(0, 'ID3') || (u8[0] === 0xFF && (u8[1] & 0xE0) === 0xE0)) return ['audio', 'audio/mpeg'];
+  return null;
+}
+async function purgeMedia(env, where, ...args) {
+  const { results } = await env.DB.prepare('SELECT id FROM map_media WHERE ' + where + ' LIMIT 40').bind(...args).all();
+  for (const r of results) { try { await env.EVIDENCE.delete('pin/' + r.id); } catch (_) {} }
+  if (results.length) await env.DB.prepare('DELETE FROM map_media WHERE id IN (' + results.map(() => '?').join(',') + ')').bind(...results.map(r => r.id)).run();
+}
+async function addMedia(request, env, H, me, pinId) {
+  await ensureMedia(env);
+  const pin = await env.DB.prepare("SELECT id, user_id, created_at, expires_at FROM map_pins WHERE id = ? AND status = 'active'").bind(pinId).first();
+  if (!pin || pin.user_id !== me.id) return H.fail('not_found', 404);
+  if (Date.now() - pin.created_at > 60 * 60000) return H.fail('too_late', 409);
+  if (+(request.headers.get('content-length') || 0) > 4 * 1024 * 1024) return H.fail('too_big', 413);
+  let fd; try { fd = await request.formData(); } catch (_) { return H.fail('bad_form'); }
+  const files = fd.getAll('file').filter(f => f && typeof f === 'object' && typeof f.arrayBuffer === 'function').slice(0, MEDIA_PER_PIN);
+  const have = await env.DB.prepare('SELECT kind FROM map_media WHERE pin_id = ?').bind(pinId).all();
+  let photos = have.results.filter(r => r.kind === 'photo').length, audio = have.results.filter(r => r.kind === 'audio').length, saved = 0;
+  for (const f of files) {
+    if (f.size < 64 || f.size > MEDIA_MAX.audio) continue;
+    const buf = await f.arrayBuffer(), t = sniff(new Uint8Array(buf.slice(0, 16)));
+    if (!t || buf.byteLength > MEDIA_MAX[t[0]]) continue;
+    if (t[0] === 'photo' ? photos >= 2 : audio >= 1) continue;
+    const id = crypto.randomUUID();
+    await env.EVIDENCE.put('pin/' + id, buf, { httpMetadata: { contentType: t[1] } });
+    await env.DB.prepare('INSERT INTO map_media (id, pin_id, user_id, kind, mime, bytes, ts) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, pinId, me.id, t[0], t[1], buf.byteLength, Date.now()).run();
+    t[0] === 'photo' ? photos++ : audio++; saved++;
+  }
+  purgeMedia(env, 'pin_id IN (SELECT id FROM map_pins WHERE expires_at < ? OR status != ?)', Date.now(), 'active').catch(() => {});
+  return H.json({ saved });
+}
+async function listMedia(env, H, pinId) {
+  await ensureMedia(env);
+  const pin = await env.DB.prepare("SELECT id FROM map_pins WHERE id = ? AND status = 'active' AND expires_at > ?").bind(pinId, Date.now()).first();
+  if (!pin) return H.json({ media: [] });
+  const { results } = await env.DB.prepare('SELECT id, kind, mime FROM map_media WHERE pin_id = ? ORDER BY ts').bind(pinId).all();
+  return H.json({ media: results });
+}
+async function getMedia(env, H, id) {
+  await ensureMedia(env);
+  const m = await env.DB.prepare("SELECT m.mime FROM map_media m JOIN map_pins p ON p.id = m.pin_id WHERE m.id = ? AND p.status = 'active' AND p.expires_at > ?").bind(id, Date.now()).first();
+  if (!m) return H.fail('not_found', 404);
+  const o = await env.EVIDENCE.get('pin/' + id);
+  if (!o) return H.fail('not_found', 404);
+  return new Response(o.body, { headers: { 'content-type': m.mime, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-disposition': 'inline', 'content-security-policy': "default-src 'none'" } });
 }
 
 async function votePin(request, env, H, me, id) {
@@ -172,6 +240,8 @@ export async function handleMap(request, env, path, H) {
   if (path === '/me' && m === 'GET') return H.json({ pseudonym: me.pseudonym });
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me);
+  if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/media$/))) { if (m === 'POST') return addMedia(request, env, H, me, x[1]); if (m === 'GET') return listMedia(env, H, x[1]); }
+  if ((x = path.match(/^\/media\/([0-9a-f-]{36})$/)) && m === 'GET') return getMedia(env, H, x[1]);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/vote$/)) && m === 'POST') return votePin(request, env, H, me, x[1]);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/flag$/)) && m === 'POST') return flagPin(env, H, me, x[1]);
   return H.fail('not_found', 404);

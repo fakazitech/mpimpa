@@ -1,5 +1,5 @@
-const V = 'siza-b021';
-const SHELL = ['./', 'index.html', 'map.html', 'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const V = 'siza-b022';
+const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'ui.js', 'ui.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

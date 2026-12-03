@@ -362,3 +362,34 @@ body:not([data-view=home]) .nb.bell{display:none}
 
 .al.wx .ai{background:#FFF3D6;font-size:22px}
 .al.wx{cursor:default}
+
+/* ===== build 022 layout fixes ===== */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>input{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+#v-report{padding-bottom:150px}
+.actions{margin-top:12px}
+/* when a sheet is open, map controls and attribution stay underneath it */
+body:has(.sheet:not([hidden])) .leaflet-control-zoom,
+body:has(.sheet:not([hidden])) .leaflet-control-attribution,
+body:has(.sheet:not([hidden])) #searchPill,
+body:has(.sheet:not([hidden])) #tools>button,
+body:has(.sheet:not([hidden])) .fab,
+body:has(.sheet:not([hidden])) .tcard{visibility:hidden}
+.sheet{z-index:1200;visibility:visible}
+#wrap .sheet{z-index:1200;visibility:visible}
+.mchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.al.wxd .ai{background:#EEF2F6;font-size:24px}
+.wxt{margin-left:auto;font-weight:700;white-space:nowrap}
+.wxnow{background:var(--ch);color:#fff}.wxnow small{color:#C9D2D8}.wxnow .ai{background:#ffffff1f;font-size:30px}
+.wxwarn{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#FFF3D6;color:#5A4300;font-weight:600;font-size:14.5px;line-height:1.4}
+a.al{text-decoration:none}
+.att{margin:10px 0 4px}
+.attb{display:flex;flex-wrap:wrap;gap:8px}
+.attb .tag{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.athumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ath{position:relative;border-radius:12px;overflow:hidden}
+.ath img{display:block;width:72px;height:72px;object-fit:cover}
+.ath.au{width:100%}.ath.au audio{width:100%;height:40px}
+.ath button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.pmedia{margin-top:8px}.pimg{display:block;width:100%;max-width:240px;border-radius:12px;margin-top:6px}.pmedia audio{width:100%;margin-top:6px}
+.top .ttl{max-width:calc(100% - 200px);font-size:17px}
