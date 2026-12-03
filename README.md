@@ -96,3 +96,10 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Opens at street level (zoom 17) on your position. Your position is a cyan arrow that turns with your heading. Home and Work show as map pins. Alerts within about 3 km are counted.
 - Home page stays the skyline layout; Map is in the dock.
 - Night colours come from a CSS filter on the tiles. A dedicated dark style (MapTiler, Stadia) would look closer to Waze: set TILE_URL.
+
+## Build 025 (v0.16.0)
+- Theme: Auto (follows the phone), Light or Dark from More > Appearance (`public/theme.js`, key `mp_theme`). The map layer follows the theme until the user picks a layer (`mp_layer2`).
+- Chat (`functions/_lib/chat.js`, `public/chat.html`): topic rooms and neighbourhood rooms (5 km area), polling every 3 s, report, block, delete, wipe, 90-day retention. No DMs or images. Dock is now Home, Map, Chat, Report, More (Support moved into More and Home).
+- Anonymity rules and enforcement: `docs/ANONYMITY_RULES.md`. Server-side PII scrub, per-room aliases, moderators see aliases only.
+- Admin: Map moderation > "Chat: reported messages".
+- Tests: `e2e_chat.mjs` (29 checks).

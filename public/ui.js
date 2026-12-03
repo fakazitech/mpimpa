@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.15.0', BUILD = '024', LEGAL = '2026-11-29';
+  const VERSION = '0.16.0', BUILD = '025', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
@@ -51,6 +51,8 @@ window.MP = (() => {
     plus: '<path d="M12 5v14M5 12h14"/>',
     clock: C(12, 12, 9) + '<path d="M12 7v5l3 2"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    sun: C(12, 12, 4) + '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     cloud: '<path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'
   };
@@ -98,7 +100,7 @@ window.MP = (() => {
     tmp.innerHTML =
       '<nav class="dock" aria-label="Main">' +
         pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', 'map.html', 'map', 'mapLink', 'Map') +
-        pg('report', './#incident', 'shield', 'dReport', 'Report') + pg('support', './#support', 'headset', 'dSupport', 'Support') +
+        pg('chat', 'chat.html', 'chat', 'dChat', 'Chat') + pg('report', './#incident', 'shield', 'dReport', 'Report') +
         `<button id="moreBtn" type="button"><span>${ico('dots', 24)}</span><span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
         '<p class="note" data-i="helpNote">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
@@ -106,6 +108,8 @@ window.MP = (() => {
       '<div class="sheet" id="moreSheet" hidden><h3 data-i="dMore">More</h3><div class="menu">' +
         (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
+        `<div class="mrow"><span class="mi">${ico('sun', 22)}</span><span data-i="thTheme">Appearance</span><span class="seg" id="thSeg"><button type="button" data-th="auto" data-i="thAuto">Auto</button><button type="button" data-th="light" data-i="thLight">Light</button><button type="button" data-th="dark" data-i="thDark">Dark</button></span></div>` +
+        `<a class="mrow" href="./#support"><span class="mi">${ico('headset', 22)}</span><span data-i="dSupport">Support</span></a>` +
         `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Siza</span></button>` +
         `<a class="mrow" href="plans.html"><span class="mi">${ico('bag', 22)}</span><span data-i="lPlans">Plans and pricing</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
@@ -121,11 +125,14 @@ window.MP = (() => {
       const r = await share({ title: 'Siza', text: 'Together for a safer, connected community.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
+    const th = () => { const m = window.MPTheme ? MPTheme.get() : 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === m)); };
+    document.querySelectorAll('#thSeg button').forEach(b => { b.onclick = () => { if (window.MPTheme) MPTheme.set(b.dataset.th); th(); }; });
+    th();
     if (o.size) {
-      const apply = v => { document.documentElement.classList.toggle('lg', v === '1'); document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.sz === v)); };
+      const apply = v => { document.documentElement.classList.toggle('lg', v === '1'); document.querySelectorAll('.seg:not(#thSeg) button').forEach(b => b.classList.toggle('on', b.dataset.sz === v)); };
       let v = '0'; try { v = localStorage.getItem('mp_size') || '0'; } catch (_) {}
       apply(v);
-      document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { apply(b.dataset.sz); try { localStorage.setItem('mp_size', b.dataset.sz); } catch (_) {} }; });
+      document.querySelectorAll('.seg:not(#thSeg) button').forEach(b => { b.onclick = () => { apply(b.dataset.sz); try { localStorage.setItem('mp_size', b.dataset.sz); } catch (_) {} }; });
     }
     setActive(o.page);
   }

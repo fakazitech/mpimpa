@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="ui.css">
 </head>
 <body class="map">
@@ -262,13 +263,15 @@ const OSMA = 'Map data &copy; OpenStreetMap contributors';
 const SRC = { street: { path: '/api/tiles/', nat: 19, att: OSMA }, sat: { path: '/api/tiles/sat/', nat: 18, att: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }, topo: { path: '/api/tiles/topo/', nat: 17, att: OSMA + ', SRTM | &copy; OpenTopoMap (CC-BY-SA)' } };
 const LAYERS = [['dark', tr('Street, dark'), 'street'], ['light', tr('Street, light'), 'street'], ['sat', tr('Satellite'), 'sat'], ['topo', tr('Terrain'), 'topo']];
 let base = null;
-function setLayer(k) {
+function setLayer(k, auto) {
   const d = LAYERS.find(x => x[0] === k) || LAYERS[0], s = SRC[d[2]];
   if (base) map.removeLayer(base);
   base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, attribution: s.att }).addTo(map);
-  base.bringToBack(); $('#map').dataset.lay = d[0]; store.set('mp_layer', d[0]);
+  base.bringToBack(); $('#map').dataset.lay = d[0]; if (!auto) store.set('mp_layer2', d[0]);
 }
-setLayer(store.get('mp_layer') || 'dark');
+const autoLay = () => (window.MPTheme && MPTheme.dark() ? 'dark' : 'light');
+setLayer(store.get('mp_layer2') || autoLay(), !store.get('mp_layer2'));
+window.addEventListener('themechange', () => { if (!store.get('mp_layer2')) setLayer(autoLay(), true); });
 const layer = L.layerGroup().addTo(map);
 let pins = [];
 const MINZ = 11;

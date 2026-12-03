@@ -228,6 +228,8 @@ async function flagPin(env, H, me, id) {
   return H.json({ ok: true });
 }
 
+import { handleChat, handleChatAdmin } from './chat.js';
+
 export async function handleMap(request, env, path, H) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -237,6 +239,7 @@ export async function handleMap(request, env, path, H) {
   if (!me) return H.fail('unauthorised', 401);
   if (me.banned) return H.fail('banned', 403);
   let x;
+  if (path.startsWith('/chat/')) return handleChat(request, env, path.slice(5), H, me);
   if (path === '/me' && m === 'GET') return H.json({ pseudonym: me.pseudonym });
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me);
@@ -250,6 +253,7 @@ export async function handleMap(request, env, path, H) {
 /* ---------- moderation (called only after a screener session is verified) ---------- */
 export async function handleMapAdmin(request, env, sub, method, H) {
   let x;
+  if (sub.startsWith('/chat/')) return handleChatAdmin(request, env, sub.slice(5), method, H);
   if (sub === '/pins' && method === 'GET') {
     const st = new URL(request.url).searchParams.get('status') || 'flagged';
     if (!['active', 'hidden', 'flagged', 'removed'].includes(st)) return H.fail('invalid');
@@ -272,6 +276,7 @@ export async function handleMapAdmin(request, env, sub, method, H) {
   if ((x = sub.match(/^\/users\/([0-9a-f-]{36})\/ban$/)) && method === 'POST') {
     await env.DB.prepare('UPDATE map_users SET banned = 1 WHERE id = ?').bind(x[1]).run();
     await env.DB.prepare("UPDATE map_pins SET status = 'removed' WHERE user_id = ? AND status IN ('active','flagged','hidden')").bind(x[1]).run();
+    try { await env.DB.prepare("UPDATE chat_messages SET status = 'removed' WHERE user_id = ?").bind(x[1]).run(); } catch (_) {}
     return H.json({ ok: true });
   }
   return H.fail('not_found', 404);

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#30363B">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Siza Chat</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="ui.css">
+<style>
+.cw{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.cw h1{font-size:24px;letter-spacing:-.02em;margin:6px 0 4px}
+.cw .sub{color:var(--mut);margin:0 0 14px}
+.rule{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.45}
+.rule b{display:block;margin-bottom:2px}
+.rrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin:0 0 10px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);text-align:left;cursor:pointer;color:var(--tx)}
+.rrow .rt{flex:1;min-width:0}.rrow .rt b{display:block}.rrow .rt small{color:var(--mut)}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.msgs{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+.m{max-width:82%;padding:9px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--line);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.m .an{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.m.me{align-self:flex-end;background:var(--ch);color:#fff;border-color:transparent}.m.me .an{color:#C9D1D6}
+.m .mt{display:flex;gap:12px;margin-top:4px;font-size:12px;color:var(--mut)}
+.m.me .mt{color:#C9D1D6}
+.m .mt button{background:none;border:0;padding:4px 0;color:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.m .rq{font-size:12.5px;opacity:.75;border-left:3px solid var(--silver);padding-left:8px;margin-bottom:4px}
+.comp{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:700;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px}
+.comp form{max-width:560px;margin:0 auto;display:flex;gap:8px}
+.comp textarea{flex:1;min-height:48px;max-height:120px;resize:none;padding:12px}
+.comp button{width:52px;border:0;border-radius:var(--r);background:var(--ch);color:#fff;cursor:pointer}
+.comp .nt{max-width:560px;margin:0 auto 6px;font-size:12.5px;color:var(--mut)}
+.who{font-size:13px;color:var(--mut);margin:0 0 8px}
+.toast2{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:950;max-width:520px;margin:0 auto;background:var(--ch);color:#fff;padding:12px 14px;border-radius:12px;font-size:14px}
+.bk{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--tx);font-weight:600;padding:8px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./" aria-label="Siza"><span class="mark" data-mark></span><span>Siza Chat</span></a>
+</header>
+<main class="cw">
+  <section id="gate" hidden>
+    <h1>Chat with your neighbours</h1>
+    <p class="sub">You chat under a made-up name, and it changes in every room. No real names, numbers or addresses.</p>
+    <label class="rule" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="ok" style="margin-top:4px"><span>I am 18 or older and I accept the <a href="legal.html">terms and privacy notice</a>.</span></label>
+    <p class="note" id="gerr" style="color:var(--red)" role="alert"></p>
+    <button class="btn" id="joinBtn" type="button">Get my made-up name</button>
+  </section>
+
+  <section id="list" hidden>
+    <h1>Chat</h1>
+    <p class="sub">Neighbourhood and topic rooms. Be kind, stay on topic, no personal details.</p>
+    <div class="rule"><b>How your name works</b>You are given a random name when you join, and a different one in every room. Messages are scrubbed of phone numbers, emails, ID numbers, links, street addresses and "my name is…". There are no private messages and no photos.</div>
+    <div id="rooms"></div>
+    <button class="btn sec" id="hoodBtn" type="button">Join my neighbourhood room</button>
+    <p class="note" id="hoodNote"></p>
+    <button class="btn sec danger" id="wipeBtn" type="button">Delete all my messages</button>
+  </section>
+
+  <section id="room" hidden>
+    <button class="bk" id="back" type="button"><span data-ico="back" data-size="18"></span>All rooms</button>
+    <h1 id="rname"></h1>
+    <p class="who" id="rwho"></p>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+  </section>
+</main>
+<div class="comp" id="comp" hidden>
+  <div class="nt" id="rq" hidden></div>
+  <form id="f"><textarea id="t" rows="1" maxlength="500" placeholder="Message (no names, numbers or addresses)" aria-label="Message"></textarea><button type="submit" aria-label="Send" data-ico="check" data-size="22"></button></form>
+</div>
+<div class="toast2" id="toast" hidden role="status"></div>
+<script src="i18n.js"></script>
+<script src="ui.js"></script>
+<script>
+const $ = q => document.querySelector(q);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+let token = store.get('mp_token'), cur = null, last = 0, timer = null, replyTo = null, mem = {};
+const joined = () => !!token && store.get('mp_terms') === MP.LEGAL;
+function say(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { e.hidden = true; }, 3500); }
+async function api(method, path, body) {
+  const r = await fetch('/api/map' + path, { method, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+    headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  let d = null; try { d = await r.json(); } catch (_) {}
+  if (r.status === 401 && path !== '/join') { token = null; store.set('mp_token', ''); show('gate'); }
+  if (!r.ok) { const e = new Error((d && d.error) || 'http_' + r.status); e.code = e.message; throw e; }
+  return d;
+}
+async function pow(ts) {
+  for (let n = 0; ; n++) {
+    const nonce = n.toString(36);
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('join:' + ts + ':' + nonce)));
+    if (d[0] === 0 && (d[1] & 252) === 0) return nonce;
+    if (n % 1500 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+}
+function show(v) { ['gate', 'list', 'room'].forEach(x => { $('#' + x).hidden = x !== v; }); $('#comp').hidden = v !== 'room'; if (v !== 'room') { clearInterval(timer); cur = null; } }
+
+$('#joinBtn').onclick = async () => {
+  $('#gerr').textContent = '';
+  if (!$('#ok').checked) return ($('#gerr').textContent = 'Please confirm you are 18 or older and accept the terms.');
+  $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Setting up…';
+  try {
+    if (!token) { const ts = String(Date.now()); const r = await api('POST', '/join', { ts, nonce: await pow(ts) }); token = r.token; store.set('mp_token', token); store.set('mp_nick', r.pseudonym); }
+    store.set('mp_terms', MP.LEGAL); start();
+  } catch (_) { $('#gerr').textContent = 'Could not set up. Check your connection and phone clock, then try again.'; }
+  $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'Get my made-up name';
+};
+
+function el(tag, attrs, ...kids) { const e = document.createElement(tag); for (const k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else if (k.startsWith('on')) e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); } kids.forEach(c => e.append(c)); return e; }
+async function loadRooms() {
+  const { rooms } = await api('GET', '/chat/rooms');
+  const box = $('#rooms'); box.replaceChildren();
+  rooms.forEach(r => box.append(el('button', { class: 'rrow', type: 'button', onclick: () => openRoom(r) },
+    el('span', { class: 'rt' }, el('b', { text: r.name }), el('small', { text: (r.kind === 'hood' ? 'Neighbourhood' : 'Topic') + ' · ' + r.members + ' member' + (r.members === 1 ? '' : 's') })),
+    r.unread ? el('span', { class: 'badge', text: r.unread > 99 ? '99+' : String(r.unread) }) : '')));
+}
+async function openRoom(r) {
+  try { if (!r.joined) await api('POST', '/chat/rooms/' + r.id + '/join'); } catch (_) { return say('Could not open the room.'); }
+  cur = r; last = 0; replyTo = null; $('#rq').hidden = true; $('#msgs').replaceChildren(); $('#rname').textContent = r.name; $('#rwho').textContent = '';
+  show('room'); await poll(); timer = setInterval(() => { if (!document.hidden) poll(); }, 3000);
+}
+const t0 = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+async function poll() {
+  if (!cur) return;
+  try {
+    const d = await api('GET', '/chat/rooms/' + cur.id + '/messages?since=' + last);
+    $('#rwho').textContent = 'In this room you are ' + d.me + '.';
+    const box = $('#msgs'), near = window.innerHeight + window.scrollY > document.body.scrollHeight - 160;
+    d.messages.forEach(m => { last = Math.max(last, m.id); box.append(bubble(m)); mem[m.id] = m; });
+    if (d.messages.length && near) window.scrollTo(0, document.body.scrollHeight);
+  } catch (e) { if (e.code === 'not_found') { show('list'); loadRooms(); } }
+}
+function bubble(m) {
+  const q = m.reply_to && mem[m.reply_to];
+  const tools = el('div', { class: 'mt' }, el('span', { text: t0(m.ts) }), el('button', { type: 'button', text: 'Reply', onclick: () => { replyTo = m.id; $('#rq').textContent = 'Replying to ' + m.alias; $('#rq').hidden = false; $('#t').focus(); } }));
+  if (m.mine) tools.append(el('button', { type: 'button', text: 'Delete', onclick: async () => { await api('POST', '/chat/messages/' + m.id + '/delete'); b.remove(); } }));
+  else {
+    tools.append(el('button', { type: 'button', text: 'Report', onclick: async () => { await api('POST', '/chat/messages/' + m.id + '/report'); say('Reported. Three reports hide a message for review.'); } }));
+    tools.append(el('button', { type: 'button', text: 'Block', onclick: async () => { await api('POST', '/chat/messages/' + m.id + '/block'); say('Blocked. You will not see this member again.'); $('#msgs').replaceChildren(); last = 0; poll(); } }));
+  }
+  const b = el('div', { class: 'm' + (m.mine ? ' me' : ''), 'data-id': m.id }, el('span', { class: 'an', text: m.mine ? m.alias + ' (you)' : m.alias }),
+    q ? el('div', { class: 'rq', text: q.alias + ': ' + q.body.slice(0, 80) }) : '', el('div', { text: m.body }), tools);
+  return b;
+}
+$('#back').onclick = () => { show('list'); loadRooms(); };
+$('#f').onsubmit = async e => {
+  e.preventDefault(); const t = $('#t').value.trim(); if (!t || !cur) return;
+  $('#t').value = '';
+  try {
+    const r = await api('POST', '/chat/rooms/' + cur.id + '/messages', { body: t, reply_to: replyTo });
+    replyTo = null; $('#rq').hidden = true;
+    if (r.cleaned) say('We removed personal details from your message.');
+    await poll(); window.scrollTo(0, document.body.scrollHeight);
+  } catch (err) { $('#t').value = t; say(err.code === 'slow_down' ? 'Slow down a little.' : err.code === 'duplicate' ? 'You already sent that.' : err.code === 'empty' ? 'Nothing left to send after removing personal details.' : 'Could not send. Try again.'); }
+};
+$('#t').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#f').requestSubmit(); } });
+$('#hoodBtn').onclick = () => {
+  $('#hoodNote').textContent = 'Finding your area once. Your position is not saved, only a 5 km area.';
+  if (!navigator.geolocation) return ($('#hoodNote').textContent = 'Location is not available on this device.');
+  navigator.geolocation.getCurrentPosition(async p => {
+    try { const name = (prompt('Name for your area (a suburb or town, not a street)', '') || '').slice(0, 40);
+      const { room } = await api('POST', '/chat/hood', { lat: p.coords.latitude, lng: p.coords.longitude, name }); $('#hoodNote').textContent = ''; openRoom({ ...room, joined: true });
+    } catch (e) { $('#hoodNote').textContent = e.code === 'out_of_area' ? 'Siza chat is for South Africa.' : 'Could not join. Try again.'; }
+  }, () => { $('#hoodNote').textContent = 'Location was refused. Allow it once, or use a topic room.'; }, { timeout: 10000, maximumAge: 600000 });
+};
+$('#wipeBtn').onclick = async () => { if (!confirm('Delete every message you wrote and leave all rooms?')) return; await api('DELETE', '/chat/mine'); say('Your messages are deleted.'); loadRooms(); };
+async function start() { if (!joined()) return show('gate'); show('list'); try { await loadRooms(); } catch (_) {} }
+MP.mountChrome({ page: 'chat', lang: true, size: true }); MP.fill(); try { MPI.apply(); } catch (_) {} start();
+</script>
+</body>
+</html>
