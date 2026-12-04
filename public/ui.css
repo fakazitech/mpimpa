@@ -541,3 +541,19 @@ html[data-theme="mix"] .sheet .btn.sec,html[data-theme="mix"] .hs .btn.sec{backg
 html[data-theme="mix"] .dock{background:#262C33}
 html[data-theme="mix"] .top{background:#262C33}
 html[data-theme="mix"] ::placeholder{color:#8794A0}
+
+/* build 027: one-tap report */
+.where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;color:var(--mut);font-size:14px}
+.where button{background:var(--mist);border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;color:var(--tx)}
+#sheet .mchips{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sheet .mchip{padding:16px 4px 12px;min-height:84px;font-size:13px;font-weight:600;border-radius:18px;justify-content:center}
+#sheet .mchip:active{background:var(--ch);color:#fff}
+#sheet .mchip:active .e{color:#fff}
+#sheet .mchip.more{background:transparent;border:1.5px dashed var(--silver)}
+#pickBox{margin-bottom:10px}
+#detail textarea{background:var(--mist);border-color:transparent;resize:none;margin:10px 0}
+#detail .btn{margin-top:6px}
+.sheet{touch-action:pan-y;transition:transform .18s}
+#detail textarea{min-height:0;height:76px}
+#detail .attb{display:flex;flex-wrap:wrap;gap:8px}
+#detail .attb .tag{height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px}

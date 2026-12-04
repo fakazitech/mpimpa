@@ -35,6 +35,10 @@
     <b id="askQ"></b>
     <div class="row2"><button class="y" id="askY" type="button">Still there</button><button id="askN" type="button">Gone</button><button id="askX" type="button">Skip</button></div>
   </div>
+  <div class="ask" id="after" hidden>
+    <b id="afterQ"></b>
+    <div class="row2"><button class="y" id="afterMore" type="button">Add detail</button><button id="afterUndo" type="button">Undo</button><button id="afterX" type="button">Done</button></div>
+  </div>
   <div class="qbar" id="qbar" hidden></div>
   <button class="fab" id="fab" type="button" aria-label="Report something" data-ico="warn" data-size="36"></button>
   <div class="hs" id="hs">
@@ -81,7 +85,7 @@
   <div class="sheet" id="welcome" hidden>
     <h3>Join Siza in one tap</h3>
     <p style="margin:0 0 6px">To post or confirm an alert you need a Siza ID. No name, no phone, no email: you get a random nickname.</p>
-    <p class="note">Alerts show an <b>area</b> (about 150 m, road reports about 50 m), never a house, and carry no free text. Your location stays on your phone. Never name or accuse a person here. To report a dealer or corrupt official, use the Hotline.</p>
+    <p class="note">Alerts show an <b>area</b> (about 150 m, road reports about 50 m), never a house. An optional short note is screened for names and phone numbers. Your location stays on your phone. Never name or accuse a person here. To report a dealer or corrupt official, use the Hotline.</p>
     <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
     <button class="btn" id="joinBtn">Join</button>
@@ -89,25 +93,29 @@
   </div>
 
   <div class="sheet" id="sheet" hidden>
-    <h3>What is happening?</h3>
-    <input type="search" id="rq" placeholder="Search the street or place where it happened" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
-    <div class="scroll" id="rqList" hidden></div>
+    <h3>Report</h3>
+    <div class="where"><span id="whereT">At your location</span><button type="button" id="whereBtn">Somewhere else</button></div>
+    <div id="pickBox" hidden>
+      <input type="search" id="rq" placeholder="Search a street or place, or move the map" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
+      <div class="scroll" id="rqList" hidden></div>
+    </div>
     <p class="note" id="driveNote" hidden>Only report as a passenger, or when you have stopped safely.</p>
-    <div class="grp" id="grp"><button type="button" data-g="road">On the road</button><button type="button" data-g="safe">Safety</button></div>
-    <div class="mchips" id="chips"></div>
+    <div class="mchips four" id="chips"></div>
+    <div class="err" id="serr" hidden></div>
+  </div>
+
+  <div class="sheet" id="detail" hidden>
+    <h3 id="dT">Add detail</h3>
     <div class="tags" id="tags"></div>
+    <textarea id="note" maxlength="140" rows="2" placeholder="Say more (optional). No names or phone numbers." aria-label="More detail"></textarea>
     <div class="att" id="att">
       <div class="attb"><label class="tag" for="attPhoto">📷 <span>Photo</span></label><button class="tag" id="attRec" type="button">🎙️ <span id="attRecT">Voice note</span></button><label class="tag" for="attAud">🎧 <span>Upload audio</span></label></div>
       <input type="file" id="attPhoto" accept="image/*" multiple hidden><input type="file" id="attAud" accept="audio/*" hidden>
       <div class="athumbs" id="attList"></div>
-      <p class="note" id="attNote">Optional. Photos lose camera and location data. Only signed-in neighbours can see them, and they are deleted when the alert expires.</p>
+      <p class="note" id="attNote">Photos lose camera and location data and are deleted when the alert expires.</p>
     </div>
-    <p class="note">Search a street above, or move the map so the circle sits over the place. For everyone's safety we save the nearest block (about 150 m for safety, 50 m for road reports), never a house or exact address.</p>
-    <div class="err" id="serr" hidden></div>
-    <button class="btn" id="place" disabled>Place pin here</button>
-    <button class="btn sec" id="cancel">Cancel</button>
+    <button class="btn" id="dSave" type="button">Save</button>
   </div>
-
   <div class="sheet" id="danger" hidden>
     <h3>Is anyone in danger right now?</h3>
     <p style="margin:0 0 8px">Call the police first. This map is not an emergency service and nobody is watching it live.</p>
@@ -443,7 +451,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; locate(p => map.setView([p.lat, p.lng], 15)); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet'];
+const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -925,29 +933,34 @@ function askAbout(x) {
   clearTimeout(askT); askT = setTimeout(() => { $('#ask').hidden = true; }, 12000);
 }
 
-/* ---------- report flow ---------- */
-let cat = null, tagSel = new Set(), grp = store.get('mp_grp') === 'safe' ? 'safe' : 'road', focus = null;
-const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], suspicious: ['suspicious'], accident: ['crash', 'stalled', 'traffic'], fire: ['fire'], weather: ['flood', 'outage'], other: ['hazard', 'pothole', 'roadworks', 'lights_out', 'roadblock', 'animals'] };
+/* ---------- report flow: one tap on a big icon, detail is optional afterwards ---------- */
+const MAIN = ['suspicious', 'break_in', 'robbery', 'hijacking', 'crash', 'hazard', 'pothole', 'fire', 'outage', 'flood'];
+const MORE = ['traffic', 'gbv_response', 'roadblock', 'roadworks', 'lights_out', 'stalled', 'animals'];
+let cat = null, tagSel = new Set(), focus = null, pickMode = false, showMore = false, lastPin = null, afterT = null, pending = null;
+const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], suspicious: ['suspicious', 'break_in', 'robbery', 'hijacking', 'gbv_response'], accident: ['crash', 'stalled', 'traffic', 'hazard'], fire: ['fire'], weather: ['flood', 'outage'], other: ['hazard', 'pothole', 'roadworks', 'lights_out', 'roadblock', 'animals'] };
 function renderChips() {
   const c = $('#chips'); c.replaceChildren();
-  $('#grp').hidden = !!focus;
-  const keys = focus || GROUPS[grp][1], tagKeys = GROUPS[isRoad(keys[0]) ? 'road' : 'safe'][2];
-  c.classList.toggle('four', keys.length > 4);
-  document.querySelectorAll('#grp button').forEach(b => { b.classList.toggle('on', b.dataset.g === grp); b.onclick = () => { grp = b.dataset.g; store.set('mp_grp', grp); cat = null; tagSel = new Set(); $('#place').disabled = true; renderChips(); }; });
-  keys.forEach(k => { const [em, l] = CATS[k]; c.append(h('button', { class: 'mchip' + (cat === k ? ' on' : ''), type: 'button', onclick: () => { cat = k; renderChips(); $('#place').disabled = false; } },
-    MP.el(em, 22, 'e'), l)); });
-  const t = $('#tags'); t.replaceChildren();
-  tagKeys.map(k => [k, TAGS[k]]).forEach(([k, l]) => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); renderChips(); } }, l)));
+  const keys = focus || (showMore ? MAIN.concat(MORE) : MAIN);
+  keys.forEach(k => { const [em, l] = CATS[k]; c.append(h('button', { class: 'mchip', type: 'button', onclick: () => tapReport(k) }, MP.el(em, 28, 'e'), l)); });
+  if (!focus && !showMore) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { showMore = true; renderChips(); } }, MP.el('plus', 28, 'e'), tr('More')));
+  if (!focus) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { cat = 'hazard'; pending = { other: true }; tapReport('hazard', true); } }, MP.el('help', 28, 'e'), tr('Something else')));
 }
+function setPick(on) {
+  pickMode = on; $('#pickBox').hidden = !on; $('#cross').style.display = on ? 'block' : 'none';
+  $('#whereT').textContent = tr(on ? 'Move the map to the spot' : 'At your location'); $('#whereBtn').textContent = tr(on ? 'Use my location' : 'Somewhere else');
+  if (on) { if (map.getZoom() < 16) map.setZoom(16); } else if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 16));
+}
+$('#whereBtn').onclick = () => setPick(!pickMode);
 function openReport(f) {
-  focus = f && FOCUS[f] || null; cat = focus && focus.length === 1 ? focus[0] : null; tagSel = new Set(); showErr('#serr', ''); $('#place').disabled = !cat; $('#driveNote').hidden = !driving; renderChips();
-  if (map.getZoom() < 14) map.setZoom(15);
-  closeSheets(); $('#tools').hidden = true; $('#hs').hidden = true; $('#menuBtn').hidden = true; $('#locBtn').hidden = true; $('#sheet').hidden = false; $('#cross').style.display = 'block'; $('#fab').hidden = true;
+  focus = f && FOCUS[f] || null; showMore = false; showErr('#serr', ''); $('#driveNote').hidden = !driving; renderChips();
+  $('#after').hidden = true; closeSheets(); $('#tools').hidden = true; $('#hs').hidden = true; $('#menuBtn').hidden = true; $('#locBtn').hidden = true; $('#sheet').hidden = false; $('#fab').hidden = true;
+  pickMode = false; setPick(false);
+  if (!here) locate(p => { if (!pickMode) map.setView([p.lat, p.lng], 16); }, () => setPick(true));
 }
 function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#hs').hidden = false; $('#menuBtn').hidden = false; $('#locBtn').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 let postFocus = null;
-$('#fab').onclick = gate(() => { if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); const f = postFocus; postFocus = null; openReport(f); });
-$('#cancel').onclick = closeReport;
+$('#fab').onclick = gate(() => { const f = postFocus; postFocus = null; openReport(f); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeReport(); });
 let rqT = 0;
 $('#rq').oninput = () => {
   clearTimeout(rqT); const q = $('#rq').value.trim(), box = $('#rqList');
@@ -1006,26 +1019,64 @@ async function uploadAtt(id) {
   const fd = new FormData(); attPhotos.forEach((p, i) => fd.append('file', p.blob, 'p' + i + '.jpg')); if (attAudio) fd.append('file', attAudio.blob, 'v.bin');
   try { await fetch('/api/map/pins/' + id + '/media', { method: 'POST', body: fd, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { authorization: 'Bearer ' + token } }); } catch (_) { toast('Pin placed, but the attachment could not be sent.'); }
 }
-async function sendPin() {
-  // the crosshair sits in the visible top half (the sheet covers the centre), so read the spot from it
+function spot() {
+  if (!pickMode && here) return { lat: here.lat, lng: here.lng };
   const cr = $('#cross').getBoundingClientRect(), mr = $('#map').getBoundingClientRect();
-  const c0 = map.containerPointToLatLng(L.point(cr.left + cr.width / 2 - mr.left, cr.top + cr.height / 2 - mr.top));
-  const zn = inZone(c0.lat, c0.lng), c = zn ? blur(c0.lat, c0.lng) : c0; // privacy zone: blur before it ever leaves the phone
-  $('#place').disabled = true;
+  return map.containerPointToLatLng(L.point(cr.left + cr.width / 2 - mr.left, cr.top + cr.height / 2 - mr.top));
+}
+function tapReport(k, other) {
+  if (URGENT.includes(k)) { cat = k; $('#sheet').hidden = true; $('#danger').hidden = false; return; }
+  sendPin(k, other);
+}
+async function sendPin(k, other) {
+  cat = k; const c0 = spot(), zn = inZone(c0.lat, c0.lng), c = zn ? blur(c0.lat, c0.lng) : c0; // privacy zone: blur before it ever leaves the phone
   try {
-    const r = await api('POST', '/pins', { category: cat, lat: c.lat, lng: c.lng, tags: [...tagSel] });
-    await uploadAtt(r.id); clearAtt();
-    closeReport(); toast(r.merged ? 'Already reported here. We counted yours as a confirmation.' : 'Pin placed. It expires automatically.' + (zn ? ' Blurred because it is inside your privacy zone.' : '')); load();
+    const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] });
+    lastPin = { id: r.id, merged: r.merged, cat: k }; closeReport(); load(); afterReport(r, zn, other);
   } catch (e) {
-    $('#place').disabled = false;
     showErr('#serr', e.code === 'out_of_area' ? 'Siza Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
+    $('#sheet').hidden = false; $('#danger').hidden = true;
   }
 }
-$('#place').onclick = () => {
-  if (!cat) return;
-  if (URGENT.includes(cat)) { $('#sheet').hidden = true; $('#danger').hidden = false; } else sendPin();
+function afterReport(r, zn, other) {
+  const [em, l] = CATS[lastPin.cat];
+  $('#afterQ').replaceChildren(MP.el('check', 20), r.merged ? tr('Already reported. Counted as a confirmation.') : l + ' ' + tr('reported') + (zn ? ' · ' + tr('Blurred (privacy zone).') : ''));
+  $('#afterUndo').hidden = !!r.merged; $('#afterMore').hidden = !!r.merged; $('#after').hidden = false;
+  clearTimeout(afterT); afterT = setTimeout(() => { $('#after').hidden = true; }, 12000);
+  if (other) openDetail();
+}
+function openDetail() {
+  if (!lastPin) return; $('#after').hidden = true; tagSel = new Set(); $('#note').value = '';
+  const road = isRoad(lastPin.cat), tk = GROUPS[road ? 'road' : 'safe'][2], t = $('#tags'); t.replaceChildren();
+  const draw = () => { t.replaceChildren(); tk.forEach(k => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), type: 'button', onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); draw(); } }, TAGS[k]))); }; draw();
+  $('#dT').textContent = CATS[lastPin.cat][1]; openSheet('detail');
+}
+$('#afterMore').onclick = openDetail;
+$('#afterX').onclick = () => { $('#after').hidden = true; };
+$('#afterUndo').onclick = async () => { $('#after').hidden = true; if (!lastPin) return; try { await api('DELETE', '/pins/' + lastPin.id); toast('Report removed.'); load(); } catch (_) { toast('Too late to undo. Tap the pin to flag it.'); } lastPin = null; };
+$('#dSave').onclick = async () => {
+  if (!lastPin) return closeSheets(); $('#dSave').disabled = true;
+  try { await api('PATCH', '/pins/' + lastPin.id, { tags: [...tagSel], note: $('#note').value }); await uploadAtt(lastPin.id); clearAtt(); closeSheets(); toast('Thanks. Detail added.'); load(); }
+  catch (_) { toast('Could not save the detail.'); }
+  $('#dSave').disabled = false;
 };
-$('#dangerOk').onclick = () => { $('#danger').hidden = true; $('#sheet').hidden = false; sendPin(); };
+$('#dangerOk').onclick = () => { $('#danger').hidden = true; sendPin(cat); };
+
+
+/* ---------- touch to close: drag a sheet down, or tap the map behind it ---------- */
+function dismissSheet(el) { if (el.id === 'sheet') closeReport(); else if (el.id === 'danger') { el.hidden = true; closeReport(); } else el.hidden = true; }
+document.querySelectorAll('.sheet').forEach(sh => {
+  let y0 = null, dy = 0;
+  sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (dy > 0) sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+  sh.addEventListener('touchend', () => { if (y0 === null) return; sh.style.transform = ''; if (dy > 90) dismissSheet(sh); y0 = null; });
+});
+map.on('click', e => {
+  if (!$('#sheet').hidden && pickMode) { map.panTo(e.latlng); return; }
+  if (!$('#sheet').hidden) { closeReport(); return; }
+  const open = [...document.querySelectorAll('.sheet')].find(x => !x.hidden && x.id !== 'welcome');
+  if (open) dismissSheet(open);
+});
 
 /* ---------- nearby alerts (page must be open) ---------- */
 let alertCfg = { on: false, km: 2 };

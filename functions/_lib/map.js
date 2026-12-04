@@ -77,21 +77,29 @@ async function join(request, env, H) {
 function shape(p, me) {
   const c = p.c || 0, g = p.g || 0;
   return {
-    id: p.id, category: p.category, lat: p.lat, lng: p.lng, tags: JSON.parse(p.tags || '[]'),
+    id: p.id, category: p.category, lat: p.lat, lng: p.lng, tags: JSON.parse(p.tags || '[]'), note: p.note || null,
     created_at: p.created_at, expires_at: p.expires_at, media: p.mc || 0,
     confirms: c, gone: g, confirmed: c >= 2, mine: p.user_id === me.id,
     my_vote: p.my_vote === null || p.my_vote === undefined ? null : (p.my_vote ? 'confirm' : 'gone')
   };
 }
 
+let noteOk = false;
+async function ensureNote(env) {
+  if (noteOk) return;
+  try { await env.DB.prepare('ALTER TABLE map_pins ADD COLUMN note TEXT').run(); } catch (e) { if (!/duplicate|already/i.test(String(e && e.message))) throw e; }
+  noteOk = true;
+}
+const cleanNote = v => { const t = scrub(String(v || '').slice(0, 300)).text.slice(0, 140); return t || null; };
+
 async function listPins(request, env, H, me) {
-  await ensureMedia(env);
+  await ensureMedia(env); await ensureNote(env);
   const u = new URL(request.url);
   const s = num(u.searchParams.get('south')), w = num(u.searchParams.get('west')), n = num(u.searchParams.get('north')), e = num(u.searchParams.get('east'));
   if ([s, w, n, e].some(isNaN) || n <= s || e <= w) return H.fail('bad_bounds');
   if (n - s > 0.6 || e - w > 0.8) return H.fail('too_wide');
   const { results } = await env.DB.prepare(
-    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.created_at, p.expires_at, ' +
+    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.created_at, p.expires_at, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
     '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
@@ -103,7 +111,7 @@ async function listPins(request, env, H, me) {
 }
 
 async function createPin(request, env, H, me) {
-  await ensureSchema(env);
+  await ensureSchema(env); await ensureNote(env);
   const b = await H.readJson(request);
   if (!b || !(b.category in TTL_H)) return H.fail('invalid_category');
   const lat = num(b.lat), lng = num(b.lng);
@@ -125,11 +133,30 @@ async function createPin(request, env, H, me) {
   }
   const id = crypto.randomUUID();
   const created = minute();
-  await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), created, created + TTL_H[b.category] * HOUR).run();
+  await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, note, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), cleanNote(b.note), created, created + TTL_H[b.category] * HOUR).run();
   return H.json({ id, merged: false });
 }
 
+
+/* the reporter can add detail after the one-tap report, or undo it */
+async function editPin(request, env, H, me, id) {
+  await ensureNote(env);
+  const own = await env.DB.prepare('SELECT id FROM map_pins WHERE id = ? AND user_id = ?').bind(id, me.id).first();
+  if (!own) return H.fail('not_found', 404);
+  const b = await H.readJson(request) || {};
+  const tags = Array.isArray(b.tags) ? [...new Set(b.tags)].filter(t => TAGS.includes(t)).slice(0, 3) : [];
+  await env.DB.prepare('UPDATE map_pins SET tags = ?, note = ? WHERE id = ?').bind(JSON.stringify(tags), cleanNote(b.note), id).run();
+  return H.json({ ok: true });
+}
+async function undoPin(env, H, me, id) {
+  await ensureMedia(env);
+  const own = await env.DB.prepare('SELECT id FROM map_pins WHERE id = ? AND user_id = ? AND created_at > ?').bind(id, me.id, Date.now() - 10 * 60000).first();
+  if (!own) return H.fail('not_found', 404);
+  await purgeMedia(env, 'pin_id = ?', id);
+  await env.DB.batch([env.DB.prepare('DELETE FROM map_votes WHERE pin_id = ?').bind(id), env.DB.prepare('DELETE FROM map_flags WHERE pin_id = ?').bind(id), env.DB.prepare('DELETE FROM map_pins WHERE id = ?').bind(id)]);
+  return H.json({ ok: true });
+}
 
 /* ---------- photos and voice notes on a report ----------
    Photos are re-encoded on the phone (no camera or GPS data). Files are only shown to signed-in members,
@@ -228,7 +255,7 @@ async function flagPin(env, H, me, id) {
   return H.json({ ok: true });
 }
 
-import { handleChat, handleChatAdmin } from './chat.js';
+import { handleChat, handleChatAdmin, scrub } from './chat.js';
 
 export async function handleMap(request, env, path, H) {
   const m = request.method;
@@ -243,6 +270,7 @@ export async function handleMap(request, env, path, H) {
   if (path === '/me' && m === 'GET') return H.json({ pseudonym: me.pseudonym });
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me);
+  if ((x = path.match(/^\/pins\/([0-9a-f-]{36})$/))) { if (m === 'PATCH') return editPin(request, env, H, me, x[1]); if (m === 'DELETE') return undoPin(env, H, me, x[1]); }
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/media$/))) { if (m === 'POST') return addMedia(request, env, H, me, x[1]); if (m === 'GET') return listMedia(env, H, x[1]); }
   if ((x = path.match(/^\/media\/([0-9a-f-]{36})$/)) && m === 'GET') return getMedia(env, H, x[1]);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/vote$/)) && m === 'POST') return votePin(request, env, H, me, x[1]);

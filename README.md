@@ -109,3 +109,9 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Theme: Auto is now a blend (light pages, charcoal header, dock and sheets), not dark.
 - Chat: areas come from OpenStreetMap place names near you (no typed names), read before joining, 3 areas per member, verified neighbourhood watches (staff-approved, approval-only rooms, admin tools). Admin > Map moderation has "Chat: watch applications".
 - Tests: `e2e_chat2.mjs` (42 checks).
+
+## Build 027 (v0.18.0)
+- Reporting is now one tap: Report opens a grid of big icons that post at your location straight away (urgent ones ask "Is anyone in danger?" first). "Somewhere else" switches to search or a crosshair.
+- After a report a card offers Add detail (tags, a short note of up to 140 characters screened for names and numbers, photo, voice note) or Undo (within 10 minutes).
+- New API: `PATCH /api/map/pins/:id` (own pin: tags and note) and `DELETE /api/map/pins/:id` (own pin, within 10 minutes). `map_pins.note` is added automatically.
+- Sheets close by dragging down or tapping the map behind them.
