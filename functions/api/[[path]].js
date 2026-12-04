@@ -3,6 +3,32 @@ import { handleMap, handleMapAdmin } from '../_lib/map.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
 
 const CATS = ['drugs','trafficking','fake_docs','corrupt_police','corrupt_govt','building_hijack','violent_crime','gbv_sexual','child_protection','cover_up','illegal_trading','other'];
+/* Specific report types (conduct only). Stored with the tip so screeners can route it to the right official line. */
+const SUBS = {
+  drugs: ['dealer','near_school','lab','protected'],
+  trafficking: ['sham_marriage','forced_labour','sexual','fake_recruiter'],
+  fake_docs: ['forged_id','home_affairs_selling','licence_selling','vehicle_papers'],
+  corrupt_police: ['protects_dealers','bribe','refuses_case','criminal_links'],
+  corrupt_govt: ['home_affairs_official','municipal_official','licensing_official','tender_fraud'],
+  building_hijack: ['hijack','illegal_eviction','rent_collected'],
+  violent_crime: ['carjacking','robbery','cash_in_transit'],
+  gbv_sexual: ['gbv','sexual_offence'],
+  child_protection: ['abuse','school_staff','harassing_learners','case_settled'],
+  cover_up: ['family_meeting','officer_discussion','witness_intimidated','adults_silent'],
+  illegal_trading: ['counterfeit','expired_goods','no_permit','illegal_employment'],
+  other: []
+};
+const BASES = ['saw','victim','told','rumour'];
+// Reports describe what someone DID. Pointing at a whole nationality or group is refused.
+const GROUP_RE = /\b(?:all|these|those|every|the)\s+(?:foreigners|illegals|aliens|nigerians|zimbabweans|mozambicans|pakistanis|somalis|ethiopians|bangladeshis|congolese|malawians|indians|chinese)\b|k[wv]erek[wv]ere|\b(?:must|should|need to)\s+be\s+(?:deported|chased|removed)\b|\bgo back (?:to|home)\b|\bsend them back\b|\bforeign[- ]owned\b/i;
+let tipColsOk = false;
+async function ensureTipCols(env) {
+  if (tipColsOk) return;
+  for (const c of ['subtype', 'basis']) {
+    try { await env.DB.prepare('ALTER TABLE tips ADD COLUMN ' + c + ' TEXT').run(); } catch (e) { if (!/duplicate|already/i.test(String(e && e.message))) throw e; }
+  }
+  tipColsOk = true;
+}
 const STATUSES = ['new','screening','needs_info','referred','closed','rejected'];
 const MAX_PHOTO = 3 * 1024 * 1024;
 const A32 = 'ABCDEFGHJKMNPQRSTUVWXYZ023456789';
@@ -73,6 +99,7 @@ async function submitTip(request, env) {
   const category = g('category'), description = g('description'), tsRaw = g('ts'), nonce = g('nonce');
   if (!CATS.includes(category)) return fail('invalid_category');
   if (description.length < 20 || description.length > 4000) return fail('invalid_description');
+  if (GROUP_RE.test(description) || GROUP_RE.test(g('area') + ' ' + g('address'))) return fail('group_targeting');
   if (!/^\d{10,16}$/.test(tsRaw) || Math.abs(Date.now() - Number(tsRaw)) > 7200000) return fail('invalid_time');
   if (!nonce || nonce.length > 32) return fail('invalid_pow');
 
@@ -112,6 +139,12 @@ async function submitTip(request, env) {
     ).bind(tipId, await codeHash(env, code), category, description,
       clip(g('area'), 200), clip(g('address'), 300), clip(g('when'), 200), g('lang').slice(0, 5),
       JSON.stringify(keys), ts, ts).run();
+    try {
+      await ensureTipCols(env);
+      const sub = g('sub'), basis = g('basis');
+      await env.DB.prepare('UPDATE tips SET subtype = ?, basis = ? WHERE id = ?')
+        .bind((SUBS[category] || []).includes(sub) ? sub : null, BASES.includes(basis) ? basis : null, tipId).run();
+    } catch (_) {}
     return json({ code, ref: refOf(tipId) });
   } catch (e) {
     for (const k of keys) { try { await env.EVIDENCE.delete(k); } catch (_) {} }

@@ -81,6 +81,11 @@
     <a class="sup call" href="tel:0800428428"><span class="si" data-ico="heart" data-size="24"></span><span><b>GBV 0800 428 428</b><small>Gender-based violence. Free, 24 hours</small></span></a>
     <a class="sup call" href="tel:0800055555"><span class="si" data-ico="users" data-size="24"></span><span><b>Childline 0800 055 555</b><small>Child protection. You can also dial 116</small></span></a>
     <a class="sup call" href="tel:0861322322"><span class="si" data-ico="phone" data-size="24"></span><span><b>Lifeline 0861 322 322</b><small>Counselling and emotional support</small></span></a>
+    <a class="sup call" href="tel:0800701701"><span class="si" data-ico="shield" data-size="24"></span><span><b>Corruption 0800 701 701</b><small>National Anti-Corruption Hotline. SMS 39772</small></span></a>
+    <a class="sup call" href="tel:0800222777"><span class="si" data-ico="shield" data-size="24"></span><span><b>Human trafficking 0800 222 777</b><small>National Human Trafficking Hotline</small></span></a>
+    <a class="sup call" href="tel:0124064318"><span class="si" data-ico="shield" data-size="24"></span><span><b>Home Affairs corruption 012 406 4318</b><small>Counter Corruption: fake documents, bribes</small></span></a>
+    <a class="sup call" href="tel:0861400800"><span class="si" data-ico="shield" data-size="24"></span><span><b>Licensing corruption 0861 400 800</b><small>National Traffic Call Centre</small></span></a>
+    <a class="sup call" href="tel:0860010111"><span class="si" data-ico="shield" data-size="24"></span><span><b>Crime Stop 08600 10111</b><small>Anonymous tip-offs to SAPS</small></span></a>
     <a class="sup call" href="tel:0800567567"><span class="si" data-ico="heart" data-size="24"></span><span><b>Mental health 0800 567 567</b><small>SADAG mental health information line</small></span></a>
     <a class="sup call" href="tel:0861555777"><span class="si" data-ico="phone" data-size="24"></span><span><b>Poison help 0861 555 777</b><small>Poisons Information Helpline</small></span></a>
     <a class="sup call" href="tel:0870949774"><span class="si" data-ico="phone" data-size="24"></span><span><b>Sea rescue 087 094 9774</b><small>National Sea Rescue Institute (NSRI)</small></span></a>
@@ -110,6 +115,9 @@
 
     <div class="step" id="s2" hidden>
       <h2 data-i="step2"></h2>
+      <label id="subLbl"></label><div class="tags" id="subs"></div>
+      <label id="basLbl"></label><div class="tags" id="bases"></div>
+      <div class="note" id="conduct"></div>
       <textarea id="desc" maxlength="4000" data-ph="descPh"></textarea>
       <label data-i="whenLbl"></label>
       <div class="two"><input type="date" id="wdate" aria-label="Date"><input type="time" id="wtime" aria-label="Time"></div>
@@ -225,12 +233,39 @@ function renderChips() {
     const d = MP.el(ic, 24, 'disc');
     const l = document.createElement('span'); l.className = 'l'; l.textContent = t('cat_' + k);
     b.append(d, l);
-    b.onclick = () => { cat = k; renderChips(); showErr('#err', ''); setTimeout(() => { if (step === 1 && cat === k) { step = 2; renderStep(); window.scrollTo(0, 0); } }, 240); };
+    b.onclick = () => { if (cat !== k) { sub = null; } cat = k; renderChips(); showErr('#err', ''); setTimeout(() => { if (step === 1 && cat === k) { step = 2; renderStep(); window.scrollTo(0, 0); } }, 240); };
     c.append(b);
   });
 }
+
+/* ---------- what exactly + how do you know (conduct only) ---------- */
+const SUBL = {
+  drugs: { dealer: 'Someone selling drugs', near_school: 'Dealing near a school', lab: 'Drug lab or manufacturing house', protected: 'Dealer protected by someone' },
+  trafficking: { sham_marriage: 'Sham or fake marriage', forced_labour: 'Forced labour', sexual: 'Sexual exploitation', fake_recruiter: 'Fake job recruiter' },
+  fake_docs: { forged_id: 'Forged ID or documents', home_affairs_selling: 'Someone selling Home Affairs documents', licence_selling: 'Someone selling driving licences', vehicle_papers: 'Fake vehicle papers' },
+  corrupt_police: { protects_dealers: 'Officer protecting dealers', bribe: 'Bribe asked or taken', refuses_case: 'Refuses to open a case', criminal_links: 'Officer linked to criminals' },
+  corrupt_govt: { home_affairs_official: 'Home Affairs official', municipal_official: 'Municipal official', licensing_official: 'Licensing or testing official', tender_fraud: 'Tender fraud' },
+  building_hijack: { hijack: 'Building hijack', illegal_eviction: 'Illegal eviction', rent_collected: 'Rent collected by hijackers' },
+  violent_crime: { carjacking: 'Carjacking', robbery: 'Robbery', cash_in_transit: 'Cash in transit' },
+  gbv_sexual: { gbv: 'Gender-based violence', sexual_offence: 'Sexual offence' },
+  child_protection: { abuse: 'Child abuse', school_staff: 'School staff involved', harassing_learners: 'Harassing school learners', case_settled: 'Case settled privately' },
+  cover_up: { family_meeting: 'Family meeting to hush it up', officer_discussion: 'Officer pushing a "discussion"', witness_intimidated: 'Witness intimidated', adults_silent: 'Teachers or safe adults staying quiet' },
+  illegal_trading: { counterfeit: 'Counterfeit goods', expired_goods: 'Expired goods', no_permit: 'Trading without a permit', illegal_employment: 'Illegal employment' }
+};
+const BASEL = { saw: 'I saw it', victim: 'It happened to me', told: 'I was told', rumour: 'Just a rumour' };
+let sub = null, basis = null;
+function renderSubs() {
+  const box = $('#subs'), m = SUBL[cat] || {}; box.replaceChildren();
+  $('#subLbl').hidden = box.hidden = !Object.keys(m).length;
+  $('#subLbl').textContent = MPI.tr('What exactly?');
+  Object.entries(m).forEach(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag' + (sub === k ? ' on' : ''); b.textContent = MPI.tr(l); b.onclick = () => { sub = sub === k ? null : k; renderSubs(); }; box.append(b); });
+  const bb = $('#bases'); bb.replaceChildren(); $('#basLbl').textContent = MPI.tr('How do you know?');
+  Object.entries(BASEL).forEach(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag' + (basis === k ? ' on' : ''); b.textContent = MPI.tr(l); b.onclick = () => { basis = basis === k ? null : k; renderSubs(); }; bb.append(b); });
+  $('#conduct').textContent = MPI.tr('Describe what was done, where and when. Do not accuse a whole group or nationality. Reports that do this are rejected.');
+}
 let step = 1;
 function renderStep() {
+  if (step === 2) renderSubs();
   document.body.dataset.step = step;
   [1, 2, 3].forEach(n => { $('#s' + n).hidden = n !== step; });
   document.querySelectorAll('#prog i').forEach((e, i) => { e.className = i + 1 < step ? 'done' : i + 1 === step ? 'on' : ''; });
@@ -370,7 +405,7 @@ async function send() {
     const ts = String(Date.now());
     const nonce = await pow(desc, ts);
     const fd = new FormData();
-    fd.set('category', cat); fd.set('description', desc); fd.set('area', $('#area').value);
+    fd.set('category', cat); if (sub) fd.set('sub', sub); if (basis) fd.set('basis', basis); fd.set('description', desc); fd.set('area', $('#area').value);
     fd.set('address', $('#addr').value); fd.set('when', whenText()); fd.set('lang', lang);
     fd.set('ts', ts); fd.set('nonce', nonce);
     photos.forEach((p, i) => fd.append('photos', p.blob, 'p' + i + '.jpg'));
@@ -383,7 +418,7 @@ async function send() {
     resetForm();
     go('done');
   } catch (e) {
-    showErr('#err', e && e.code === 'invalid_time' ? t('errClock') : fmtErr());
+    showErr('#err', e && e.code === 'invalid_time' ? t('errClock') : e && e.code === 'group_targeting' ? MPI.tr('Please describe what a person did, not a whole group or nationality. Reports that point at a group cannot be accepted.') : fmtErr());
   } finally {
     btn.disabled = false; renderStep();
   }
@@ -397,7 +432,7 @@ $('#submit').onclick = () => {
 };
 $('#back').onclick = () => { step = Math.max(1, step - 1); showErr('#err', ''); renderStep(); window.scrollTo(0, 0); };
 function resetForm() {
-  cat = null;
+  cat = null; sub = null; basis = null;
   ['#desc', '#area', '#addr'].forEach(s => { $(s).value = ''; });
   freq = null; step = 1; setDate(); renderFreq(); renderStep();
   $('#confirm').checked = false;
