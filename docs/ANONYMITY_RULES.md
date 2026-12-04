@@ -27,3 +27,16 @@ Plain-language rules, and where each one is enforced in the code. Not legal advi
 ## Not in this version
 
 No direct messages, no images in chat, no group creation by members, no live typing indicators. These are the highest-risk features for stranger-to-stranger contact and are held back on purpose.
+
+## Areas, watches and keeping the wrong people out (build 026)
+
+Limits, all set at the top of `functions/_lib/chat.js`: 3 area rooms per member, 2 watches per organiser, 3 watches per area, 300 members per watch, joining needs you within 20 km of the area, 5 join requests waiting at once.
+
+How thugs are kept out, in layers (none is perfect, so the last layer matters most):
+1. **Open area rooms are treated as public.** Anyone near the area can join, so the rules assume a bad person may read it. Nothing sensitive belongs there, and personal details are scrubbed.
+2. **Location proof to join.** The phone sends its position once and the server only checks the distance. It is not stored. GPS can be faked, so this stops casual outsiders, not a determined one.
+3. **Account age.** Asking to join a watch, or registering one, needs an account at least a day old (`WATCH_MIN_DAYS`).
+4. **Watch rooms are approval-only.** The watch admin sees a made-up name and decides. Siza staff verify the organiser first (CPF, SAPS, street committee) before the watch exists.
+5. **Admin tools.** Remove a message, remove and ban a member, deny or ban a request. Bans stick to that room.
+6. **Everyone else.** Report (3 reports hide a message), block, rate limits, and 90-day deletion.
+7. **People.** Tell watch admins to meet or phone people before approving them, and to keep patrol times and plans off the app. A pseudonymous app cannot confirm who someone really is.

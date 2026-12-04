@@ -40,9 +40,12 @@
   <div class="hs" id="hs">
     <button class="grab" id="grab" type="button" aria-label="Show more"></button>
     <div class="row"><span class="ok" id="hOk"></span><div><b id="hT">Checking around you…</b><small id="hS"></small></div></div>
-    <button class="whereto" id="searchPill" type="button"><span data-ico="search" data-size="22"></span><span id="searchTxt">Where to?</span></button>
+    <button class="whereto" id="searchPill" type="button"><span data-ico="search" data-size="22"></span><span id="searchTxt">Search a place or route</span></button>
     <div class="pchips" id="pchips"></div>
     <div class="more">
+      <h4>Alert radius</h4>
+      <label class="rad"><input type="range" id="radius" min="1" max="25" step="1" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
+      <p class="note">Alerts within this distance of you count as "near you". Home and Work are shortcuts saved on this phone only. Tap one to check the way there.</p>
       <h4>Recent</h4><div id="recent"></div>
       <h4>Quick links</h4>
       <div class="shorts">
@@ -87,6 +90,8 @@
 
   <div class="sheet" id="sheet" hidden>
     <h3>What is happening?</h3>
+    <input type="search" id="rq" placeholder="Search the street or place where it happened" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
+    <div class="scroll" id="rqList" hidden></div>
     <p class="note" id="driveNote" hidden>Only report as a passenger, or when you have stopped safely.</p>
     <div class="grp" id="grp"><button type="button" data-g="road">On the road</button><button type="button" data-g="safe">Safety</button></div>
     <div class="mchips" id="chips"></div>
@@ -97,7 +102,7 @@
       <div class="athumbs" id="attList"></div>
       <p class="note" id="attNote">Optional. Photos lose camera and location data. Only signed-in neighbours can see them, and they are deleted when the alert expires.</p>
     </div>
-    <p class="note">Move the map so the circle sits over the area. We save the nearest block (about 150 m for safety, 50 m for road reports), not the exact spot.</p>
+    <p class="note">Search a street above, or move the map so the circle sits over the place. For everyone's safety we save the nearest block (about 150 m for safety, 50 m for road reports), never a house or exact address.</p>
     <div class="err" id="serr" hidden></div>
     <button class="btn" id="place" disabled>Place pin here</button>
     <button class="btn sec" id="cancel">Cancel</button>
@@ -111,8 +116,9 @@
   </div>
 
   <div class="sheet" id="goSheet" hidden>
-    <h3>Where to?</h3>
-    <input type="search" id="placeQ" placeholder="Search an address, place or town" autocomplete="off" enterkeyhint="search" aria-label="Search places">
+    <h3>Search a place or route</h3>
+    <p class="note">Pick a suburb, town or address. We check the way there for alerts and show them on the map.</p>
+    <input type="search" id="placeQ" placeholder="Search an address, suburb or town" autocomplete="off" enterkeyhint="search" aria-label="Search places">
     <div class="row2"><button class="btn sec" id="myArea" type="button">Use my location (15 km around me)</button></div>
     <div class="scroll"><div class="plist" id="plist"></div></div>
     <button class="btn sec" id="goClose">Close</button>
@@ -348,7 +354,7 @@ async function load() {
   const q = qbox(c, Math.min(Math.max((b.getNorth() - b.getSouth()) / 2, 0.03), 0.27), Math.min(Math.max((b.getEast() - b.getWest()) / 2, 0.035), 0.36)); // server limit; wide desktop screens load around the centre
   try {
     const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e);
-    pins = r.pins; draw(); refreshCards();
+    pins = r.pins; draw(); refreshCards(); loadAround();
   } catch (e) { if (e.code === 'too_wide') { pins = []; draw(); } }
   loadPoi();
 }
@@ -560,7 +566,16 @@ async function geoSearch(q) {
     list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => choose({ lat: x.la, lng: x.ln, name: x.n }) }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
   } catch (_) {}
 }
+let provView = null;
+function renderProv(code) {
+  const pv = PROV.find(x => x[0] === code), box = $('#plist'); box.replaceChildren();
+  box.append(h('button', { class: 'prow', type: 'button', onclick: () => { provView = null; renderGo(); } }, h('b', { text: '‹ All provinces' })));
+  box.append(h('button', { class: 'prow', type: 'button', onclick: () => { closeSheets(); map.setView([pv[2], pv[3]], pv[4]); toast('Zoom in on a town to see alerts.'); } }, h('b', { text: 'View ' + pv[1] + ' on the map' })));
+  PL.filter(x => x.p === code).sort((a, b) => a.n.localeCompare(b.n)).forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => choose({ lat: x.lat, lng: x.lng, name: x.n }) }, h('b', { text: x.n }), h('small', { text: pv[1] }))));
+}
 function renderGo() {
+  if (provView && !$('#placeQ').value.trim()) return renderProv(provView);
+  provView = null;
   const q = $('#placeQ').value.trim().toLowerCase(), box = $('#plist'); box.replaceChildren();
   clearTimeout(geoT); if (q.length >= 3) geoT = setTimeout(() => geoSearch(q), 450); else geoQ = '';
   const provRows = PROV.filter(p => !q || p[1].toLowerCase().includes(q)).map(p => ({ kind: 'prov', n: p[1], sub: tr('Province'), lat: p[2], lng: p[3], z: p[4] }));
@@ -569,15 +584,13 @@ function renderGo() {
   const rows = [...provRows, ...places].slice(0, 40);
   if (!rows.length) { box.append(h('p', { class: 'note', text: 'No match. Try a bigger town nearby or the province name.' })); return; }
   rows.forEach(r => box.append(h('button', { class: 'prow', type: 'button', onclick: () => {
-    closeSheets();
     if (r.kind === 'place') return choose({ lat: r.lat, lng: r.lng, name: r.n });
-    map.setView([r.lat, r.lng], r.z);
-    if (r.kind === 'prov') toast('Zoom in on a town to see pins.');
+    provView = PROV.find(x => x[1] === r.n)[0]; renderProv(provView);
   } }, h('b', { text: r.n }), h('small', { text: r.sub }))));
 }
 let saving = null;
 function openGo(title, kind) { saving = kind || null; $('#goSheet h3').textContent = title; toggleSheet('goSheet', () => { $('#placeQ').value = ''; geoQ = ''; renderGo(); }); }
-$('#goBtn').onclick = $('#searchPill').onclick = () => openGo('Where to?');
+$('#goBtn').onclick = $('#searchPill').onclick = () => openGo('Search a place or route');
 $('#postBtn').onclick = () => $('#fab').click();
 $('#placeQ').oninput = renderGo;
 $('#goClose').onclick = closeSheets;
@@ -648,6 +661,24 @@ async function launchArea() {
 
 /* ---------- safe travel: pick a destination, see alerts on the way, open turn-by-turn in Google Maps ---------- */
 let dest = null, destMk = null, destLn = null;
+// alerts are only loaded for the screen you are looking at, so fetch the radius around you and the corridor to a destination as well
+let extra = new Map(), radiusKm = Math.min(25, Math.max(1, +store.get('mp_radius') || 3));
+const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); return [...m.values()]; };
+async function loadBox(lat, lng, hs, ws) {
+  const q = qbox({ lat, lng }, hs, ws);
+  try { const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e); r.pins.forEach(p => extra.set(p.id, p)); } catch (_) {}
+}
+let aroundKey = '';
+async function loadAround() {
+  const c = here || map.getCenter(), k = c.lat.toFixed(2) + ',' + c.lng.toFixed(2) + ',' + radiusKm + ',' + (dest ? dest.lat.toFixed(2) + dest.lng.toFixed(2) : '');
+  if (k === aroundKey || map.getZoom() < MINZ) return; aroundKey = k;
+  extra = new Map();
+  const hs = Math.min(0.27, radiusKm / 111 + 0.01), ws = Math.min(0.36, radiusKm / 98 + 0.01);
+  await loadBox(c.lat, c.lng, hs, ws);
+  if (dest) { const n = Math.min(6, Math.ceil(Math.max(Math.abs(dest.lat - c.lat) / 0.4, Math.abs(dest.lng - c.lng) / 0.5)));
+    for (let i = 1; i <= n; i++) await loadBox(c.lat + (dest.lat - c.lat) * i / n, c.lng + (dest.lng - c.lng) * i / n, 0.25, 0.3); }
+  updateHome(); if (dest) updateTravel();
+}
 const SUPPORT_T = { police: '🚓', fire_station: '🚒', hospital: '🏥', clinic: '🏥', community_centre: '🏘️', pharmacy: '💊' };
 function segKm(p, a, b) { // distance from point p to segment a-b, in km, flat-earth is fine at these sizes
   const k = Math.cos(a.lat * Math.PI / 180), X = q => [(q.lng) * k * 111.32, q.lat * 110.57], [px, py] = X(p), [ax, ay] = X(a), [bx, by] = X(b);
@@ -662,7 +693,7 @@ function setDest(d) {
   enterTravel(true);
   map.fitBounds(L.latLngBounds([[base.lat, base.lng], [d.lat, d.lng]]).pad(0.25), { maxZoom: 15 });
   $('#searchTxt').textContent = d.name.split(',')[0];
-  setTimeout(updateTravel, 900);
+  setTimeout(updateTravel, 900); aroundKey = ''; loadAround();
 }
 function enterTravel(keep) {
   document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = 'Safe travel';
@@ -676,24 +707,29 @@ function leaveTravel() {
 function updateTravel() {
   if (!document.body.classList.contains('travel')) return;
   const c = map.getCenter(), base = here || { lat: c.lat, lng: c.lng };
-  const real = pins.filter(p => !p.sample && visible(p));
+  const real = allPins().filter(p => !p.sample && visible(p));
   let hit, ok;
-  if (dest) hit = real.filter(p => segKm(p, base, dest) <= 0.8); else hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= 3);
+  if (dest) hit = real.filter(p => segKm(p, base, dest) <= 0.8); else hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm);
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
   ok = hit.length === 0;
   $('#tOk').className = 'ok' + (ok ? '' : ' bad'); $('#tOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
   $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (ok ? tr('No alerts near you') : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you'));
-  $('#tS').textContent = ok ? (dest ? tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within 3 km')) : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#tS').textContent = ok ? (dest ? tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within') + ' ' + radiusKm + ' km') : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   let best = null;
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = !best;
   if (best) { $('#tNearE').textContent = SUPPORT_T[best.x.t]; $('#tNearN').textContent = best.x.n || best.x.t.replace(/_/g, ' '); $('#tNearD').textContent = best.d.toFixed(1) + ' km  •  ' + best.x.t.replace(/_/g, ' '); $('#tNearBtn').onclick = () => map.setView([best.x.la, best.x.ln], 17); }
-  $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Search a destination above. Drive mode keeps warning you about hazards ahead.');
+  $('#tGo').textContent = dest ? 'Start navigation' : 'Choose destination';
+  $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Tap Choose destination to search a place. Drive mode keeps warning you about hazards ahead.');
 }
 $('#tX').onclick = leaveTravel;
+$('#hT').parentElement.parentElement.onclick = () => { if (nearest) showAlertAt(nearest); };
+const rg = $('#radius'); rg.value = radiusKm; $('#radV').textContent = radiusKm + ' km';
+rg.oninput = () => { radiusKm = +rg.value; $('#radV').textContent = radiusKm + ' km'; store.set('mp_radius', String(radiusKm)); updateHome(); if (dest) updateTravel(); };
+rg.onchange = () => { aroundKey = ''; loadAround(); };
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
-  if (!dest) { toast('Search a destination first.'); return $('#searchPill').click(); }
+  if (!dest) return $('#searchPill').click();
   window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + dest.lat + ',' + dest.lng, '_blank', 'noopener');
 };
 
@@ -734,18 +770,28 @@ function renderRecent() {
 const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function alertRow(p, base, sample) {
   const [ic, label] = CATS[p.category] || ['alert8', 'Alert'], hot = HOTK.includes(p.category);
-  const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => { map.setView([p.lat, p.lng], 17); $('#hs').classList.remove('open'); } },
+  const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => showAlertAt(p) },
     h('span', { class: 'ai' }, MP.el(ic, 20)),
     h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
   return row;
 }
+let nearest = null;
+function showAlertAt(p) {
+  map.setView([p.lat, p.lng], 17); $('#hs').classList.remove('open');
+  const ring = L.circle([p.lat, p.lng], { radius: p.category && FINE_R.includes(p.category) ? 60 : 130, color: '#E03C31', weight: 3, fillOpacity: .12 }).addTo(map);
+  setTimeout(() => map.removeLayer(ring), 8000);
+  toast('This is the area where it was reported. Exact spots are kept to the nearest block.');
+}
+const FINE_R = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'];
 function updateHome() {
   const c = map.getCenter(), base = here || { lat: c.lat, lng: c.lng };
-  const real = pins.filter(p => !p.sample && visible(p));
-  const hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= 3), ok = !hit.length, hot = hit.filter(p => HOTK.includes(p.category)).length;
+  const real = allPins().filter(p => !p.sample && visible(p));
+  const hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm), ok = !hit.length, hot = hit.filter(p => HOTK.includes(p.category)).length;
+  nearest = hit.slice().sort((a, b) => dist(base.lat, base.lng, a.lat, a.lng) - dist(base.lat, base.lng, b.lat, b.lng))[0] || null;
+  $('#hT').parentElement.parentElement.classList.toggle('tap', !!nearest);
   $('#hOk').className = 'ok' + (ok ? '' : ' bad'); $('#hOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
   $('#hT').textContent = ok ? 'No alerts near you' : hit.length + (hit.length === 1 ? ' alert near you' : ' alerts near you');
-  $('#hS').textContent = ok ? 'Nothing reported within 3 km. Tap + to warn your neighbours.' : (hot ? hot + ' serious. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#hS').textContent = ok ? 'Nothing reported within ' + radiusKm + ' km. Tap + to warn your neighbours.' : (hot ? hot + ' serious. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   const box = $('#alertList'); box.replaceChildren();
   const list = real.slice().sort((a, b) => b.created_at - a.created_at).slice(0, 4);
   if (list.length) list.forEach(p => box.append(alertRow(p, base, false)));
@@ -902,6 +948,18 @@ function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#hs
 let postFocus = null;
 $('#fab').onclick = gate(() => { if (map.getZoom() < 13 && !here) locate(p => { map.setView([p.lat, p.lng], 16); }); const f = postFocus; postFocus = null; openReport(f); });
 $('#cancel').onclick = closeReport;
+let rqT = 0;
+$('#rq').oninput = () => {
+  clearTimeout(rqT); const q = $('#rq').value.trim(), box = $('#rqList');
+  if (q.length < 3) { box.hidden = true; return; }
+  rqT = setTimeout(async () => {
+    try {
+      const r = await fetch('/api/geo?q=' + encodeURIComponent(q), { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
+      const list = (await r.json()).places || []; box.replaceChildren(); box.hidden = !list.length;
+      list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => { box.hidden = true; $('#rq').value = x.n.split(',')[0]; map.setView([x.la, x.ln], 18); toast('Check the circle sits on the right block, then place the pin.'); } }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
+    } catch (_) {}
+  }, 450);
+};
 
 /* ---------- photos and voice notes on a report ---------- */
 let attPhotos = [], attAudio = null, rec = null, recT = null;

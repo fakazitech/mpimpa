@@ -134,7 +134,7 @@ dialog::backdrop{background:#000a}
 
 <dialog id="dlg3">
   <h3 style="margin-top:0">Map moderation</h3>
-  <select id="m-st" style="margin-bottom:8px"><option value="flagged">Flagged by users</option><option value="hidden">Hidden by votes</option><option value="active">Active</option><option value="removed">Removed</option><option value="chat">Chat: reported messages</option></select>
+  <select id="m-st" style="margin-bottom:8px"><option value="flagged">Flagged by users</option><option value="hidden">Hidden by votes</option><option value="active">Active</option><option value="removed">Removed</option><option value="chat">Chat: reported messages</option><option value="watches">Chat: watch applications</option></select>
   <div id="m-list"></div>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="mClose">Close</button></div>
 </dialog>
@@ -342,6 +342,16 @@ const dlg3 = $('#dlg3');
 async function loadMod() {
   const box = $('#m-list'); box.replaceChildren(h('p', { style: 'color:var(--mut)', text: 'Loading…' }));
   try {
+    if ($('#m-st').value === 'watches') {
+      const { watches, limits } = await api('GET', '/map/chat/watches?status=pending'); box.replaceChildren();
+      box.append(h('p', { style: 'color:var(--mut);font-size:13px', text: 'Limits: ' + limits.per_admin + ' watches per person, ' + limits.per_area + ' per area, ' + limits.max_members + ' members per watch, ' + limits.areas_per_member + ' areas per member. Check the applicant is who they say (CPF, SAPS, street committee) before approving.' }));
+      if (!watches.length) box.append(h('p', { style: 'color:var(--mut)', text: 'No applications waiting.' }));
+      watches.forEach(w => {
+        const act = (label, st) => h('button', { class: 'btn sec sm', text: label, onclick: async () => { try { await api('POST', '/map/chat/watches/' + w.id, { status: st }); } catch (e) { alert(e.code === 'watch_limit' ? 'That person already runs the maximum number of watches.' : e.code === 'area_watch_limit' ? 'That area already has the maximum number of watches.' : 'Could not do that.'); } loadMod(); } });
+        box.append(h('div', { class: 'box' }, h('div', { style: 'font-weight:700', text: w.org + ' · ' + w.area }), h('div', { style: 'color:var(--mut);font-size:13px', text: 'by ' + w.pseudonym + ' · runs ' + w.owns + ' watch(es) already' }), h('div', { text: w.note || '(no note)' }), h('div', { class: 'row', style: 'margin-top:8px' }, act('Approve', 'approved'), act('Reject', 'rejected'))));
+      });
+      return;
+    }
     if ($('#m-st').value === 'chat') {
       const { messages } = await api('GET', '/map/chat/reported'); box.replaceChildren();
       if (!messages.length) box.append(h('p', { style: 'color:var(--mut)', text: 'Nothing here.' }));
@@ -391,6 +401,6 @@ $('#demoOff').onclick = async () => {
 
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Siza version 0.16.0, build 025</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Siza version 0.17.0, build 026</p>
 </body>
 </html>

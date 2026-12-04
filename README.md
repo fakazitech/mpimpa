@@ -103,3 +103,9 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Anonymity rules and enforcement: `docs/ANONYMITY_RULES.md`. Server-side PII scrub, per-room aliases, moderators see aliases only.
 - Admin: Map moderation > "Chat: reported messages".
 - Tests: `e2e_chat.mjs` (29 checks).
+
+## Build 026 (v0.17.0)
+- Map: "Search a place or route" (was "Where to?"), province drill-down to towns, alert radius slider (1 to 25 km), alerts load for the radius and along the route, tap the status to see where the alert is, address search when placing a pin, clearer navigation button.
+- Theme: Auto is now a blend (light pages, charcoal header, dock and sheets), not dark.
+- Chat: areas come from OpenStreetMap place names near you (no typed names), read before joining, 3 areas per member, verified neighbourhood watches (staff-approved, approval-only rooms, admin tools). Admin > Map moderation has "Chat: watch applications".
+- Tests: `e2e_chat2.mjs` (42 checks).
