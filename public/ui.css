@@ -599,3 +599,21 @@ html[data-theme="dark"] body.map #searchBtn{background:var(--dk);color:var(--dkt
 .tcard{padding:12px 14px}
 .tcard .rad{margin:6px 0 2px}
 #pchips{margin:8px 0}
+
+/* build 033: contrast fixes for the charcoal header and dock in Auto (blend) mode */
+html[data-theme="mix"] .top .logo,html[data-theme="mix"] .top .wm,html[data-theme="mix"] .top .ttl{color:#fff}
+html[data-theme="mix"] body[data-view=home] .wm small,html[data-theme="mix"] .wm small{color:#B9C3CC}
+html[data-theme="mix"] .top .nb{color:#E4E9ED}
+html[data-theme="mix"] .dock{border-top:0;box-shadow:none}
+html[data-theme="mix"] .dock>*{color:#B3BDC6}
+html[data-theme="mix"] .dock .on{color:#fff}
+html[data-theme="mix"] .dock .on::before{background:var(--ac,#fff)}
+html[data-theme="mix"] .dock .post>span:first-child{background:#fff;color:#262C33;box-shadow:0 6px 16px #0006,0 0 0 4px #262C33}
+/* the report card shows the place it names */
+#pickCard b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fab::after{display:none!important}
+.fab svg{overflow:visible}
+.wpin span img,.wem img,.wai img{display:block;width:24px;height:24px;pointer-events:none}
+.wem.big img{width:32px;height:32px}
+.wem img{width:22px;height:22px}
+.wpin span{filter:none}

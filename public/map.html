@@ -42,7 +42,7 @@
     <div class="row2"><button class="y" id="afterMore" type="button">Add detail</button><button id="afterUndo" type="button">Undo</button><button id="afterX" type="button">Done</button></div>
   </div>
   <div class="ask" id="pickCard" hidden>
-    <b>Selected spot</b>
+    <b id="pcName">Selected spot</b>
     <div class="row2"><button class="y" id="pcView" type="button">Check alerts here</button><button id="pcGo" type="button">Route here</button><button id="pcX" type="button">Cancel</button></div>
   </div>
   <div class="qbar" id="qbar" hidden></div>
@@ -211,7 +211,8 @@ Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
 GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
 const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#FFB612', pothole: '#FFB612', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#FFB612', lights_out: '#2F54EB' };
 const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦' };
-const emo = (k, cls) => h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612'), text: EMO[k] || '❗' });
+const eimg = k => '<img src="vendor/emoji/' + (EMO[k] ? k : 'other') + '.svg" alt="" width="24" height="24" draggable="false">';
+const emo = (k, cls) => { const e = h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612') }); e.innerHTML = eimg(k); return e; };
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
 const isRoad = k => GROUPS.road[1].includes(k);
 const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
@@ -319,7 +320,7 @@ function draw() {
   pins.concat(samplePins()).filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
-    const icon = L.divIcon({ className: '', iconSize: [46, 54], iconAnchor: [23, 52], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '"><span>' + (EMO[p.category] || '❗') + '</span></div>' });
+    const icon = L.divIcon({ className: '', iconSize: [46, 54], iconAnchor: [23, 52], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '"><span>' + eimg(p.category) + '</span></div>' });
     L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).bindPopup(() => popup(p, label));
   });
 }
@@ -805,10 +806,18 @@ function viewArea(d, z) {
   document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = d.name; $('#searchTxt').textContent = d.name;
   aroundKey = ''; loadAround(); updateTravel();
 }
-let pickMk = null;
-function clearPick() { if (pickMk) { map.removeLayer(pickMk); pickMk = null; } $('#pickCard').hidden = true; }
-$('#pcView').onclick = () => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (d) viewArea({ lat: d.lat, lng: d.lng, name: tr('Selected spot') }); };
-$('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (d) { addRecent({ lat: d.lat, lng: d.lng, name: tr('Selected spot') }); setDest({ lat: d.lat, lng: d.lng, name: tr('Selected spot') }); } };
+let pickMk = null, pickName = '';
+function spotName() { return pickName || tr('Selected spot'); }
+function nameSpot(ll) {
+  pickName = ''; $('#pcName').textContent = tr('Selected spot');
+  fetch('/api/geo?lat=' + ll.lat.toFixed(4) + '&lng=' + ll.lng.toFixed(4), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.name || !pickMk || pickMk.getLatLng().lat !== ll.lat) return;
+    pickName = d.name; $('#pcName').textContent = d.name;
+  }).catch(() => {});
+}
+function clearPick() { pickName = ''; if (pickMk) { map.removeLayer(pickMk); pickMk = null; } $('#pickCard').hidden = true; }
+$('#pcView').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) viewArea({ lat: d.lat, lng: d.lng, name: nm }); };
+$('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) { addRecent({ lat: d.lat, lng: d.lng, name: nm }); setDest({ lat: d.lat, lng: d.lng, name: nm }); } };
 $('#pcX').onclick = clearPick;
 
 /* ---------- landing sheet: what is around you, Where to?, saved places, recent, latest alerts, weather ---------- */
@@ -849,7 +858,7 @@ const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 6000
 function alertRow(p, base, sample) {
   const [ic, label] = CATS[p.category] || ['alert8', 'Alert'], hot = HOTK.includes(p.category);
   const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => showAlertAt(p) },
-    h('span', { class: 'ai wai', style: '--c:' + (CATC[p.category] || '#FFB612') }, EMO[p.category] || '❗'),
+    emo(p.category, 'ai wai'),
     h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
   return row;
 }
@@ -1158,7 +1167,7 @@ map.on('click', e => {
   if (open) return dismissSheet(open);
   if (driving || e.originalEvent.target.closest('.leaflet-marker-icon,.leaflet-control')) return;
   if (pickMk) map.removeLayer(pickMk);
-  pickMk = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map); $('#pickCard').hidden = false; setHs('min');
+  pickMk = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map); $('#pickCard').hidden = false; setHs('min'); nameSpot(e.latlng);
 });
 
 
@@ -1248,7 +1257,7 @@ $('#bkRestore').onclick = async () => {
 $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
 document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });
 
-MP.fill(); $('#fab').innerHTML = '<svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true"><path d="M32 6 60 56H4z" fill="#FFC400" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M32 22v18" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="47" r="3.2" fill="#111"/><circle cx="50" cy="46" r="11" fill="#111" stroke="#FFC400" stroke-width="2"/><path d="M50 40v12M44 46h12" stroke="#FFC400" stroke-width="3" stroke-linecap="round"/></svg>';
+MP.fill(); $('#fab').innerHTML = '<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M30 8 54 52H6z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M30 22v14" stroke="#1B232C" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="44" r="3" fill="#1B232C"/><circle cx="51" cy="14" r="11" fill="#1B232C"/><path d="M51 8v12M45 14h12" stroke="#FFB612" stroke-width="3.4" stroke-linecap="round"/></svg>';
 let deepLink = false;
 { // a shared link opens the map on that spot
   const m = /^#(-?\d+\.\d+),(-?\d+\.\d+),(\d+)$/.exec(location.hash);

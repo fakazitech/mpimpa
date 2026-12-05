@@ -427,7 +427,18 @@ async function poi(request, env) {
 
 /* ---------- destination search: addresses and places in South Africa, via our proxy (the provider never sees the device) ---------- */
 async function geo(request, env) {
-  const u = new URL(request.url), q = (u.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
+  const u = new URL(request.url);
+  if (u.searchParams.has('lat')) { /* reverse: name a tapped spot. Rounded to 3 decimals (about 100 m) before it leaves us. */
+    const la = Math.round(+u.searchParams.get('lat') * 1000) / 1000, ln = Math.round(+u.searchParams.get('lng') * 1000) / 1000;
+    if (!isFinite(la) || !isFinite(ln) || la < -35.5 || la > -21 || ln < 16 || ln > 33.5) return json({ error: 'bad_query' }, 400);
+    let r; try { r = await fetch((env.NOMINATIM_REV_URL || 'https://nominatim.openstreetmap.org/reverse') + '?format=jsonv2&zoom=17&lat=' + la + '&lon=' + ln, { headers: { 'user-agent': 'Siza/0.18 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }); } catch (_) { r = null; }
+    let d = null; try { d = r && r.ok ? await r.json() : null; } catch (_) {}
+    const a = (d && d.address) || {};
+    const road = a.road || a.pedestrian || a.neighbourhood || '', sub = a.suburb || a.neighbourhood || a.city_district || a.town || a.village || a.city || '';
+    const name = [road, sub && sub !== road ? sub : ''].filter(Boolean).join(', ').slice(0, 80);
+    return json({ name: name || null }, 200, { 'cache-control': 'public, max-age=86400' });
+  }
+  const q = (u.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
   if (q.length < 3 || q.length > 80) return json({ error: 'bad_query' }, 400);
   let r;
   try { r = await fetch((env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org/search') + '?format=jsonv2&limit=6&countrycodes=za&q=' + encodeURIComponent(q), { headers: { 'user-agent': 'Siza/0.13 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); } catch (_) { r = null; }

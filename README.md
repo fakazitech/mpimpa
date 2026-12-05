@@ -140,3 +140,9 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Clean map: the dark bottom screen is gone. The map shows one small card (alerts near you with a View button, plus the radius slider). Start navigation and the Drive mode button are removed from the card (Drive mode stays in More).
 - Search moved to a search button on the left. Home, Work and recent places now live inside the search sheet.
 - The card's × only appears when you are checking an area or a route, and takes you back to "near you".
+
+## Build 033 (v0.18.6)
+- Tapping the map names the spot (street, suburb) through `/api/geo?lat=&lng=` (coordinates rounded to ~100 m, proxied, nothing stored).
+- Alert icons are bundled Twemoji SVGs (CC-BY 4.0, credited in the legal page), so pins look the same on every phone and work offline.
+- Fixed low-contrast header title and bottom-nav labels in Auto mode; redrew the report button.
+- Not done: push notifications for nearby alerts; drive mode is untested on a real phone.
