@@ -174,6 +174,7 @@ $('#fq').oninput = () => {
 
 /* ---------- a room ---------- */
 async function openRoom(r) {
+  try { if (!history.state || history.state.room !== 1) history.pushState({ room: 1 }, ''); } catch (_) {}
   const p = pos || await getPos();
   try { if (r.joined && r.kind === 'topic' === false && false) { } if (!r.joined && r.kind === 'topic') await api('POST', '/chat/rooms/' + r.id + '/join'); } catch (_) { return say('Could not open the room.'); }
   cur = r; last = 0; replyTo = null; mem = {}; $('#rq').hidden = true; $('#msgs').replaceChildren(); $('#rname').textContent = r.name; $('#rwho').textContent = ''; $('#reqs').replaceChildren(); $('#rtools').replaceChildren();
@@ -227,7 +228,8 @@ function bubble(m) {
     q ? el('div', { class: 'rq', text: q.alias + ': ' + q.body.slice(0, 80) }) : '', el('div', { text: m.body }), tl);
   return b;
 }
-$('#back').onclick = () => { show('list'); loadAll(); };
+$('#back').onclick = () => { if (history.state && history.state.room === 1) history.back(); else { show('list'); loadAll(); } };
+window.addEventListener('popstate', () => { if (!$('#room').hidden) { show('list'); loadAll(); } });
 $('#f').onsubmit = async e => {
   e.preventDefault(); const t = $('#t').value.trim(); if (!t || !cur) return;
   $('#t').value = '';

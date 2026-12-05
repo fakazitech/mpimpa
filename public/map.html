@@ -21,6 +21,7 @@
   <div class="hint" id="hint" hidden></div>
   <div class="toast" id="toast" hidden></div>
   <span id="who" hidden></span><span id="mtitle" hidden></span>
+  <button class="fb" id="backBtn" type="button" aria-label="Back" data-ico="back"></button>
   <button class="fb" id="menuBtn" type="button" aria-label="Menu" data-ico="menu"></button>
   <button class="fb" id="locBtn" type="button" aria-label="Find me" data-ico="locate"></button>
   <div class="fcol" id="tools">
@@ -680,7 +681,7 @@ function goMyArea() {
     if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return pickArea('You seem to be outside South Africa. Pick an area.');
     showHere(p); $('#toast').hidden = true;
     if (areaCtr) return;
-    map.setView([p.lat, p.lng], 17); // street level, like a navigation app: your street and the blocks around you
+    map.setView([p.lat, p.lng], 15); // wide enough to see the neighbourhood and nearby alerts
   }, () => pickArea('Could not find you. Pick your area instead.'));
 }
 async function launchArea() {
@@ -1140,6 +1141,27 @@ map.on('click', e => {
   if (pickMk) map.removeLayer(pickMk);
   pickMk = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map); $('#pickCard').hidden = false;
 });
+
+
+/* ---------- Back: closes what is open first, then goes to the Siza home page. Never leaves the app. ---------- */
+const hasOverlay = () => [...document.querySelectorAll('.sheet')].some(x => !x.hidden && x.id !== 'welcome') || !$('#pickCard').hidden || !$('#after').hidden || document.body.classList.contains('travel') || !$('#hs').hidden && $('#hs').classList.contains('open');
+function closeTop() {
+  const open = [...document.querySelectorAll('.sheet')].filter(x => !x.hidden && x.id !== 'welcome').pop();
+  if (open) { dismissSheet(open); return true; }
+  if (!$('#pickCard').hidden) { clearPick(); return true; }
+  if (!$('#after').hidden) { $('#after').hidden = true; return true; }
+  if (document.body.classList.contains('travel')) { leaveTravel(); return true; }
+  if ($('#hs').classList.contains('open')) { $('#hs').classList.remove('open'); return true; }
+  if (driving) { driveOff(); return true; }
+  return false;
+}
+let inGuard = false;
+try { history.replaceState({ siza: 'base' }, ''); history.pushState({ siza: 'top' }, ''); inGuard = true; } catch (_) {}
+window.addEventListener('popstate', () => {
+  if (closeTop()) { try { history.pushState({ siza: 'top' }, ''); } catch (_) {} return; }
+  location.href = './';
+});
+$('#backBtn').onclick = () => { if (!closeTop()) location.href = './'; };
 
 /* ---------- nearby alerts (page must be open) ---------- */
 let alertCfg = { on: false, km: 2 };

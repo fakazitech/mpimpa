@@ -124,3 +124,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 028 (v0.18.1)
 - Waze-style icons: filled, colour-coded teardrop pins with a clear picture for each alert type (map pins, the report grid, alert lists and the drive-mode quick bar).
+
+## Build 029 (v0.18.2)
+- Back never leaves the app: a Back button on the map and the phone's back gesture close the open sheet, route or card first, then go to the Siza home page. In Chat, Back goes from a room to the room list.
+- The map opens at neighbourhood level (zoom 15) instead of street level, so it no longer looks zoomed in.
