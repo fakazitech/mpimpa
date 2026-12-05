@@ -255,7 +255,100 @@ async function flagPin(env, H, me, id) {
   return H.json({ ok: true });
 }
 
-import { handleChat, handleChatAdmin, scrub } from './chat.js';
+import { handleChat, handleChatAdmin, scrub, aliasFor } from './chat.js';
+
+/* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
+let comOk = false;
+async function ensureComments(env) {
+  if (comOk) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS map_comments (id TEXT PRIMARY KEY, pin_id TEXT NOT NULL, user_id TEXT NOT NULL, text TEXT NOT NULL, ts INTEGER NOT NULL, status TEXT NOT NULL DEFAULT \'ok\')').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS com_pin ON map_comments(pin_id, ts)').run();
+  comOk = true;
+}
+function areaBox(u) {
+  const la = num(u.searchParams.get('lat')), ln = num(u.searchParams.get('lng')); let km = num(u.searchParams.get('km'));
+  if (isNaN(la) || isNaN(ln) || la < LAT0 || la > LAT1 || ln < LNG0 || ln > LNG1) return null;
+  km = isNaN(km) ? 15 : Math.min(90, Math.max(5, km));
+  const dla = km / 111, dln = km / (111 * Math.cos(la * Math.PI / 180));
+  return { s: la - dla, n: la + dla, w: ln - dln, e: ln + dln, la, ln, km };
+}
+const periodMs = u => { const d = num(u.searchParams.get('days')); return (isNaN(d) ? 7 : Math.min(30, Math.max(1, Math.round(d)))) * 24 * HOUR; };
+const hav = (a, b, c, d) => { const r = x => x * Math.PI / 180, k = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(k)); };
+
+async function feed(request, env, H, me) {
+  await ensureMedia(env); await ensureNote(env); await ensureComments(env);
+  const u = new URL(request.url), bx = areaBox(u); if (!bx) return H.fail('bad_area');
+  const cat = u.searchParams.get('cat'), top = u.searchParams.get('sort') === 'top';
+  if (cat && !TTL_H[cat]) return H.fail('invalid');
+  const since = Date.now() - periodMs(u);
+  const { results } = await env.DB.prepare(
+    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.created_at, p.expires_at, ' +
+    '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
+    '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
+    '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
+    "(SELECT COUNT(*) FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok') AS cc, " +
+    '(SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
+    "FROM map_pins p WHERE p.status = 'active' AND p.created_at > ? AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? " + (cat ? 'AND p.category = ? ' : '') +
+    'ORDER BY p.created_at DESC LIMIT 300'
+  ).bind(...[me.id, since, bx.s, bx.n, bx.w, bx.e].concat(cat ? [cat] : [])).all();
+  let posts = results.filter(p => hav(bx.la, bx.ln, p.lat, p.lng) <= bx.km).map(p => ({ ...shape(p, me), comments: p.cc || 0, live: p.expires_at > Date.now() }));
+  if (top) posts.sort((a, b) => (b.confirms - b.gone) - (a.confirms - a.gone) || b.created_at - a.created_at);
+  return H.json({ posts: posts.slice(0, 60), total: posts.length, now: Date.now() });
+}
+
+async function stats(request, env, H) {
+  const u = new URL(request.url), bx = areaBox(u); if (!bx) return H.fail('bad_area');
+  const span = periodMs(u), now = Date.now(), since = now - span;
+  const { results } = await env.DB.prepare(
+    "SELECT p.category, p.lat, p.lng, p.created_at, (SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c FROM map_pins p WHERE p.status IN ('active','hidden') AND p.created_at > ? AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? LIMIT 5000"
+  ).bind(since - span, bx.s, bx.n, bx.w, bx.e).all();
+  const rows = results.filter(r => hav(bx.la, bx.ln, r.lat, r.lng) <= bx.km);
+  const cur = rows.filter(r => r.created_at > since), prev = rows.length - cur.length;
+  const by = {}, hours = new Array(24).fill(0), days = {};
+  const SAFE = ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'];
+  let safety = 0, road = 0, confirmed = 0;
+  for (const r of cur) {
+    by[r.category] = (by[r.category] || 0) + 1; SAFE.includes(r.category) ? safety++ : road++; if (r.c >= 2) confirmed++;
+    const t = new Date(r.created_at + 2 * HOUR); hours[t.getUTCHours()]++; const k = t.toISOString().slice(0, 10); days[k] = (days[k] || 0) + 1;
+  }
+  const nd = Math.round(span / (24 * HOUR)), series = [];
+  for (let i = nd - 1; i >= 0; i--) { const k = new Date(now + 2 * HOUR - i * 24 * HOUR).toISOString().slice(0, 10); series.push([k, days[k] || 0]); }
+  const cats = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, n }));
+  const peak = cur.length >= 5 ? hours.indexOf(Math.max(...hours)) : null;
+  return H.json({ total: cur.length, prev, safety, road, confirmed, cats, series, peak, km: bx.km, days: nd }, 200, { 'cache-control': 'public, max-age=120' });
+}
+
+async function listComments(env, H, me, pinId) {
+  await ensureComments(env);
+  const pin = await env.DB.prepare("SELECT user_id FROM map_pins WHERE id = ? AND status = 'active'").bind(pinId).first();
+  if (!pin) return H.fail('not_found', 404);
+  const { results } = await env.DB.prepare("SELECT id, user_id, text, ts FROM map_comments WHERE pin_id = ? AND status = 'ok' ORDER BY ts ASC LIMIT 60").bind(pinId).all();
+  const out = [];
+  for (const r of results) out.push({ id: r.id, who: await aliasFor(env, H, r.user_id, 'pin:' + pinId), op: r.user_id === pin.user_id, mine: r.user_id === me.id, text: r.text, ts: r.ts });
+  return H.json({ comments: out });
+}
+async function addComment(request, env, H, me, pinId) {
+  await ensureComments(env);
+  const b = await H.readJson(request); if (!b || typeof b.text !== 'string') return H.fail('bad_request');
+  const pin = await env.DB.prepare("SELECT id FROM map_pins WHERE id = ? AND status = 'active'").bind(pinId).first();
+  if (!pin) return H.fail('not_found', 404);
+  const text = scrub(b.text.slice(0, 400)).text.slice(0, 200).trim(); if (text.length < 2) return H.fail('too_short');
+  if (await overLimit(env, 'map_comments', 'ts', me.id, 12)) return H.fail('rate_limited', 429);
+  const id = crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO map_comments (id, pin_id, user_id, text, ts) VALUES (?, ?, ?, ?, ?)').bind(id, pinId, me.id, text, Date.now()).run();
+  return H.json({ ok: true, id });
+}
+async function commentAct(env, H, me, id, act) {
+  await ensureComments(env);
+  const c = await env.DB.prepare("SELECT id, user_id FROM map_comments WHERE id = ? AND status = 'ok'").bind(id).first();
+  if (!c) return H.fail('not_found', 404);
+  if (act === 'delete') { if (c.user_id !== me.id) return H.fail('forbidden', 403); await env.DB.prepare("UPDATE map_comments SET status = 'removed' WHERE id = ?").bind(id).run(); return H.json({ ok: true }); }
+  if (await overLimit(env, 'map_flags', 'ts', me.id, LIMITS.flags)) return H.fail('rate_limited', 429);
+  await env.DB.prepare('INSERT OR IGNORE INTO map_flags (pin_id, user_id, ts) VALUES (?, ?, ?)').bind(id, me.id, Date.now()).run();
+  const f = await env.DB.prepare('SELECT COUNT(*) AS n FROM map_flags WHERE pin_id = ?').bind(id).first();
+  if (f.n >= 2) await env.DB.prepare("UPDATE map_comments SET status = 'flagged' WHERE id = ?").bind(id).run();
+  return H.json({ ok: true });
+}
 
 export async function handleMap(request, env, path, H) {
   const m = request.method;
@@ -263,6 +356,10 @@ export async function handleMap(request, env, path, H) {
   const me = await authUser(request, env, H);
   // Reading the map needs no account: guests see the same coarse pins, just without "mine" or their votes.
   if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
+  const guest = me || { id: '', banned: 0 }; let g;
+  if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
+  if (path === '/stats' && m === 'GET') return stats(request, env, H);
+  if ((g = path.match(/^\/pins\/([0-9a-f-]{36})\/comments$/)) && m === 'GET' && !guest.banned) return listComments(env, H, guest, g[1]);
   if (!me) return H.fail('unauthorised', 401);
   if (me.banned) return H.fail('banned', 403);
   let x;
@@ -274,6 +371,9 @@ export async function handleMap(request, env, path, H) {
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/media$/))) { if (m === 'POST') return addMedia(request, env, H, me, x[1]); if (m === 'GET') return listMedia(env, H, x[1]); }
   if ((x = path.match(/^\/media\/([0-9a-f-]{36})$/)) && m === 'GET') return getMedia(env, H, x[1]);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/vote$/)) && m === 'POST') return votePin(request, env, H, me, x[1]);
+  if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/comments$/)) && m === 'POST') return addComment(request, env, H, me, x[1]);
+  if ((x = path.match(/^\/comments\/([0-9a-f-]{36})$/)) && m === 'DELETE') return commentAct(env, H, me, x[1], 'delete');
+  if ((x = path.match(/^\/comments\/([0-9a-f-]{36})\/flag$/)) && m === 'POST') return commentAct(env, H, me, x[1], 'flag');
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/flag$/)) && m === 'POST') return flagPin(env, H, me, x[1]);
   return H.fail('not_found', 404);
 }

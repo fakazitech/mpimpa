@@ -139,6 +139,16 @@
     <button class="btn sec" id="goClose">Close</button>
   </div>
 
+  <div class="sheet" id="feedSheet" hidden>
+    <h3 id="fdT">Community feed</h3>
+    <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div>
+    <div class="frow"><button type="button" id="fdWhere" class="fwhere"></button>
+      <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
+      <select id="fdCat" aria-label="Type"><option value="">All types</option></select></div>
+    <div class="scroll fscroll" id="fdBody"></div>
+    <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
+  </div>
+
   <div class="sheet" id="nearSheet" hidden>
     <h3 id="nearT">Alerts near you</h3>
     <p class="note" id="nearS"></p>
@@ -472,7 +482,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } locate(p => map.setView([p.lat, p.lng], 15)); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
+const SHEETS = ['feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -1267,11 +1277,90 @@ let deepLink = false;
 /* ---------- start (guests can look around straight away; joining only happens when they post or confirm) ---------- */
 if (token) { $('#who').textContent = 'You are ' + (nick || 'a neighbour'); runAlerts(); }
 setHint(); load();
+
+/* ---------- build 034: community feed and trends ---------- */
+let fdTab = 'feed';
+const fdOpen = new Set();
+function fdQuery() { const b = anchor(); return 'lat=' + b.lat.toFixed(3) + '&lng=' + b.lng.toFixed(3) + '&km=' + radiusKm + '&days=' + $('#fdDays').value; }
+function openFeed(tab) {
+  fdTab = tab || fdTab; const o = $('#fdCat'); if (o.options.length < 2) Object.keys(CATS).forEach(k => o.append(new Option(CATS[k][1], k)));
+  $('#moreSheet') && ($('#moreSheet').hidden = true);
+  openSheet('feedSheet'); renderFeed();
+}
+function fdWhereTxt() { const b = anchor(); return (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
+async function renderFeed() {
+  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
+  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = fdTab !== 'feed'; $('#fdWhere').textContent = fdWhereTxt() + '  ▾';
+  const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
+  try { fdTab === 'feed' ? await drawFeed(box) : await drawTrends(box); }
+  catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
+}
+async function drawFeed(box) {
+  const cat = $('#fdCat').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + (fdSort || 'new'));
+  box.replaceChildren(h('div', { class: 'fsort' }, ...[['new', 'Newest'], ['top', 'Most confirmed']].map(([k, l]) => h('button', { type: 'button', class: (fdSort || 'new') === k ? 'on' : '', text: tr(l), onclick: () => { fdSort = k; renderFeed(); } }))));
+  if (!d.posts.length) { box.append(h('p', { class: 'note', text: tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
+  d.posts.forEach(p => box.append(feedCard(p)));
+}
+let fdSort = 'new';
+function feedCard(p) {
+  const base = anchor(), lab = (CATS[p.category] || [0, 'Alert'])[1], net = p.confirms;
+  const card = h('div', { class: 'fcard' });
+  const cm = h('div', { class: 'fcom', hidden: true });
+  const meter = h('span', { class: 'fmeter' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '✓ ' + tr('Confirmed by') + ' ' + p.confirms : (p.confirms ? p.confirms + ' ' + tr('confirm') : tr('Not yet confirmed')) });
+  card.append(
+    h('div', { class: 'fhead' }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('ended')) })), meter),
+    p.note ? h('p', { class: 'fnote', text: p.note }) : '',
+    p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
+    h('div', { class: 'fact' },
+      p.mine ? h('span', { class: 'fmine', text: tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '✓ ' + tr('Still there'), onclick: () => fdVote(p, 'confirm') }),
+      p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '✕ ' + tr('Not there'), onclick: () => fdVote(p, 'gone') }),
+      h('button', { type: 'button', text: '💬 ' + p.comments, onclick: () => { cm.hidden = !cm.hidden; if (!cm.hidden) loadComments(p, cm); } }),
+      p.mine ? '' : h('button', { type: 'button', class: 'rep', text: tr('Report'), onclick: async () => { try { await api('POST', '/pins/' + p.id + '/flag'); toast('Thanks. A moderator will look at it.'); } catch (_) { requireJoin(); } } })),
+    cm);
+  if (fdOpen.has(p.id)) { cm.hidden = false; loadComments(p, cm); }
+  return card;
+}
+function fdVote(p, v) { requireJoin(async () => { try { await api('POST', '/pins/' + p.id + '/vote', { v }); toast('Thanks. That helps your neighbours.'); renderFeed(); load(); } catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save your vote.'); } }); }
+async function loadComments(p, box) {
+  fdOpen.add(p.id); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
+  let d; try { d = await api('GET', '/pins/' + p.id + '/comments'); } catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load comments.') })); return; }
+  box.replaceChildren();
+  d.comments.forEach(c => box.append(h('div', { class: 'cm' + (c.mine ? ' mine' : '') }, h('b', { text: c.who + (c.op ? ' · ' + tr('reporter') : '') }), h('small', { text: ' ' + agoTxt(c.ts) }), h('p', { text: c.text }),
+    c.mine ? h('button', { type: 'button', class: 'cx', text: tr('Delete'), onclick: async () => { try { await api('DELETE', '/comments/' + c.id); loadComments(p, box); } catch (_) {} } })
+           : h('button', { type: 'button', class: 'cx', text: tr('Report'), onclick: async () => { try { await api('POST', '/comments/' + c.id + '/flag'); toast('Thanks. Reported.'); } catch (_) { requireJoin(); } } }))));
+  if (!d.comments.length) box.append(h('p', { class: 'note', text: tr('No comments yet. Add what you saw, without names.') }));
+  const inp = h('input', { type: 'text', maxlength: '200', placeholder: tr('Add a comment (no names)'), 'aria-label': tr('Comment') });
+  const send = h('button', { type: 'button', class: 'btn', text: tr('Send'), onclick: () => requireJoin(async () => {
+    const t = inp.value.trim(); if (t.length < 2) return; send.disabled = true;
+    try { await api('POST', '/pins/' + p.id + '/comments', { text: t }); loadComments(p, box); } catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not post your comment.'); send.disabled = false; } }) });
+  box.append(h('div', { class: 'cin' }, inp, send));
+}
+async function drawTrends(box) {
+  const d = await api('GET', '/stats?' + fdQuery()), per = $('#fdDays').value === '1' ? tr('today') : $('#fdDays').selectedOptions[0].textContent;
+  box.replaceChildren();
+  const diff = d.total - d.prev, arrow = d.prev === 0 ? (d.total ? '↑ new' : '–') : (diff === 0 ? '→ same' : (diff > 0 ? '↑ ' : '↓ ') + Math.abs(Math.round(diff / d.prev * 100)) + '%');
+  box.append(h('div', { class: 'tiles' },
+    h('div', { class: 'tile' }, h('b', { text: String(d.total) }), h('small', { text: tr('reports') + ' · ' + per })),
+    h('div', { class: 'tile ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') }, h('b', { text: arrow }), h('small', { text: tr('vs the period before') })),
+    h('div', { class: 'tile' }, h('b', { text: String(d.safety) }), h('small', { text: tr('safety') })),
+    h('div', { class: 'tile' }, h('b', { text: String(d.road) }), h('small', { text: tr('road') }))));
+  if (!d.total) { box.append(h('p', { class: 'note', text: tr('No reports here in this period.') })); return; }
+  const mx = Math.max(...d.cats.map(c => c.n));
+  box.append(h('h4', { text: tr('What is being reported') }), ...d.cats.slice(0, 8).map(c => h('div', { class: 'bar' }, emo(c.k, 'wem'), h('span', { class: 'bl', text: (CATS[c.k] || [0, c.k])[1] }), h('span', { class: 'bt' }, h('i', { style: 'width:' + Math.max(6, Math.round(c.n / mx * 100)) + '%;background:' + (CATC[c.k] || '#FFB612') })), h('b', { text: String(c.n) }))));
+  if (d.series.length > 1) { const sm = Math.max(1, ...d.series.map(x => x[1])); box.append(h('h4', { text: tr('By day') }), h('div', { class: 'spark' }, ...d.series.map(([k, n]) => h('i', { title: k + ': ' + n, style: 'height:' + Math.max(3, Math.round(n / sm * 100)) + '%' })))); }
+  box.append(h('p', { class: 'note', text: d.confirmed + ' ' + tr('of these were confirmed by neighbours.') + (d.peak !== null ? ' ' + tr('Most reports come in around') + ' ' + String(d.peak).padStart(2, '0') + ':00.' : '') }));
+  box.append(h('p', { class: 'note', text: tr('Counts come from neighbours’ anonymous reports, not police statistics. They show what people report, not how much crime there is.') }));
+}
+$('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
+$('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
+$('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed;
+$('#fdWhere').onclick = () => { closeSheets(); renderGo(); openSheet('goSheet'); toast('Pick a province, town or tap the map, then open the feed again.'); };
 function runAct() {
-  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts)(?::(\w+))?$/);
+  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends)(?::(\w+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
+  if (act === 'feed' || act === 'trends') setTimeout(() => openFeed(act), 400);
   if (act === 'post') { postFocus = m[2] || null; goMyArea(); setTimeout(() => $('#fab').click(), 300); }
   if (act === 'drive') setTimeout(() => $('#driveBtn').click(), 300);
   if (act === 'travel') { goMyArea(); setTimeout(() => enterTravel(true), 200); }

@@ -146,3 +146,8 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Alert icons are bundled Twemoji SVGs (CC-BY 4.0, credited in the legal page), so pins look the same on every phone and work offline.
 - Fixed low-contrast header title and bottom-nav labels in Auto mode; redrew the report button.
 - Not done: push notifications for nearby alerts; drive mode is untested on a real phone.
+
+## Build 034 (v0.18.7)
+- Community feed (More > Community feed, or `map.html#feed`): every public report is a post with Still there / Not there votes (2+ confirms = "Confirmed"), anonymous comments (per-post nickname, scrubbed for names and numbers, 12 per hour, report and delete) and filters for area, radius, period and type.
+- Trends (`map.html#trends`): reports in the area and period, change against the previous period, safety vs road split, top types, daily bars, peak hour, confirmed share. API: `/api/map/feed`, `/api/map/stats`, `/api/map/pins/:id/comments`, `/api/map/comments/:id` (+ `/flag`).
+- Private tips stay on the Hotline and never appear in the feed.
