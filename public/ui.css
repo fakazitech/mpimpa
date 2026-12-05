@@ -590,3 +590,12 @@ html[data-theme="mix"] ::placeholder{color:#8794A0}
 .sheet .sx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--mist);color:var(--tx);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
 html[data-theme="dark"] .sheet .sx{background:#3A424D;color:#fff}
 #pickCard,#after{bottom:calc(var(--sh,150px) + 14px)}
+
+/* build 032: clean map. One small card, no drive or navigation buttons, no dark bottom screen. */
+.hs{display:none!important}
+.tcard .go,.tcard #tNote{display:none!important}
+#searchBtn{left:12px;top:calc(210px + env(safe-area-inset-top))}
+html[data-theme="dark"] body.map #searchBtn{background:var(--dk);color:var(--dktx)}
+.tcard{padding:12px 14px}
+.tcard .rad{margin:6px 0 2px}
+#pchips{margin:8px 0}

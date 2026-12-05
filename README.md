@@ -135,3 +135,8 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 ## Build 031 (v0.18.4)
 - The bottom card now has three positions: drag or tap its handle to minimise it to a single line (map almost full screen), middle, or expanded. It remembers your choice.
 - Every sheet has a visible close button, and the "Selected spot" card sits above the bottom card instead of on top of it.
+
+## Build 032 (v0.18.5)
+- Clean map: the dark bottom screen is gone. The map shows one small card (alerts near you with a View button, plus the radius slider). Start navigation and the Drive mode button are removed from the card (Drive mode stays in More).
+- Search moved to a search button on the left. Home, Work and recent places now live inside the search sheet.
+- The card's × only appears when you are checking an area or a route, and takes you back to "near you".

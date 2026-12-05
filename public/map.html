@@ -23,6 +23,7 @@
   <span id="who" hidden></span><span id="mtitle" hidden></span>
   <button class="fb" id="backBtn" type="button" aria-label="Back" data-ico="back"></button>
   <button class="fb" id="menuBtn" type="button" aria-label="Menu" data-ico="menu"></button>
+  <button class="fb" id="searchBtn" type="button" aria-label="Search a place or route" data-ico="search"></button>
   <button class="fb" id="locBtn" type="button" aria-label="Find me" data-ico="locate"></button>
   <div class="fcol" id="tools">
     <button class="fb sm" id="exit" type="button" aria-label="Quick exit" data-ico="close" data-size="18"></button>
@@ -745,10 +746,11 @@ function enterTravel(keep) {
   updateTravel();
 }
 function leaveTravel() {
-  document.body.classList.remove('travel'); $('#tcard').hidden = true; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Where to?');
-  if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null; areaCtr = null; aroundKey = ''; updateHome();
+  document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Where to?');
+  if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null; areaCtr = null; aroundKey = ''; updateHome(); updateTravel();
 }
 function updateTravel() {
+  $('#tX').hidden = !(dest || areaCtr);
   if (!document.body.classList.contains('travel')) return;
   const base = anchor();
   const real = allPins().filter(p => !p.sample && visible(p));
@@ -1159,6 +1161,16 @@ map.on('click', e => {
   pickMk = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map); $('#pickCard').hidden = false; setHs('min');
 });
 
+
+
+/* ---------- clean map: one small card (alerts near you + radius), search button, nothing else ---------- */
+(() => {
+  const g = $('#goSheet'), anchorEl = g.querySelector('#rqNone') || g.querySelector('.scroll') || g.lastElementChild;
+  ['#pchips', '#recent'].forEach(id => { const el = $(id); if (el) g.insertBefore(el, anchorEl); });
+  $('#searchBtn').onclick = () => openGo('Search a place or route');
+  $('#tX').onclick = () => leaveTravel();
+  document.body.classList.add('travel'); $('#tcard').hidden = false; updateTravel();
+})();
 
 /* ---------- Back: closes what is open first, then goes to the Siza home page. Never leaves the app. ---------- */
 const hasOverlay = () => [...document.querySelectorAll('.sheet')].some(x => !x.hidden && x.id !== 'welcome') || !$('#pickCard').hidden || !$('#after').hidden || document.body.classList.contains('travel') || !$('#hs').hidden && $('#hs').classList.contains('open');
