@@ -128,3 +128,6 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 ## Build 029 (v0.18.2)
 - Back never leaves the app: a Back button on the map and the phone's back gesture close the open sheet, route or card first, then go to the Siza home page. In Chat, Back goes from a room to the room list.
 - The map opens at neighbourhood level (zoom 15) instead of street level, so it no longer looks zoomed in.
+
+## Build 030 (v0.18.3)
+- Opening the map no longer forces the "Search a place or route" sheet. It brings back the map view you left (saved on this phone only), and finds you on the first visit. If location is off it shows a short hint and leaves the sheet closed.

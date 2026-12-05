@@ -675,18 +675,28 @@ function showHere(p, hd) {
   L.marker([p.lat, p.lng], { icon: youIcon(hd), interactive: false, zIndexOffset: 900 }).addTo(youLayer);
 }
 function pickArea(msg) { toast(msg); $('#placeQ').value = ''; renderGo(); openSheet('goSheet'); }
-function goMyArea() {
-  toast('Finding your area…');
+function goMyArea(quiet) {
+  if (!quiet) toast('Finding your area…');
+  const bad = msg => quiet ? (quiet === 'first' && toast('Could not find you. Use the search bar to pick an area.')) : pickArea(msg);
   locate(p => {
-    if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return pickArea('You seem to be outside South Africa. Pick an area.');
+    if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return bad('You seem to be outside South Africa. Pick an area.');
     showHere(p); $('#toast').hidden = true;
-    if (areaCtr) return;
+    if (areaCtr || quiet === 'keep') return;
     map.setView([p.lat, p.lng], 15); // wide enough to see the neighbourhood and nearby alerts
-  }, () => pickArea('Could not find you. Pick your area instead.'));
+  }, () => bad('Could not find you. Pick your area instead.'));
 }
+// Opening the map never forces the search sheet. It brings back the view you left, or finds you on the first visit.
+let savedView = null; try { savedView = JSON.parse(store.get('mp_view') || 'null'); } catch (_) {}
+let svT = null;
+map.on('moveend', () => { clearTimeout(svT); svT = setTimeout(() => { const c = map.getCenter(); if (map.getZoom() >= 6) store.set('mp_view', JSON.stringify({ lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5), z: map.getZoom() })); }, 600); });
 async function launchArea() {
-  try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'denied') return pickArea('Location is off. Pick your area.'); } catch (_) {}
-  goMyArea();
+  if (savedView && isFinite(savedView.lat) && isFinite(savedView.lng) && savedView.lat < -21.5 && savedView.lat > -35.5 && savedView.lng > 16 && savedView.lng < 33.5) {
+    map.setView([savedView.lat, savedView.lng], Math.min(18, Math.max(6, savedView.z || 15)));
+    try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'granted') goMyArea('keep'); } catch (_) {}
+    return;
+  }
+  try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'denied') return toast('Location is off. Use the search bar to pick an area.'); } catch (_) {}
+  goMyArea('first');
 }
 
 /* ---------- safe travel: pick a destination, see alerts on the way, open turn-by-turn in Google Maps ---------- */
