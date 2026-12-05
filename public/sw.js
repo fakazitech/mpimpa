@@ -1,4 +1,4 @@
-const V = 'siza-b027';
+const V = 'siza-b028';
 const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'theme.js', 'chat.html', 'ui.js', 'ui.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

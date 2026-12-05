@@ -208,6 +208,8 @@ Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
 Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
 GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
 const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#FFB612', pothole: '#FFB612', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#FFB612', lights_out: '#2F54EB' };
+const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦' };
+const emo = (k, cls) => h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612'), text: EMO[k] || '❗' });
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
 const isRoad = k => GROUPS.road[1].includes(k);
 const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
@@ -315,7 +317,7 @@ function draw() {
   pins.concat(samplePins()).filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
-    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="pin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + (DARKPIN.includes(p.category) ? ' dark' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '">' + MP.ico(em, 18) + '</div>' });
+    const icon = L.divIcon({ className: '', iconSize: [46, 54], iconAnchor: [23, 52], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '"><span>' + (EMO[p.category] || '❗') + '</span></div>' });
     L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).bindPopup(() => popup(p, label));
   });
 }
@@ -834,7 +836,7 @@ const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 6000
 function alertRow(p, base, sample) {
   const [ic, label] = CATS[p.category] || ['alert8', 'Alert'], hot = HOTK.includes(p.category);
   const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => showAlertAt(p) },
-    h('span', { class: 'ai' }, MP.el(ic, 20)),
+    h('span', { class: 'ai wai', style: '--c:' + (CATC[p.category] || '#FFB612') }, EMO[p.category] || '❗'),
     h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
   return row;
 }
@@ -974,7 +976,7 @@ let quickOk = false;
 const QUICK = ['crash', 'traffic', 'pothole', 'hazard'];
 function renderQuick() {
   const q = $('#qbar'); q.replaceChildren();
-  QUICK.forEach(k => q.append(h('button', { type: 'button', onclick: () => quick(k) }, MP.el(CATS[k][0], 22, 'e'), CATS[k][1])));
+  QUICK.forEach(k => q.append(h('button', { type: 'button', onclick: () => quick(k) }, emo(k, 'wem'), CATS[k][1])));
 }
 const quick = gate(async function (k) {
   if (!here) return toast('Waiting for GPS…');
@@ -999,9 +1001,9 @@ const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], sus
 function renderChips() {
   const c = $('#chips'); c.replaceChildren();
   const keys = focus || (showMore ? MAIN.concat(MORE) : MAIN);
-  keys.forEach(k => { const [em, l] = CATS[k]; c.append(h('button', { class: 'mchip', type: 'button', onclick: () => tapReport(k) }, MP.el(em, 28, 'e'), l)); });
-  if (!focus && !showMore) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { showMore = true; renderChips(); } }, MP.el('plus', 28, 'e'), tr('More')));
-  if (!focus) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { cat = 'hazard'; pending = { other: true }; tapReport('hazard', true); } }, MP.el('help', 28, 'e'), tr('Something else')));
+  keys.forEach(k => { const [em, l] = CATS[k]; c.append(h('button', { class: 'mchip', type: 'button', onclick: () => tapReport(k) }, emo(k, 'wem big'), l)); });
+  if (!focus && !showMore) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { showMore = true; renderChips(); } }, h('span', { class: 'wem big plain', text: '➕' }), tr('More')));
+  if (!focus) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { cat = 'hazard'; pending = { other: true }; tapReport('hazard', true); } }, h('span', { class: 'wem big plain', text: '💬' }), tr('Something else')));
 }
 function setPick(on) {
   pickMode = on; $('#pickBox').hidden = !on; $('#cross').style.display = on ? 'block' : 'none';

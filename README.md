@@ -121,3 +121,6 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Map type moved to More (settings). The layers button now only holds Places on the map.
 - Drive mode also warns about alerts along the line to your destination and around it when you are close.
 - Hotline: specific report types (fake marriage, document and licence selling, police protecting dealers, family meetings, teachers staying quiet, and more), how-you-know chips, a conduct-only rule (reports that accuse a group or nationality are rejected), official corruption, trafficking and licensing lines on the Support page, and a suggested official line for screeners in admin.
+
+## Build 028 (v0.18.1)
+- Waze-style icons: filled, colour-coded teardrop pins with a clear picture for each alert type (map pins, the report grid, alert lists and the drive-mode quick bar).
