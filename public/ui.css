@@ -579,3 +579,14 @@ html[data-theme="mix"] ::placeholder{color:#8794A0}
 .al .ai.wai{background:color-mix(in srgb,var(--c) 28%,transparent);font-size:20px;line-height:1;border-radius:14px}
 .al.hot .ai.wai{background:color-mix(in srgb,var(--c) 28%,transparent)}
 .qbar button .wem{width:30px;height:30px}
+
+/* build 031: the bottom card can be minimised to one line, every sheet has a close button */
+.hs.min{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.hs.min>*:not(.grab):not(.row){display:none!important}
+.hs.min .row small{display:none}
+.hs.min .row{margin:0!important;padding:6px 10px!important;background:transparent!important}
+.hs.min .row b{font-size:15px}
+.hs .grab::after{content:"";position:absolute;right:6px;top:2px;width:22px;height:22px;opacity:.0}
+.sheet .sx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--mist);color:var(--tx);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
+html[data-theme="dark"] .sheet .sx{background:#3A424D;color:#fff}
+#pickCard,#after{bottom:calc(var(--sh,150px) + 14px)}

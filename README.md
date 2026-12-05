@@ -131,3 +131,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 030 (v0.18.3)
 - Opening the map no longer forces the "Search a place or route" sheet. It brings back the map view you left (saved on this phone only), and finds you on the first visit. If location is off it shows a short hint and leaves the sheet closed.
+
+## Build 031 (v0.18.4)
+- The bottom card now has three positions: drag or tap its handle to minimise it to a single line (map almost full screen), middle, or expanded. It remembers your choice.
+- Every sheet has a visible close button, and the "Selected spot" card sits above the bottom card instead of on top of it.
