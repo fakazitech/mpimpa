@@ -29,7 +29,7 @@
     <button class="fb" id="fltBtn" type="button" aria-label="Filter alerts" data-ico="filter"></button>
     <button class="fb" id="alertBtn" type="button" aria-label="Community alerts" data-ico="bell"></button>
   </div>
-  <div class="legacy"><button id="goBtn" type="button" data-ico="search" hidden></button><button id="driveBtn" type="button" aria-label="Drive mode" data-ico="nav"></button><button id="zoneBtn" type="button" data-ico="shield" hidden></button><button id="postBtn" type="button" data-ico="plus" hidden></button><button id="helpBtn" type="button" data-ico="phone" hidden></button></div>
+  <div class="legacy"><button id="goBtn" type="button" data-ico="search" hidden></button><button id="driveBtn" type="button" aria-label="Drive mode" data-ico="nav"></button><button id="zoneBtn" type="button" data-ico="shield" hidden></button><button id="typeBtn" type="button" hidden></button><button id="postBtn" type="button" data-ico="plus" hidden></button><button id="helpBtn" type="button" data-ico="phone" hidden></button></div>
   <div class="spd" id="spd"><b id="spdN">0</b><small>km/h</small></div>
   <div class="ask" id="ask" hidden>
     <b id="askQ"></b>
@@ -38,6 +38,10 @@
   <div class="ask" id="after" hidden>
     <b id="afterQ"></b>
     <div class="row2"><button class="y" id="afterMore" type="button">Add detail</button><button id="afterUndo" type="button">Undo</button><button id="afterX" type="button">Done</button></div>
+  </div>
+  <div class="ask" id="pickCard" hidden>
+    <b>Selected spot</b>
+    <div class="row2"><button class="y" id="pcView" type="button">Check alerts here</button><button id="pcGo" type="button">Route here</button><button id="pcX" type="button">Cancel</button></div>
   </div>
   <div class="qbar" id="qbar" hidden></div>
   <button class="fab" id="fab" type="button" aria-label="Report something" data-ico="warn" data-size="36"></button>
@@ -48,7 +52,7 @@
     <div class="pchips" id="pchips"></div>
     <div class="more">
       <h4>Alert radius</h4>
-      <label class="rad"><input type="range" id="radius" min="1" max="25" step="1" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
+      <label class="rad"><input type="range" id="radius" min="15" max="90" step="5" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
       <p class="note">Alerts within this distance of you count as "near you". Home and Work are shortcuts saved on this phone only. Tap one to check the way there.</p>
       <h4>Recent</h4><div id="recent"></div>
       <h4>Quick links</h4>
@@ -64,6 +68,7 @@
   </div>
   <div class="tcard" id="tcard" hidden>
     <div class="row"><span class="ok" id="tOk"></span><div><b id="tT">Checking your route…</b><small id="tS"></small></div><button class="x" id="tX" type="button" aria-label="Close travel card" data-ico="close" data-size="16"></button></div>
+    <label class="rad"><span class="rl">Radius</span><input type="range" id="tRad" min="15" max="90" step="5" aria-label="Alert radius in kilometres"><b id="tRadV"></b></label>
     <div id="tNear" hidden><h4><span>Nearby support</span></h4><button class="near" id="tNearBtn" type="button"><span class="ne" id="tNearE"></span><span><b id="tNearN" style="font-size:15px"></b><small id="tNearD"></small></span></button></div>
     <div class="go"><button class="btn" id="tGo" type="button">Start navigation</button><button class="btn sec" id="tDrive" type="button">Drive mode</button></div>
     <p class="note" id="tNote">Navigation opens Google Maps. Drive mode keeps warning you about hazards ahead.</p>
@@ -132,10 +137,21 @@
     <button class="btn sec" id="goClose">Close</button>
   </div>
 
-  <div class="sheet" id="laySheet" hidden>
+  <div class="sheet" id="nearSheet" hidden>
+    <h3 id="nearT">Alerts near you</h3>
+    <p class="note" id="nearS"></p>
+    <div class="scroll" id="nearL"></div>
+    <button class="btn sec" id="nearClose" type="button">Close</button>
+  </div>
+
+  <div class="sheet" id="typeSheet" hidden>
     <h3>Map type</h3>
     <div class="lays" id="lays"></div>
-    <h4 style="margin:10px 0 4px">Places on the map</h4>
+    <button class="btn sec" id="typeClose">Close</button>
+  </div>
+
+  <div class="sheet" id="laySheet" hidden>
+    <h3>Places on the map</h3>
     <div class="mchips" id="poiChips"></div>
     <button class="btn sec" id="sampleTg" type="button"></button>
     <button class="btn sec" id="layClose">Close</button>
@@ -357,7 +373,7 @@ const qbox = (c, hs, ws) => ({ s: +(Math.floor((c.lat - hs) / Q) * Q).toFixed(4)
 let loadT;
 async function load() {
   setHint();
-  if (map.getZoom() < MINZ) { pins = []; draw(); return; }
+  if (map.getZoom() < MINZ) { pins = areaCtr ? [...extra.values()] : []; draw(); return; }
   const b = map.getBounds(), c = map.getCenter();
   const q = qbox(c, Math.min(Math.max((b.getNorth() - b.getSouth()) / 2, 0.03), 0.27), Math.min(Math.max((b.getEast() - b.getWest()) / 2, 0.035), 0.36)); // server limit; wide desktop screens load around the centre
   try {
@@ -448,10 +464,10 @@ function locate(cb, bad) {
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
     () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
-$('#locBtn').onclick = () => { follow = true; locate(p => map.setView([p.lat, p.lng], 15)); };
+$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } locate(p => map.setView([p.lat, p.lng], 15)); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['goSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
+const SHEETS = ['goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -578,7 +594,7 @@ let provView = null;
 function renderProv(code) {
   const pv = PROV.find(x => x[0] === code), box = $('#plist'); box.replaceChildren();
   box.append(h('button', { class: 'prow', type: 'button', onclick: () => { provView = null; renderGo(); } }, h('b', { text: '‹ All provinces' })));
-  box.append(h('button', { class: 'prow', type: 'button', onclick: () => { closeSheets(); map.setView([pv[2], pv[3]], pv[4]); toast('Zoom in on a town to see alerts.'); } }, h('b', { text: 'View ' + pv[1] + ' on the map' })));
+  box.append(h('button', { class: 'prow', type: 'button', onclick: () => viewArea({ lat: pv[2], lng: pv[3], name: pv[1] }) }, h('b', { text: 'Check alerts in ' + pv[1] })));
   PL.filter(x => x.p === code).sort((a, b) => a.n.localeCompare(b.n)).forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => choose({ lat: x.lat, lng: x.lng, name: x.n }) }, h('b', { text: x.n }), h('small', { text: pv[1] }))));
 }
 function renderGo() {
@@ -604,14 +620,16 @@ $('#placeQ').oninput = renderGo;
 $('#goClose').onclick = closeSheets;
 $('#myArea').onclick = () => { closeSheets(); goMyArea(); };
 
-function renderLay() {
+function renderLay() { renderPoiChips(); }
+function renderTypes() {
   const w = $('#lays'); w.replaceChildren();
   LAYERS.forEach(([k, name]) => w.append(h('button', { class: 'lay' + ($('#map').dataset.lay === k ? ' on' : ''), type: 'button', onclick: () => { setLayer(k); closeSheets(); } },
     h('i', { class: 'sw-' + k }), name)));
-  renderPoiChips();
 }
+$('#typeClose').onclick = closeSheets;
 $('#sampleTg').onclick = () => setSample(!sampleOn);
 $('#layBtn').onclick = () => toggleSheet('laySheet', renderLay);
+$('#typeBtn').onclick = () => toggleSheet('typeSheet', renderTypes);
 $('#layClose').onclick = closeSheets;
 
 let flt = { hide: [], conf: false };
@@ -659,6 +677,7 @@ function goMyArea() {
   locate(p => {
     if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return pickArea('You seem to be outside South Africa. Pick an area.');
     showHere(p); $('#toast').hidden = true;
+    if (areaCtr) return;
     map.setView([p.lat, p.lng], 17); // street level, like a navigation app: your street and the blocks around you
   }, () => pickArea('Could not find you. Pick your area instead.'));
 }
@@ -670,7 +689,9 @@ async function launchArea() {
 /* ---------- safe travel: pick a destination, see alerts on the way, open turn-by-turn in Google Maps ---------- */
 let dest = null, destMk = null, destLn = null;
 // alerts are only loaded for the screen you are looking at, so fetch the radius around you and the corridor to a destination as well
-let extra = new Map(), radiusKm = Math.min(25, Math.max(1, +store.get('mp_radius') || 3));
+let extra = new Map(), radiusKm = Math.min(90, Math.max(15, +store.get('mp_radius_v2') || 15));
+let areaCtr = null; // an area the person chose (province, town or a tapped spot). Alerts and the radius are measured from here, not from where the phone is.
+const anchor = () => { if (areaCtr) return areaCtr; if (here) return here; const c = map.getCenter(); return { lat: c.lat, lng: c.lng }; };
 const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); return [...m.values()]; };
 async function loadBox(lat, lng, hs, ws) {
   const q = qbox({ lat, lng }, hs, ws);
@@ -678,14 +699,16 @@ async function loadBox(lat, lng, hs, ws) {
 }
 let aroundKey = '';
 async function loadAround() {
-  const c = here || map.getCenter(), k = c.lat.toFixed(2) + ',' + c.lng.toFixed(2) + ',' + radiusKm + ',' + (dest ? dest.lat.toFixed(2) + dest.lng.toFixed(2) : '');
-  if (k === aroundKey || map.getZoom() < MINZ) return; aroundKey = k;
+  const c = anchor(), k = c.lat.toFixed(2) + ',' + c.lng.toFixed(2) + ',' + radiusKm + ',' + (dest ? dest.lat.toFixed(2) + dest.lng.toFixed(2) : '');
+  if (k === aroundKey || (map.getZoom() < MINZ && !areaCtr)) return; aroundKey = k;
   extra = new Map();
-  const hs = Math.min(0.27, radiusKm / 111 + 0.01), ws = Math.min(0.36, radiusKm / 98 + 0.01);
-  await loadBox(c.lat, c.lng, hs, ws);
+  const H = radiusKm / 111 + 0.01, W = radiusKm / (111 * Math.cos(c.lat * Math.PI / 180)) + 0.01, th = 0.27, tw = 0.37, jobs = [];
+  for (let la = c.lat - H + th; la - th < c.lat + H; la += th * 2) for (let ln = c.lng - W + tw; ln - tw < c.lng + W; ln += tw * 2) jobs.push(loadBox(la, ln, th, tw));
+  await Promise.all(jobs.slice(0, 12));
   if (dest) { const n = Math.min(6, Math.ceil(Math.max(Math.abs(dest.lat - c.lat) / 0.4, Math.abs(dest.lng - c.lng) / 0.5)));
     for (let i = 1; i <= n; i++) await loadBox(c.lat + (dest.lat - c.lat) * i / n, c.lng + (dest.lng - c.lng) * i / n, 0.25, 0.3); }
-  updateHome(); if (dest) updateTravel();
+  if (areaCtr && map.getZoom() < MINZ) { pins = [...extra.values()]; draw(); }
+  updateHome(); updateTravel();
 }
 const SUPPORT_T = { police: '🚓', fire_station: '🚒', hospital: '🏥', clinic: '🏥', community_centre: '🏘️', pharmacy: '💊' };
 function segKm(p, a, b) { // distance from point p to segment a-b, in km, flat-earth is fine at these sizes
@@ -710,36 +733,68 @@ function enterTravel(keep) {
 }
 function leaveTravel() {
   document.body.classList.remove('travel'); $('#tcard').hidden = true; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Where to?');
-  if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null;
+  if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null; areaCtr = null; aroundKey = ''; updateHome();
 }
 function updateTravel() {
   if (!document.body.classList.contains('travel')) return;
-  const c = map.getCenter(), base = here || { lat: c.lat, lng: c.lng };
+  const base = anchor();
   const real = allPins().filter(p => !p.sample && visible(p));
   let hit, ok;
   if (dest) hit = real.filter(p => segKm(p, base, dest) <= 0.8); else hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm);
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
-  ok = hit.length === 0;
+  ok = hit.length === 0; lastHit = hit; const nm = areaCtr && !dest ? areaCtr.name : null;
   $('#tOk').className = 'ok' + (ok ? '' : ' bad'); $('#tOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
-  $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (ok ? tr('No alerts near you') : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you'));
+  $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (nm ? (ok ? tr('No alerts in') + ' ' + nm : hit.length + ' ' + tr(hit.length === 1 ? 'alert in' : 'alerts in') + ' ' + nm) : (ok ? tr('No alerts near you') : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you')));
   $('#tS').textContent = ok ? (dest ? tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within') + ' ' + radiusKm + ' km') : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   let best = null;
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = !best;
   if (best) { $('#tNearE').textContent = SUPPORT_T[best.x.t]; $('#tNearN').textContent = best.x.n || best.x.t.replace(/_/g, ' '); $('#tNearD').textContent = best.d.toFixed(1) + ' km  •  ' + best.x.t.replace(/_/g, ' '); $('#tNearBtn').onclick = () => map.setView([best.x.la, best.x.ln], 17); }
-  $('#tGo').textContent = dest ? 'Start navigation' : 'Choose destination';
+  $('#tGo').textContent = dest ? 'Start navigation' : 'Choose destination'; $('#tcard .row').classList.toggle('tap', hit.length > 0);
   $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Tap Choose destination to search a place. Drive mode keeps warning you about hazards ahead.');
 }
 $('#tX').onclick = leaveTravel;
-$('#hT').parentElement.parentElement.onclick = () => { if (nearest) showAlertAt(nearest); };
-const rg = $('#radius'); rg.value = radiusKm; $('#radV').textContent = radiusKm + ' km';
-rg.oninput = () => { radiusKm = +rg.value; $('#radV').textContent = radiusKm + ' km'; store.set('mp_radius', String(radiusKm)); updateHome(); if (dest) updateTravel(); };
-rg.onchange = () => { aroundKey = ''; loadAround(); };
+
+const rg = $('#radius'); $('#radV').textContent = radiusKm + ' km';
+const rg2 = $('#tRad');
+function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); if (areaCtr && !dest) map.fitBounds(L.latLng(areaCtr.lat, areaCtr.lng).toBounds(radiusKm * 2000), { animate: true }); }
+[rg, rg2].forEach(r => { r.oninput = () => setRad(r.value); r.onchange = () => { aroundKey = ''; loadAround(); }; });
+rg.value = rg2.value = radiusKm; $('#tRadV').textContent = radiusKm + ' km';
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
   if (!dest) return $('#searchPill').click();
   window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + dest.lat + ',' + dest.lng, '_blank', 'noopener');
 };
+
+
+/* ---------- alerts near you: a real list you can tap, then see each one on the map ---------- */
+let nearList = [];
+function openNear(list, title) {
+  const base = anchor(); nearList = list.slice().sort((a, b) => dist(base.lat, base.lng, a.lat, a.lng) - dist(base.lat, base.lng, b.lat, b.lng));
+  const box = $('#nearL'); box.replaceChildren(); $('#nearT').textContent = title;
+  $('#nearS').textContent = nearList.length ? tr('Tap one to see where it is on the map.') : tr('Nothing reported here right now.');
+  nearList.forEach(p => box.append(alertRow(p, base, false)));
+  box.querySelectorAll('.al').forEach((b, i) => { const old = b.onclick; b.onclick = () => { closeSheets(); showAlertAt(nearList[i]); }; });
+  openSheet('nearSheet');
+}
+$('#nearClose').onclick = closeSheets;
+let lastHit = [];
+$('#hs .row').onclick = () => { if (lastHit.length) openNear(lastHit, lastHit.length + (lastHit.length === 1 ? ' alert near you' : ' alerts near you')); };
+$('#tcard .row').addEventListener('click', e => { if (e.target.closest('#tX')) return; if (lastHit.length) openNear(lastHit, $('#tT').textContent); });
+
+/* ---------- choose an area: a province, a town or a spot you tap on the map ---------- */
+function viewArea(d, z) {
+  areaCtr = { lat: d.lat, lng: d.lng, name: d.name }; closeSheets(); follow = false;
+  if (dest) leaveTravel(); areaCtr = { lat: d.lat, lng: d.lng, name: d.name };
+  map.fitBounds(L.latLng(d.lat, d.lng).toBounds(radiusKm * 2000), { animate: true });
+  document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = d.name; $('#searchTxt').textContent = d.name;
+  aroundKey = ''; loadAround(); updateTravel();
+}
+let pickMk = null;
+function clearPick() { if (pickMk) { map.removeLayer(pickMk); pickMk = null; } $('#pickCard').hidden = true; }
+$('#pcView').onclick = () => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (d) viewArea({ lat: d.lat, lng: d.lng, name: tr('Selected spot') }); };
+$('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (d) { addRecent({ lat: d.lat, lng: d.lng, name: tr('Selected spot') }); setDest({ lat: d.lat, lng: d.lng, name: tr('Selected spot') }); } };
+$('#pcX').onclick = clearPick;
 
 /* ---------- landing sheet: what is around you, Where to?, saved places, recent, latest alerts, weather ---------- */
 const HOTK = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire', 'crash', 'flood'];
@@ -792,10 +847,10 @@ function showAlertAt(p) {
 }
 const FINE_R = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'];
 function updateHome() {
-  const c = map.getCenter(), base = here || { lat: c.lat, lng: c.lng };
+  const base = anchor();
   const real = allPins().filter(p => !p.sample && visible(p));
   const hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm), ok = !hit.length, hot = hit.filter(p => HOTK.includes(p.category)).length;
-  nearest = hit.slice().sort((a, b) => dist(base.lat, base.lng, a.lat, a.lng) - dist(base.lat, base.lng, b.lat, b.lng))[0] || null;
+  lastHit = hit; nearest = hit.slice().sort((a, b) => dist(base.lat, base.lng, a.lat, a.lng) - dist(base.lat, base.lng, b.lat, b.lng))[0] || null;
   $('#hT').parentElement.parentElement.classList.toggle('tap', !!nearest);
   $('#hOk').className = 'ok' + (ok ? '' : ' bad'); $('#hOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
   $('#hT').textContent = ok ? 'No alerts near you' : hit.length + (hit.length === 1 ? ' alert near you' : ' alerts near you');
@@ -832,7 +887,7 @@ $('#sHelp').onclick = () => $('#helpBtn').click();
 $('#sPlaces').onclick = () => { $('#hs').classList.remove('open'); renderLay(); openSheet('laySheet'); };
 {
   const menu = document.querySelector('#moreSheet .menu');
-  if (menu) [['nav', 'Drive mode', 'driveBtn'], ['shield', 'Privacy zones', 'zoneBtn'], ['phone', 'Help and account', 'helpBtn']].reverse().forEach(([ic, l, id]) => {
+  if (menu) [['nav', 'Drive mode', 'driveBtn'], ['map', 'Map type', 'typeBtn'], ['shield', 'Privacy zones', 'zoneBtn'], ['phone', 'Help and account', 'helpBtn']].reverse().forEach(([ic, l, id]) => {
     const b = h('button', { class: 'mrow', type: 'button', onclick: () => { $('#moreSheet').hidden = true; $('#' + id).click(); } }, h('span', { class: 'mi' }, MP.el(ic, 22)), h('span', { text: l })); menu.prepend(b);
   });
 }
@@ -854,9 +909,12 @@ function onFix(pos) {
   const moving = hd != null && !isNaN(hd) && sp > 3;
   $('#spdN').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) : '0';
   if ($('#ask').hidden) { const a = pins.find(x => isRoad(x.category) && !x.mine && x.my_vote == null && !asked.has(x.id) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.12); if (a) askAbout(a); }
-  pins.filter(x => GROUPS.road[1].includes(x.category) && !x.mine && visible(x) && !told.has(x.id)).forEach(x => {
+  const onRoute = x => dest && segKm(x, p, dest) <= 0.5 && dist(p.lat, p.lng, x.lat, x.lng) <= 25;
+  const atDest = x => dest && dist(dest.lat, dest.lng, x.lat, x.lng) <= 2 && dist(p.lat, p.lng, dest.lat, dest.lng) <= 5;
+  allPins().filter(x => !x.sample && !x.mine && visible(x) && !told.has(x.id) && (GROUPS.road[1].includes(x.category) || onRoute(x) || atDest(x))).forEach(x => {
     const d = dist(p.lat, p.lng, x.lat, x.lng);
-    if (d > 0.8) return;
+    if (d > (onRoute(x) ? 8 : 0.8)) return;
+    if (d > 0.8) { told.add(x.id); toast(CATS[x.category][1] + ' on your route, ' + Math.round(d) + ' km ahead'); return; }
     if (moving) { const diff = Math.abs(((bearing(p.lat, p.lng, x.lat, x.lng) - hd) + 540) % 360 - 180); if (diff > 70) return; } else if (d > 0.3) return;
     told.add(x.id);
     toast(CATS[x.category][1] + ' ' + (d < 0.1 ? 'right here' : (moving ? 'ahead, ' : 'about ') + Math.round(d * 20) * 50 + ' m'));
@@ -1075,7 +1133,10 @@ map.on('click', e => {
   if (!$('#sheet').hidden && pickMode) { map.panTo(e.latlng); return; }
   if (!$('#sheet').hidden) { closeReport(); return; }
   const open = [...document.querySelectorAll('.sheet')].find(x => !x.hidden && x.id !== 'welcome');
-  if (open) dismissSheet(open);
+  if (open) return dismissSheet(open);
+  if (driving || e.originalEvent.target.closest('.leaflet-marker-icon,.leaflet-control')) return;
+  if (pickMk) map.removeLayer(pickMk);
+  pickMk = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map); $('#pickCard').hidden = false;
 });
 
 /* ---------- nearby alerts (page must be open) ---------- */

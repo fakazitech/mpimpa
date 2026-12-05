@@ -115,3 +115,9 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - After a report a card offers Add detail (tags, a short note of up to 140 characters screened for names and numbers, photo, voice note) or Undo (within 10 minutes).
 - New API: `PATCH /api/map/pins/:id` (own pin: tags and note) and `DELETE /api/map/pins/:id` (own pin, within 10 minutes). `map_pins.note` is added automatically.
 - Sheets close by dragging down or tapping the map behind them.
+- Radius slider is now 15 to 90 km (default 15) and shows on the card whenever you check an area or a route. Alerts load in tiles so 90 km works.
+- Check alerts in a province, a town or a spot you tap on the map. The radius is measured from that area, not from where your phone is, and your location no longer pulls the map back.
+- "Alerts near you" is a big View button that opens a list sorted by distance; tap one to see it on the map.
+- Map type moved to More (settings). The layers button now only holds Places on the map.
+- Drive mode also warns about alerts along the line to your destination and around it when you are close.
+- Hotline: specific report types (fake marriage, document and licence selling, police protecting dealers, family meetings, teachers staying quiet, and more), how-you-know chips, a conduct-only rule (reports that accuse a group or nationality are rejected), official corruption, trafficking and licensing lines on the Support page, and a suggested official line for screeners in admin.
