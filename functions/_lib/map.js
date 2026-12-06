@@ -382,6 +382,17 @@ export async function handleMap(request, env, path, H) {
 export async function handleMapAdmin(request, env, sub, method, H) {
   let x;
   if (sub.startsWith('/chat/')) return handleChatAdmin(request, env, sub.slice(5), method, H);
+  if (sub === '/comments' && method === 'GET') {
+    await ensureComments(env);
+    const { results } = await env.DB.prepare("SELECT c.id, c.pin_id, c.user_id, c.text, c.ts, c.status, (SELECT COUNT(*) FROM map_flags f WHERE f.pin_id = c.id) AS flags FROM map_comments c WHERE c.status = 'flagged' OR (c.status = 'ok' AND EXISTS (SELECT 1 FROM map_flags f WHERE f.pin_id = c.id)) ORDER BY c.ts DESC LIMIT 100").all();
+    return H.json({ comments: results });
+  }
+  if ((x = sub.match(/^\/comments\/([0-9a-f-]{36})$/)) && method === 'POST') {
+    const b = await H.readJson(request); if (!b || !['ok', 'removed'].includes(b.status)) return H.fail('invalid');
+    await ensureComments(env); if (b.status === 'ok') await env.DB.prepare('DELETE FROM map_flags WHERE pin_id = ?').bind(x[1]).run();
+    await env.DB.prepare('UPDATE map_comments SET status = ? WHERE id = ?').bind(b.status, x[1]).run();
+    return H.json({ ok: true });
+  }
   if (sub === '/pins' && method === 'GET') {
     const st = new URL(request.url).searchParams.get('status') || 'flagged';
     if (!['active', 'hidden', 'flagged', 'removed'].includes(st)) return H.fail('invalid');
@@ -405,6 +416,7 @@ export async function handleMapAdmin(request, env, sub, method, H) {
     await env.DB.prepare('UPDATE map_users SET banned = 1 WHERE id = ?').bind(x[1]).run();
     await env.DB.prepare("UPDATE map_pins SET status = 'removed' WHERE user_id = ? AND status IN ('active','flagged','hidden')").bind(x[1]).run();
     try { await env.DB.prepare("UPDATE chat_messages SET status = 'removed' WHERE user_id = ?").bind(x[1]).run(); } catch (_) {}
+    try { await env.DB.prepare("UPDATE map_comments SET status = 'removed' WHERE user_id = ?").bind(x[1]).run(); } catch (_) {}
     return H.json({ ok: true });
   }
   return H.fail('not_found', 404);
