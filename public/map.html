@@ -23,6 +23,7 @@
   <span id="who" hidden></span><span id="mtitle" hidden></span>
   <button class="fb" id="backBtn" type="button" aria-label="Back" data-ico="back"></button>
   <button class="fb" id="menuBtn" type="button" aria-label="Menu" data-ico="menu"></button>
+  <button class="fb" id="homeBtn" type="button" aria-label="Back to Siza home" data-ico="house"></button>
   <button class="fb" id="searchBtn" type="button" aria-label="Search a place or route" data-ico="search"></button>
   <button class="fb" id="locBtn" type="button" aria-label="Find me" data-ico="locate"></button>
   <div class="fcol" id="tools">
@@ -43,7 +44,7 @@
   </div>
   <div class="ask" id="pickCard" hidden>
     <b id="pcName">Selected spot</b>
-    <div class="row2"><button class="y" id="pcView" type="button">Check alerts here</button><button id="pcGo" type="button">Route here</button><button id="pcX" type="button">Cancel</button></div>
+    <div class="row2"><button class="y" id="pcReport" type="button">Report here</button><button id="pcView" type="button">Check alerts</button><button id="pcGo" type="button">Route here</button><button id="pcX" type="button">Cancel</button></div>
   </div>
   <div class="qbar" id="qbar" hidden></div>
   <button class="fab" id="fab" type="button" aria-label="Report something" data-ico="warn" data-size="36"></button>
@@ -829,6 +830,7 @@ function clearPick() { pickName = ''; if (pickMk) { map.removeLayer(pickMk); pic
 $('#pcView').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) viewArea({ lat: d.lat, lng: d.lng, name: nm }); };
 $('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) { addRecent({ lat: d.lat, lng: d.lng, name: nm }); setDest({ lat: d.lat, lng: d.lng, name: nm }); } };
 $('#pcX').onclick = clearPick;
+$('#pcReport').onclick = gate(() => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (!d) return; postFocus = null; openReport(null); map.setView(d, 17, { animate: false }); setPick(true); toast('Reporting at the spot you pinned.'); });
 
 /* ---------- landing sheet: what is around you, Where to?, saved places, recent, latest alerts, weather ---------- */
 const HOTK = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire', 'crash', 'flood'];
@@ -1210,6 +1212,7 @@ window.addEventListener('popstate', () => {
   location.href = './';
 });
 $('#backBtn').onclick = () => { if (!closeTop()) location.href = './'; };
+$('#homeBtn').onclick = () => { location.href = './'; };
 
 /* ---------- nearby alerts (page must be open) ---------- */
 let alertCfg = { on: false, km: 2 };

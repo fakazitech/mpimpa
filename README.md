@@ -156,3 +156,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Dock icons and labels are larger and have fixed high-contrast colours in Auto, Light and Dark; page bottom padding clears the dock and the phone's home bar.
 - Slightly more compact scale (15 px body text, shorter header and hero) so the landing page no longer feels zoomed in.
 - Fixed a class-name clash: Trends tiles no longer restyle other `.tile` cards.
+
+## Build 036 (v0.18.9)
+- Map: tapping a spot now offers "Report here" (reports at the pinned spot, not your GPS); new Home button under Search always returns to the app.
+- Smaller scale across the app (text, tiles, hero, header, dock, map buttons) because phones felt zoomed in.

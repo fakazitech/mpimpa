@@ -651,3 +651,34 @@ body{font-size:15px}
 html[data-theme="light"] .dock>*{color:#4A545E}html[data-theme="light"] .dock .on{color:#111820}
 html[data-theme="dark"] .dock>*{color:#B3BDC6}html[data-theme="dark"] .dock .on{color:#fff}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* build 036: home button under search, Report here on a pinned spot */
+#homeBtn{left:12px;top:calc(276px + env(safe-area-inset-top))}
+html[data-theme="dark"] body.map #homeBtn{background:var(--dk);color:var(--dktx)}
+#pickCard .row2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pickCard .row2 button{padding:0 6px;font-size:14px}
+#pickCard .row2 button:first-child{grid-column:1/-1;font-size:16px}
+body:has(#sheet:not([hidden])) #homeBtn,body:has(#sheet:not([hidden])) #searchBtn{display:none}
+
+/* build 036: smaller scale everywhere (phones looked zoomed in) */
+body{font-size:14px;line-height:1.45}
+.top{height:50px}.logo{font-size:18px}.mark{width:30px;height:30px}
+.hero2{min-height:176px;padding:16px;border-radius:22px}
+.hero2 h1{font-size:23px}.hero2 p{font-size:13px;margin:6px 0 12px}.hero2 .pill{padding:8px 14px;font-size:13px}
+.tile{min-height:92px;padding:11px;gap:8px;border-radius:18px}.tile .disc{width:36px;height:36px;border-radius:12px}.tile .l{font-size:13.5px}
+h2{font-size:18px;margin:22px 0 10px}
+.dock>*{min-height:48px;font-size:11px}.dock>* svg{width:24px;height:24px}
+.btn{min-height:48px;font-size:15px}
+.fb,#locBtn.fb,html[data-theme="dark"] body.map .fb,html[data-theme="dark"] body.map #backBtn,html[data-theme="dark"] body.map #menuBtn,html[data-theme="dark"] body.map #locBtn.fb,html[data-theme="dark"] body.map .fcol .fb{width:44px;height:44px;border-radius:50%}
+.fb svg{width:22px;height:22px}
+#backBtn{left:10px;top:calc(10px + env(safe-area-inset-top))}
+#menuBtn{left:10px;top:calc(62px + env(safe-area-inset-top))}
+#locBtn.fb{left:10px;top:calc(114px + env(safe-area-inset-top))}
+#searchBtn{left:10px;top:calc(166px + env(safe-area-inset-top))}
+#homeBtn{left:10px;top:calc(218px + env(safe-area-inset-top))}
+.fab,html[data-theme="dark"] .fab{width:58px;height:58px;border-radius:18px}.fab svg{width:40px;height:40px}
+.tcard{padding:10px 12px;border-radius:20px}
+.tcard .row b,.hs .row b{font-size:15px}
+.ask .row2 button{height:42px;font-size:14px}
+#pickCard b{font-size:15px}
+.sheet h3{font-size:19px}
+.mchip,#sheet .mchip{font-size:12.5px}
