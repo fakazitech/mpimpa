@@ -163,3 +163,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 037 (v0.18.10)
 - Admin > Map moderation > "Feed: reported comments": keep, remove or ban the author. Banning also removes the author's comments.
+
+## Build 038 (v0.18.11)
+- Radius slider now redraws the map live: a dashed ring shows the radius and the map zooms to fit it; pins stay visible at that zoom.
+- My location resets the radius to 15 km, zooms to your position and fits the 15 km ring.

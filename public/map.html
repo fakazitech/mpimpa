@@ -320,11 +320,11 @@ setLayer(store.get('mp_layer2') || autoLay(), !store.get('mp_layer2'));
 window.addEventListener('themechange', () => { if (!store.get('mp_layer2')) setLayer(autoLay(), true); });
 const layer = L.layerGroup().addTo(map);
 let pins = [];
-const MINZ = 11;
+const MINZ = 11; let radOn = false;
 
 function setHint() {
   const hnt = $('#hint');
-  if (map.getZoom() < MINZ) { hnt.textContent = tr('Zoom in or tap the locate button to see pins near you.'); hnt.hidden = false; } else hnt.hidden = true;
+  if (map.getZoom() < MINZ && !areaCtr && !radOn) { hnt.textContent = tr('Zoom in or tap the locate button to see pins near you.'); hnt.hidden = false; } else hnt.hidden = true;
 }
 function draw() {
   layer.clearLayers();
@@ -389,7 +389,7 @@ const qbox = (c, hs, ws) => ({ s: +(Math.floor((c.lat - hs) / Q) * Q).toFixed(4)
 let loadT;
 async function load() {
   setHint();
-  if (map.getZoom() < MINZ) { pins = areaCtr ? [...extra.values()] : []; draw(); return; }
+  if (map.getZoom() < MINZ) { pins = (areaCtr || radOn) ? [...extra.values()] : []; draw(); return; }
   const b = map.getBounds(), c = map.getCenter();
   const q = qbox(c, Math.min(Math.max((b.getNorth() - b.getSouth()) / 2, 0.03), 0.27), Math.min(Math.max((b.getEast() - b.getWest()) / 2, 0.035), 0.36)); // server limit; wide desktop screens load around the centre
   try {
@@ -480,7 +480,7 @@ function locate(cb, bad) {
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
     () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
-$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } locate(p => map.setView([p.lat, p.lng], 15)); };
+$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { map.setView([p.lat, p.lng], 15, { animate: false }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); showRadius(true); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
@@ -726,14 +726,14 @@ async function loadBox(lat, lng, hs, ws) {
 let aroundKey = '';
 async function loadAround() {
   const c = anchor(), k = c.lat.toFixed(2) + ',' + c.lng.toFixed(2) + ',' + radiusKm + ',' + (dest ? dest.lat.toFixed(2) + dest.lng.toFixed(2) : '');
-  if (k === aroundKey || (map.getZoom() < MINZ && !areaCtr)) return; aroundKey = k;
+  if (k === aroundKey || (map.getZoom() < MINZ && !areaCtr && !radOn)) return; aroundKey = k;
   extra = new Map();
   const H = radiusKm / 111 + 0.01, W = radiusKm / (111 * Math.cos(c.lat * Math.PI / 180)) + 0.01, th = 0.27, tw = 0.37, jobs = [];
   for (let la = c.lat - H + th; la - th < c.lat + H; la += th * 2) for (let ln = c.lng - W + tw; ln - tw < c.lng + W; ln += tw * 2) jobs.push(loadBox(la, ln, th, tw));
   await Promise.all(jobs.slice(0, 12));
   if (dest) { const n = Math.min(6, Math.ceil(Math.max(Math.abs(dest.lat - c.lat) / 0.4, Math.abs(dest.lng - c.lng) / 0.5)));
     for (let i = 1; i <= n; i++) await loadBox(c.lat + (dest.lat - c.lat) * i / n, c.lng + (dest.lng - c.lng) * i / n, 0.25, 0.3); }
-  if (areaCtr && map.getZoom() < MINZ) { pins = [...extra.values()]; draw(); }
+  if ((areaCtr || radOn) && map.getZoom() < MINZ) { pins = [...extra.values()]; draw(); }
   updateHome(); updateTravel();
 }
 const SUPPORT_T = { police: '🚓', fire_station: '🚒', hospital: '🏥', clinic: '🏥', community_centre: '🏘️', pharmacy: '💊' };
@@ -784,7 +784,15 @@ $('#tX').onclick = leaveTravel;
 
 const rg = $('#radius'); $('#radV').textContent = radiusKm + ' km';
 const rg2 = $('#tRad');
-function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); if (areaCtr && !dest) map.fitBounds(L.latLng(areaCtr.lat, areaCtr.lng).toBounds(radiusKm * 2000), { animate: true }); }
+let radRing = null;
+function showRadius(fit) {
+  const c = anchor(); if (!c) return;
+  if (!radRing) radRing = L.circle([c.lat, c.lng], { radius: 1000, color: '#2F54EB', weight: 1.5, dashArray: '6 6', fillColor: '#2F54EB', fillOpacity: .05, interactive: false }).addTo(map);
+  radRing.setLatLng([c.lat, c.lng]); radRing.setRadius(radiusKm * 1000);
+  if (fit) radOn = true;
+  if (fit) map.fitBounds(radRing.getBounds(), { animate: true, paddingTopLeft: [20, 70], paddingBottomRight: [20, 250] });
+}
+function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); if (!dest) showRadius(true); }
 [rg, rg2].forEach(r => { r.oninput = () => setRad(r.value); r.onchange = () => { aroundKey = ''; loadAround(); }; });
 rg.value = rg2.value = radiusKm; $('#tRadV').textContent = radiusKm + ' km';
 $('#tDrive').onclick = () => $('#driveBtn').click();
@@ -813,7 +821,7 @@ $('#tcard .row').addEventListener('click', e => { if (e.target.closest('#tX')) r
 function viewArea(d, z) {
   areaCtr = { lat: d.lat, lng: d.lng, name: d.name }; closeSheets(); follow = false;
   if (dest) leaveTravel(); areaCtr = { lat: d.lat, lng: d.lng, name: d.name };
-  map.fitBounds(L.latLng(d.lat, d.lng).toBounds(radiusKm * 2000), { animate: true });
+  map.fitBounds(L.latLng(d.lat, d.lng).toBounds(radiusKm * 2000), { animate: true }); showRadius(false);
   document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = d.name; $('#searchTxt').textContent = d.name;
   aroundKey = ''; loadAround(); updateTravel();
 }
