@@ -784,13 +784,15 @@ $('#tX').onclick = leaveTravel;
 
 const rg = $('#radius'); $('#radV').textContent = radiusKm + ' km';
 const rg2 = $('#tRad');
-let radRing = null;
+let radRing = null, radLab = null;
 function showRadius(fit) {
   const c = anchor(); if (!c) return;
   if (!radRing) radRing = L.circle([c.lat, c.lng], { radius: 1000, color: '#2F54EB', weight: 1.5, dashArray: '6 6', fillColor: '#2F54EB', fillOpacity: .05, interactive: false }).addTo(map);
   radRing.setLatLng([c.lat, c.lng]); radRing.setRadius(radiusKm * 1000);
   if (fit) radOn = true;
-  if (fit) map.fitBounds(radRing.getBounds(), { animate: true, paddingTopLeft: [20, 70], paddingBottomRight: [20, 250] });
+  if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; }
+  const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
+  if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
 function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); if (!dest) showRadius(true); }
 [rg, rg2].forEach(r => { r.oninput = () => setRad(r.value); r.onchange = () => { aroundKey = ''; loadAround(); }; });

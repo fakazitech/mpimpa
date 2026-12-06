@@ -167,3 +167,6 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 ## Build 038 (v0.18.11)
 - Radius slider now redraws the map live: a dashed ring shows the radius and the map zooms to fit it; pins stay visible at that zoom.
 - My location resets the radius to 15 km, zooms to your position and fits the 15 km ring.
+
+## Build 039 (v0.18.12)
+- Radius view: the map now fits the radius ring edge to edge (fractional zoom, no snapping to whole zoom levels) with a "15 km" label on the ring's north edge.
