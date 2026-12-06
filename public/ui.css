@@ -634,9 +634,20 @@ html[data-theme="mix"] .dock .post>span:first-child{background:#fff;color:#262C3
 .fcom{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.cm{padding:6px 0}.cm b{font-size:13px}.cm small{color:var(--mut)}.cm p{margin:2px 0;overflow-wrap:anywhere}.cm.mine b{color:#2F54EB}
 .cx{background:none;border:0;color:var(--mut);font-size:12px;padding:4px 0;cursor:pointer}
 .cin{display:flex;gap:8px;margin-top:6px}.cin input{min-height:44px;padding:8px 12px}.cin .btn{width:auto;padding:0 18px;min-height:44px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.tile{background:var(--mist);border-radius:16px;padding:12px}.tile b{display:block;font-size:26px;line-height:1.1}.tile small{color:var(--mut)}.tile.up b{color:#E03C31}.tile.down b{color:#00A86B}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.tt{background:var(--mist);border-radius:16px;padding:12px}.tt b{display:block;font-size:24px;line-height:1.1}.tt small{color:var(--mut)}.tt.up b{color:#E03C31}.tt.down b{color:#00A86B}
 #feedSheet h4{margin:14px 0 8px;font-size:14px;color:var(--mut)}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bar .wem{width:30px;height:30px;flex:none}.bar .bl{width:96px;font-size:13px;flex:none}.bar .bt{flex:1;height:10px;background:var(--mist);border-radius:6px;overflow:hidden}.bar .bt i{display:block;height:100%;border-radius:6px}
 .spark{display:flex;align-items:flex-end;gap:2px;height:64px}.spark i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-width:2px}
 .frow{flex-wrap:wrap}.frow #fdCat{flex-basis:100%}.fwhere{min-width:120px}
-.bar .bl{width:112px}.tile{display:flex;flex-direction:column;justify-content:center;min-height:0}.tile b{font-size:24px}
+.bar .bl{width:112px}
+
+/* build 035: compact scale, visible dock */
+body{font-size:15px}
+.top{height:54px}
+.hero-card{padding:18px 18px 16px;border-radius:22px}
+.dock{padding-top:6px;min-height:calc(60px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #0001,0 -8px 24px #0000001a}
+.dock>*{min-height:52px;font-size:11.5px;opacity:1}
+.dock>* svg{width:26px;height:26px;stroke-width:2}
+html[data-theme="light"] .dock>*{color:#4A545E}html[data-theme="light"] .dock .on{color:#111820}
+html[data-theme="dark"] .dock>*{color:#B3BDC6}html[data-theme="dark"] .dock .on{color:#fff}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

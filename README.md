@@ -151,3 +151,8 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Community feed (More > Community feed, or `map.html#feed`): every public report is a post with Still there / Not there votes (2+ confirms = "Confirmed"), anonymous comments (per-post nickname, scrubbed for names and numbers, 12 per hour, report and delete) and filters for area, radius, period and type.
 - Trends (`map.html#trends`): reports in the area and period, change against the previous period, safety vs road split, top types, daily bars, peak hour, confirmed share. API: `/api/map/feed`, `/api/map/stats`, `/api/map/pins/:id/comments`, `/api/map/comments/:id` (+ `/flag`).
 - Private tips stay on the Hotline and never appear in the feed.
+
+## Build 035 (v0.18.8)
+- Dock icons and labels are larger and have fixed high-contrast colours in Auto, Light and Dark; page bottom padding clears the dock and the phone's home bar.
+- Slightly more compact scale (15 px body text, shorter header and hero) so the landing page no longer feels zoomed in.
+- Fixed a class-name clash: Trends tiles no longer restyle other `.tile` cards.

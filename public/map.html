@@ -1340,10 +1340,10 @@ async function drawTrends(box) {
   box.replaceChildren();
   const diff = d.total - d.prev, arrow = d.prev === 0 ? (d.total ? '↑ new' : '–') : (diff === 0 ? '→ same' : (diff > 0 ? '↑ ' : '↓ ') + Math.abs(Math.round(diff / d.prev * 100)) + '%');
   box.append(h('div', { class: 'tiles' },
-    h('div', { class: 'tile' }, h('b', { text: String(d.total) }), h('small', { text: tr('reports') + ' · ' + per })),
-    h('div', { class: 'tile ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') }, h('b', { text: arrow }), h('small', { text: tr('vs the period before') })),
-    h('div', { class: 'tile' }, h('b', { text: String(d.safety) }), h('small', { text: tr('safety') })),
-    h('div', { class: 'tile' }, h('b', { text: String(d.road) }), h('small', { text: tr('road') }))));
+    h('div', { class: 'tt' }, h('b', { text: String(d.total) }), h('small', { text: tr('reports') + ' · ' + per })),
+    h('div', { class: 'tt ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') }, h('b', { text: arrow }), h('small', { text: tr('vs the period before') })),
+    h('div', { class: 'tt' }, h('b', { text: String(d.safety) }), h('small', { text: tr('safety') })),
+    h('div', { class: 'tt' }, h('b', { text: String(d.road) }), h('small', { text: tr('road') }))));
   if (!d.total) { box.append(h('p', { class: 'note', text: tr('No reports here in this period.') })); return; }
   const mx = Math.max(...d.cats.map(c => c.n));
   box.append(h('h4', { text: tr('What is being reported') }), ...d.cats.slice(0, 8).map(c => h('div', { class: 'bar' }, emo(c.k, 'wem'), h('span', { class: 'bl', text: (CATS[c.k] || [0, c.k])[1] }), h('span', { class: 'bt' }, h('i', { style: 'width:' + Math.max(6, Math.round(c.n / mx * 100)) + '%;background:' + (CATC[c.k] || '#FFB612') })), h('b', { text: String(c.n) }))));
