@@ -1240,6 +1240,7 @@ window.addEventListener('popstate', () => {
 });
 $('#backBtn').onclick = () => { if (!closeTop()) location.href = './'; };
 $('#homeBtn').onclick = () => { location.href = './'; };
+$('#homeBtn').setAttribute('data-l', tr('Home'));
 
 /* ---------- nearby alerts (page must be open) ---------- */
 let alertCfg = { on: false, km: 2 };

@@ -717,3 +717,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .sheet{max-width:100vw;box-sizing:border-box}
 .sheet textarea,.sheet input{max-width:100%;box-sizing:border-box}
 #backBtn{width:48px;height:48px}
+
+/* build 044: the home button is a labelled charcoal pill so it reads as "back to the app" */
+#homeBtn,html[data-theme="dark"] body.map #homeBtn{width:auto!important;height:44px;padding:0 16px 0 12px;border-radius:999px!important;background:#30363B!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center;gap:8px;place-items:unset}
+#homeBtn::after{content:attr(data-l);font-weight:700;font-size:14px}
+#homeBtn svg{width:20px;height:20px;flex:none}
+#backBtn{width:48px!important;height:48px!important}
