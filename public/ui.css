@@ -710,3 +710,10 @@ html[data-theme="mix"] .sheet::before{background:#C5CCD2}
 html[data-theme="mix"] .hs .row b,html[data-theme="mix"] .sheet h3,html[data-theme="mix"] .sheet h4{color:#262C33}
 html[data-theme="mix"] .hs .row small,html[data-theme="mix"] .sheet .note{color:#5F6B76}
 html[data-theme="mix"] #pickCard .row2 button:first-child{background:#30363B;color:#fff}
+
+/* build 043: iPhone zooms the page when a field's text is under 16px, so fields stay at 16px */
+input,select,textarea,input[type=text],input[type=search],#detail textarea,.cin input{font-size:16px!important}
+html,body{max-width:100%;overflow-x:hidden}
+.sheet{max-width:100vw;box-sizing:border-box}
+.sheet textarea,.sheet input{max-width:100%;box-sizing:border-box}
+#backBtn{width:48px;height:48px}

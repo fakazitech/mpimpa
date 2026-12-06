@@ -181,3 +181,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - In Auto theme the map sheets, cards and buttons are the same white/charcoal as the rest of the app (dark sheets only in Dark mode).
 - Add-detail sheet: Photo / Record / Audio file in one tidy row with matching icons.
 - Radius slider updates the ring and zoom live in every mode, including a route (ring around the destination, kept in view with you); alerts reload while you drag.
+
+## Build 043 (v0.18.16)
+- Fixed the page zooming and sliding sideways on iPhone when typing (fields are now 16 px); Enter closes the keyboard; the field scrolls into view.
+- Swipe right from the left screen edge goes back (closes the top window, otherwise returns home). Tapping the map still closes an open window.

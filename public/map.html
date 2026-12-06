@@ -1201,6 +1201,16 @@ map.on('click', e => {
 
 
 
+/* ---------- easier back and tidy typing ---------- */
+(function () {
+  let x0 = null, y0 = 0, t0 = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX < 22 && e.touches.length === 1) { x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); } else x0 = null; }, { passive: true });
+  document.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0]; if (t.clientX - x0 > 70 && Math.abs(t.clientY - y0) < 60 && Date.now() - t0 < 700) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); $('#backBtn').click(); } x0 = null; }, { passive: true });
+  document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) setTimeout(() => { try { e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 350); });
+  $('#note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+  $('#note').setAttribute('enterkeyhint', 'done');
+})();
+
 /* ---------- clean map: one small card (alerts near you + radius), search button, nothing else ---------- */
 (() => {
   const g = $('#goSheet'), anchorEl = g.querySelector('#rqNone') || g.querySelector('.scroll') || g.lastElementChild;
