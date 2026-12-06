@@ -686,3 +686,27 @@ h2{font-size:18px;margin:22px 0 10px}
 .radlab span{display:block;text-align:center;background:#2F54EB;color:#fff;border-radius:999px;font-weight:700;font-size:12px;line-height:22px;box-shadow:0 2px 6px #0003}
 .allrow{display:flex;gap:8px;margin:2px 0 10px}.allrow button{flex:1;min-height:42px;border-radius:12px;border:0;background:var(--mist);color:var(--tx);font-weight:700;font-size:14px;cursor:pointer}
 html[data-theme="dark"] body.map .allrow button{background:var(--dk2);color:#fff}
+/* build 042: tidy attachment row */
+#detail .attb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#detail .attb .tag{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;margin:0;border-radius:14px;font-size:12.5px;text-align:center;line-height:1.15}
+#detail .attb .tag img{width:24px;height:24px}
+#detail .attb .tag.on{background:#E03C31;color:#fff}
+#detail #attNote{margin:8px 0 10px;font-size:12.5px}
+
+/* build 042: in Auto (blend) the map sheets use the same white cards as the rest of the app; dark sheets stay for Dark mode only */
+html[data-theme="mix"] .hs,html[data-theme="mix"] .sheet,html[data-theme="mix"] .tcard{--s1:#fff;--s2:#F1F3F5;--mist:#E9ECEF;--line:#DDE2E6;--tx:#262C33;--mut:#5F6B76;--silver:#AAB5BC;background:#fff;color:#262C33;box-shadow:0 -10px 34px #30363B2e}
+html[data-theme="mix"] .hs .btn:not(.sec),html[data-theme="mix"] .sheet .btn:not(.sec){background:#30363B;color:#fff}
+html[data-theme="mix"] .hs .btn.sec,html[data-theme="mix"] .sheet .btn.sec{background:#E9ECEF;color:#262C33}
+html[data-theme="mix"] .hs .al,html[data-theme="mix"] .sheet .prow,html[data-theme="mix"] .sheet .rrow{background:#F1F3F5;color:#262C33}
+html[data-theme="mix"] .hs .al.hot,html[data-theme="mix"] .sheet .al.hot{background:#FCE8E6;border-color:#F3C4BF}
+html[data-theme="mix"] .hs .whereto{background:#E9ECEF;color:#5F6B76}
+html[data-theme="mix"] .hs .pchip{background:#fff;border-color:#DDE2E6;color:#262C33}
+html[data-theme="mix"] .hs .pchip.new{color:#2F54EB}
+html[data-theme="mix"] .sheet input[type=text],html[data-theme="mix"] .sheet input[type=search],html[data-theme="mix"] .sheet textarea{background:#E9ECEF;color:#262C33}
+html[data-theme="mix"] .sheet .tag,html[data-theme="mix"] .sheet .mchip{background:#E9ECEF;color:#262C33}
+html[data-theme="mix"] .sheet .tag.on,html[data-theme="mix"] .sheet .mchip.on{background:#30363B;color:#fff}
+html[data-theme="mix"] .sheet .sx{background:#E9ECEF;color:#262C33}
+html[data-theme="mix"] .sheet::before{background:#C5CCD2}
+html[data-theme="mix"] .hs .row b,html[data-theme="mix"] .sheet h3,html[data-theme="mix"] .sheet h4{color:#262C33}
+html[data-theme="mix"] .hs .row small,html[data-theme="mix"] .sheet .note{color:#5F6B76}
+html[data-theme="mix"] #pickCard .row2 button:first-child{background:#30363B;color:#fff}

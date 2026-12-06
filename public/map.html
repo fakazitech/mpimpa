@@ -117,7 +117,7 @@
     <div class="tags" id="tags"></div>
     <textarea id="note" maxlength="140" rows="2" placeholder="Say more (optional). No names or phone numbers." aria-label="More detail"></textarea>
     <div class="att" id="att">
-      <div class="attb"><label class="tag" for="attPhoto">📷 <span>Photo</span></label><button class="tag" id="attRec" type="button">🎙️ <span id="attRecT">Voice note</span></button><label class="tag" for="attAud">🎧 <span>Upload audio</span></label></div>
+      <div class="attb"><label class="tag" for="attPhoto"><img src="vendor/emoji/cam.svg" alt="" width="22" height="22"><span>Photo</span></label><button class="tag" id="attRec" type="button"><img src="vendor/emoji/mic.svg" alt="" width="22" height="22"><span id="attRecT">Record</span></button><label class="tag" for="attAud"><img src="vendor/emoji/aud.svg" alt="" width="22" height="22"><span>Audio file</span></label></div>
       <input type="file" id="attPhoto" accept="image/*" multiple hidden><input type="file" id="attAud" accept="audio/*" hidden>
       <div class="athumbs" id="attList"></div>
       <p class="note" id="attNote">Photos lose camera and location data and are deleted when the alert expires.</p>
@@ -792,16 +792,17 @@ const rg = $('#radius'); $('#radV').textContent = radiusKm + ' km';
 const rg2 = $('#tRad');
 let radRing = null, radLab = null;
 function showRadius(fit) {
-  const c = anchor(); if (!c) return;
+  const c = dest || anchor(); if (!c) return;
   if (!radRing) radRing = L.circle([c.lat, c.lng], { radius: 1000, color: '#2F54EB', weight: 1.5, dashArray: '6 6', fillColor: '#2F54EB', fillOpacity: .05, interactive: false }).addTo(map);
   radRing.setLatLng([c.lat, c.lng]); radRing.setRadius(radiusKm * 1000);
   if (fit) radOn = true;
-  if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; }
+  if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(dest && here ? radRing.getBounds().extend([here.lat, here.lng]) : radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; }
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
-function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); if (!dest) showRadius(true); }
-[rg, rg2].forEach(r => { r.oninput = () => setRad(r.value); r.onchange = () => { aroundKey = ''; loadAround(); }; });
+function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); showRadius(true); }
+let radT = 0;
+[rg, rg2].forEach(r => { r.oninput = () => { setRad(r.value); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
 rg.value = rg2.value = radiusKm; $('#tRadV').textContent = radiusKm + ' km';
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
@@ -1122,7 +1123,7 @@ $('#attRec').onclick = async () => {
     const mt = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(x => MediaRecorder.isTypeSupported(x)) || '';
     rec = new MediaRecorder(st, mt ? { mimeType: mt, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
     rec.ondataavailable = ev => ev.data.size && ch.push(ev.data);
-    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); clearInterval(recT); const b = new Blob(ch, { type: rec.mimeType || mt || 'audio/webm' }); rec = null; $('#attRecT').textContent = 'Voice note'; $('#attRec').classList.remove('on');
+    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); clearInterval(recT); const b = new Blob(ch, { type: rec.mimeType || mt || 'audio/webm' }); rec = null; $('#attRecT').textContent = 'Record'; $('#attRec').classList.remove('on');
       if (b.size > 1.5 * 1024 * 1024) { toast('That recording is too long.'); return; } if (attAudio) URL.revokeObjectURL(attAudio.url); attAudio = { blob: b, url: URL.createObjectURL(b) }; renderAtt(); };
     rec.start(); $('#attRec').classList.add('on'); let n = 0; $('#attRecT').textContent = 'Stop 0:00';
     recT = setInterval(() => { n++; $('#attRecT').textContent = 'Stop 0:' + String(n).padStart(2, '0'); if (n >= 30) rec.stop(); }, 1000);
