@@ -173,3 +173,6 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 040 (v0.18.13)
 - Show all / Hide all buttons on Places on the map and on Filter pins.
+
+## Build 041 (v0.18.14)
+- My location returns to the street-level view (zoom 16) with the radius back at 15 km; the radius ring and zoom-out only appear while you move the slider.
