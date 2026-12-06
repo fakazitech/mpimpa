@@ -684,3 +684,5 @@ h2{font-size:18px;margin:22px 0 10px}
 .mchip,#sheet .mchip{font-size:12.5px}
 .radtip{background:#2F54EB;color:#fff;border:0;border-radius:999px;font-weight:700;font-size:12px;padding:2px 8px;box-shadow:none}.radtip::before{display:none}
 .radlab span{display:block;text-align:center;background:#2F54EB;color:#fff;border-radius:999px;font-weight:700;font-size:12px;line-height:22px;box-shadow:0 2px 6px #0003}
+.allrow{display:flex;gap:8px;margin:2px 0 10px}.allrow button{flex:1;min-height:42px;border-radius:12px;border:0;background:var(--mist);color:var(--tx);font-weight:700;font-size:14px;cursor:pointer}
+html[data-theme="dark"] body.map .allrow button{background:var(--dk2);color:#fff}

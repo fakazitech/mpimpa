@@ -165,6 +165,7 @@
 
   <div class="sheet" id="laySheet" hidden>
     <h3>Places on the map</h3>
+    <div class="allrow"><button type="button" id="poiAll">Show all</button><button type="button" id="poiNone">Hide all</button></div>
     <div class="mchips" id="poiChips"></div>
     <button class="btn sec" id="sampleTg" type="button"></button>
     <button class="btn sec" id="layClose">Close</button>
@@ -173,6 +174,7 @@
   <div class="sheet" id="fltSheet" hidden>
     <h3>Filter pins</h3>
     <p class="note" id="fltCount"></p>
+    <div class="allrow"><button type="button" id="fltAll">Show all</button><button type="button" id="fltNone">Hide all</button></div>
     <div class="mchips" id="fltChips"></div>
     <div class="row2"><button class="tag" id="fltRoad" type="button">Road only</button><button class="tag" id="fltSafe" type="button">Safety only</button></div>
     <div class="row2"><button class="tag" id="fltConf" type="button">Confirmed only</button><button class="tag" id="fltSmp" type="button">Sample alerts</button></div>
@@ -465,6 +467,8 @@ async function loadPoi() {
   } catch (_) {}
   poiBusy = ''; drawPoi();
 }
+$('#poiAll').onclick = () => { poiOff = []; store.set('mp_poioff', '[]'); renderPoiChips(); drawPoi(); };
+$('#poiNone').onclick = () => { poiOff = POIG.map(x => x[0]); store.set('mp_poioff', JSON.stringify(poiOff)); renderPoiChips(); drawPoi(); };
 function renderPoiChips() {
   const w = $('#poiChips'); w.replaceChildren();
   POIG.forEach(([g, e, l]) => w.append(h('button', { class: 'mchip' + (poiOff.includes(g) ? '' : ' on'), type: 'button', onclick: () => {
@@ -652,6 +656,8 @@ let flt = { hide: [], conf: false };
 try { flt = Object.assign(flt, JSON.parse(store.get('mp_flt') || '{}')); } catch (_) {}
 function visible(p) { return !flt.hide.includes(p.category) && (!flt.conf || p.confirmed); }
 function saveFlt() { store.set('mp_flt', JSON.stringify(flt)); $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf); draw(); renderFlt(); }
+$('#fltAll').onclick = () => { flt.hide = []; saveFlt(); };
+$('#fltNone').onclick = () => { flt.hide = Object.keys(CATS); saveFlt(); };
 function renderFlt() {
   const c = $('#fltChips'); c.replaceChildren();
   Object.values(GROUPS).forEach(([gl, keys]) => {

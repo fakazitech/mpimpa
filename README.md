@@ -170,3 +170,6 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 039 (v0.18.12)
 - Radius view: the map now fits the radius ring edge to edge (fractional zoom, no snapping to whole zoom levels) with a "15 km" label on the ring's north edge.
+
+## Build 040 (v0.18.13)
+- Show all / Hide all buttons on Places on the map and on Filter pins.
