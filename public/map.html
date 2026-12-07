@@ -329,7 +329,7 @@ let base = null;
 function setLayer(k, auto) {
   const d = LAYERS.find(x => x[0] === k) || LAYERS[0], s = SRC[d[2]];
   if (base) map.removeLayer(base);
-  base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, detectRetina: true, attribution: s.att }).addTo(map);
+  base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, detectRetina: true, updateWhenZooming: false, keepBuffer: 3, attribution: s.att }).addTo(map);
   base.bringToBack(); $('#map').dataset.lay = d[0]; if (!auto) store.set('mp_layer2', d[0]);
 }
 const autoLay = () => (window.MPTheme && MPTheme.dark() ? 'dark' : 'light');

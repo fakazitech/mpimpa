@@ -389,12 +389,12 @@ async function tile(request, env, layer, z, x, y) {
   let r;
   try { r = await fetch(url, {
     headers: { 'user-agent': 'Siza/0.14 (+https://siza-app.pages.dev)', 'referer': 'https://siza-app.pages.dev/' },
-    cf: { cacheEverything: true, cacheTtl: 86400 }
+    cf: { cacheEverything: true, cacheTtl: 604800 }
   }); } catch (e) { r = null; }
   if (!r || !r.ok) return new Response('tile unavailable', { status: 502, headers: { 'cache-control': 'no-store' } });
   return new Response(r.body, { headers: {
     'content-type': r.headers.get('content-type') || 'image/png',
-    'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
+    'cache-control': 'public, max-age=604800, stale-while-revalidate=86400', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
   } });
 }
 

@@ -1,4 +1,4 @@
-const V = 'siza-b055';
+const V = 'siza-b056';
 const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'theme.js', 'ui.js', 'ui.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -8,19 +8,30 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== V && k !== TILES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-// Network first, cache fallback for the app shell only. API calls and the admin page are never cached.
+// Shell: show the cached copy at once and refresh it in the background (fast start, also offline).
+// Map tiles: cached on the phone (cache first) so panning back and repeat visits are instant. API and admin are never cached.
+const TILES = 'siza-tiles';
+async function trim(c, max) { const ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.startsWith('/api/tiles/')) {
+    e.respondWith(caches.open(TILES).then(async c => {
+      const hit = await c.match(e.request); if (hit) return hit;
+      const r = await fetch(e.request); if (r.ok) { c.put(e.request, r.clone()); if (Math.random() < 0.02) trim(c, 1500); } return r;
+    }));
+    return;
+  }
   if (u.pathname.startsWith('/api/') || u.pathname.endsWith('admin.html')) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(m => m || caches.match('index.html')))
-  );
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = await c.match(e.request);
+    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => null);
+    if (hit) { e.waitUntil(net); return hit; }
+    return (await net) || (await c.match('index.html')) || Response.error();
+  }));
 });
