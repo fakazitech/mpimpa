@@ -821,7 +821,8 @@ function showRadius(fit) {
   if (!radRing) radRing = L.circle([c.lat, c.lng], { radius: 1000, color: '#2F54EB', weight: 1.5, dashArray: '6 6', fillColor: '#2F54EB', fillOpacity: .05, interactive: false }).addTo(map);
   radRing.setLatLng([c.lat, c.lng]); radRing.setRadius(radiusKm * 1000);
   if (fit) radOn = true;
-  if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(dest && here ? radRing.getBounds().extend([here.lat, here.lng]) : radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; }
+  if (fit && radiusKm <= 15) map.setView([c.lat, c.lng], 14, { animate: false });
+  else if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(dest && here ? radRing.getBounds().extend([here.lat, here.lng]) : radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; }
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
