@@ -110,7 +110,7 @@ async function listPins(request, env, H, me) {
   return H.json({ pins: results.map(p => shape(p, me)), now: Date.now() });
 }
 
-async function createPin(request, env, H, me) {
+async function createPin(request, env, H, me, wu) {
   await ensureSchema(env); await ensureNote(env);
   const b = await H.readJson(request);
   if (!b || !(b.category in TTL_H)) return H.fail('invalid_category');
@@ -135,6 +135,7 @@ async function createPin(request, env, H, me) {
   const created = minute();
   await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, note, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), cleanNote(b.note), created, created + TTL_H[b.category] * HOUR).run();
+  { const job = notifyPin(env, { category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g }).catch(() => {}); wu ? wu(job) : void job; }
   return H.json({ id, merged: false, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created, expires_at: created + TTL_H[b.category] * HOUR });
 }
 
@@ -259,6 +260,7 @@ async function flagPin(env, H, me, id) {
   return H.json({ ok: true });
 }
 
+import { pushRoutes, notifyPin } from './push.js';
 import { handleChat, handleChatAdmin, scrub, aliasFor } from './chat.js';
 
 /* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
@@ -354,7 +356,7 @@ async function commentAct(env, H, me, id, act) {
   return H.json({ ok: true });
 }
 
-export async function handleMap(request, env, path, H) {
+export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
   const me = await authUser(request, env, H);
@@ -363,14 +365,16 @@ export async function handleMap(request, env, path, H) {
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
   if (path === '/stats' && m === 'GET') return stats(request, env, H);
+  if (path === '/push/key' && m === 'GET') return pushRoutes(request, env, path, H);
   if ((g = path.match(/^\/pins\/([0-9a-f-]{36})\/comments$/)) && m === 'GET' && !guest.banned) return listComments(env, H, guest, g[1]);
   if (!me) return H.fail('unauthorised', 401);
   if (me.banned) return H.fail('banned', 403);
   let x;
+  if (path.startsWith('/push/')) return (await pushRoutes(request, env, path, H)) || H.fail('not_found', 404);
   if (path.startsWith('/chat/')) return handleChat(request, env, path.slice(5), H, me);
   if (path === '/me' && m === 'GET') return H.json({ pseudonym: me.pseudonym });
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
-  if (path === '/pins' && m === 'POST') return createPin(request, env, H, me);
+  if (path === '/pins' && m === 'POST') return createPin(request, env, H, me, wu);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})$/))) { if (m === 'PATCH') return editPin(request, env, H, me, x[1]); if (m === 'DELETE') return undoPin(env, H, me, x[1]); }
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/media$/))) { if (m === 'POST') return addMedia(request, env, H, me, x[1]); if (m === 'GET') return listMedia(env, H, x[1]); }
   if ((x = path.match(/^\/media\/([0-9a-f-]{36})$/)) && m === 'GET') return getMedia(env, H, x[1]);

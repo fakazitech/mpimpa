@@ -1350,16 +1350,36 @@ function renderAlert() {
   $('#alertBtn').classList.toggle('on', alertCfg.on);
   $('#alertToggle').textContent = alertCfg.on ? 'Turn off alerts' : 'Turn on alerts';
   const r = $('#radius'); r.replaceChildren();
-  [1, 2, 5, 10].forEach(k => r.append(h('button', { class: 'tag' + (alertCfg.km === k ? ' on' : ''), text: k + ' km', onclick: () => { alertCfg.km = k; store.set('mp_alert', JSON.stringify(alertCfg)); seeded = false; seen.clear(); renderAlert(); } })));
+  [1, 2, 5, 10].forEach(k => r.append(h('button', { class: 'tag' + (alertCfg.km === k ? ' on' : ''), text: k + ' km', onclick: () => { alertCfg.km = k; store.set('mp_alert', JSON.stringify(alertCfg)); seeded = false; seen.clear(); renderAlert(); if (alertCfg.on) pushOn().catch(() => {}); } })));
 }
 function runAlerts() { clearInterval(alertT); if (alertCfg.on) { alertPoll(); alertT = setInterval(alertPoll, 90000); } }
+
+// ---- background alerts (Web Push)
+const b64uBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const standalone = () => window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+async function pushOn() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'unsupported';
+  if (/iPhone|iPad/.test(navigator.userAgent) && !standalone()) return 'ios_install';
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  if (Notification.permission !== 'granted') return 'denied';
+  const { key } = await api('GET', '/push/key'); if (!key) return 'off';
+  const reg = await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) });
+  const pos = await new Promise(res => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }), () => res(here ? { lat: here.lat, lng: here.lng } : null), { timeout: 8000, maximumAge: 600000 }) : res(null));
+  if (!pos) return 'nolocation';
+  const j = sub.toJSON(); await api('POST', '/push/sub', { endpoint: j.endpoint, keys: j.keys, lat: pos.lat, lng: pos.lng, km: alertCfg.km });
+  return 'ok';
+}
+async function pushOff() { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await api('POST', '/push/unsub', { endpoint: sub.endpoint }); await sub.unsubscribe(); } } catch (_) {} }
+const PUSHMSG = { ok: ' Background alerts are on too.', ios_install: ' To get alerts when Siza is closed, add it to your Home Screen first.', denied: ' Notifications are blocked for Siza in your phone settings.', unsupported: ' This browser cannot send background alerts.', off: '', nolocation: ' Turn on location to get background alerts.' };
 $('#alertBtn').onclick = () => toggleSheet('alertSheet', renderAlert);
 $('#alertClose').onclick = () => { $('#alertSheet').hidden = true; };
 $('#alertToggle').onclick = async () => {
   alertCfg.on = !alertCfg.on; seeded = false; seen.clear(); store.set('mp_alert', JSON.stringify(alertCfg));
   if (alertCfg.on) { try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (_) {} }
   renderAlert(); runAlerts(); $('#alertSheet').hidden = true;
-  toast(alertCfg.on ? 'Alerts on within ' + alertCfg.km + ' km while this page is open.' : 'Alerts off.');
+  let extra = ''; if (alertCfg.on) { try { extra = PUSHMSG[await pushOn()] || ''; } catch (_) { extra = ''; } } else pushOff();
+  toast(alertCfg.on ? 'Alerts on within ' + alertCfg.km + ' km.' + extra : 'Alerts off.');
 };
 
 function acctShow() { $('#acct').hidden = !token; $('#bkRestore').hidden = !!token; }

@@ -507,7 +507,8 @@ async function demoData(env, action) {
 }
 
 /* ---------- router ---------- */
-export async function onRequest({ request, env, params }) {
+export async function onRequest(context) {
+  const { request, env, params } = context, waitUntil = p => context.waitUntil(p);
   try {
     const pp = (params.path || []).join('/');
     if (pp === 'poi' && request.method === 'GET') return await poi(request, env);
@@ -522,7 +523,7 @@ export async function onRequest({ request, env, params }) {
     if (path === '/check' && m === 'POST') return await checkTip(request, env);
     if (path === '/message' && m === 'POST') return await reporterMessage(request, env);
     if (path === '/delete' && m === 'POST') return await deleteTip(request, env);
-    if (path.startsWith('/map/')) return await handleMap(request, env, path.slice(4), H);
+    if (path.startsWith('/map/')) return await handleMap(request, env, path.slice(4), H, waitUntil);
     if (path.startsWith('/admin/')) return await admin(request, env, path.slice(6), m);
     return fail('not_found', 404);
   } catch (e) {

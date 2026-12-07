@@ -1,4 +1,4 @@
-const V = 'siza-b061';
+const V = 'siza-b062';
 const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'theme.js', 'ui.js', 'ui.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -39,4 +39,14 @@ self.addEventListener('fetch', e => {
     if (hit) { e.waitUntil(net); return hit; }
     return (await net) || (await c.match('index.html')) || Response.error();
   }));
+});
+
+// Background alerts (Web Push). The payload carries only a title and a short line, never a person or an exact spot.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.t || 'Siza alert', { body: d.b || 'Tap to see it on the map.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'siza-alert', renotify: true, data: { u: d.u || '/map' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) { c.navigate(e.notification.data.u); return c.focus(); } } return self.clients.openWindow(e.notification.data.u); }));
 });
