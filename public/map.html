@@ -149,20 +149,19 @@
       <button type="button" data-go="#layBtn"><span data-ico="layers" data-size="22"></span><span><b>Map type and places</b><small>Street, light, dark, satellite. Shops, health, fuel</small></span></button>
       <button type="button" data-go="#fltBtn"><span data-ico="filter" data-size="22"></span><span><b>Filter alerts</b><small>Choose which alerts show</small></span></button>
       <button type="button" data-go="#alertBtn"><span data-ico="bell" data-size="22"></span><span><b>Notifications</b><small>Alerts for areas you care about</small></span></button>
-      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Community chat</b><small>Feed, area chat and what neighbours confirm</small></span></button>
+      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Community feed</b><small>Confirm, comment and see what is happening</small></span></button>
       <button type="button" data-open="trends"><span data-ico="map" data-size="22"></span><span><b>Trends</b><small>What is being reported, and when</small></span></button>
     </div>
   </div>
 
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
-    <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabC">Chat</button><button type="button" id="fdTabT">Trends</button></div>
-    <div class="frow"><button type="button" id="fdWhere" class="fwhere"></button>
-      <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
-      <select id="fdCat" aria-label="Type"><option value="">All types</option></select></div>
-    <div class="fscope" id="fdScope"></div>
+    <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div>
+    <div class="frow"><select id="fdScopeSel" aria-label="Area"></select>
+      <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
+    <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
+      <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="top">Top</option></select></div>
     <div class="scroll fscroll" id="fdBody"></div>
-    <form class="cform" id="chForm" hidden><input id="chIn" maxlength="300" placeholder="Message your area. No names or numbers." autocomplete="off" aria-label="Message"><button class="btn" type="submit">Send</button></form>
     <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
   </div>
 
@@ -513,7 +512,7 @@ $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
-function closeSheets() { chStop(); SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
+function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
 
 const PROV = [['GP', 'Gauteng', -26.2, 28.1, 9], ['WC', 'Western Cape', -33.5, 20.5, 8], ['EC', 'Eastern Cape', -32.5, 26.5, 8], ['KZN', 'KwaZulu-Natal', -29.0, 30.9, 8],
@@ -679,7 +678,7 @@ $('#layClose').onclick = closeSheets;
 let flt = { hide: [], conf: false };
 try { flt = Object.assign(flt, JSON.parse(store.get('mp_flt') || '{}')); } catch (_) {}
 function visible(p) { return !flt.hide.includes(p.category) && (!flt.conf || p.confirmed); }
-function saveFlt() { store.set('mp_flt', JSON.stringify(flt)); $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf); draw(); renderFlt(); }
+function saveFlt() { store.set('mp_flt', JSON.stringify(flt)); $('#fltBtn').classList.toggle('on', flt.hide.length > 0 || flt.conf); if ($('#tFlt')) $('#tFlt').classList.toggle('on', flt.hide.length > 0 || flt.conf); draw(); renderFlt(); }
 $('#fltAll').onclick = () => { flt.hide = []; saveFlt(); };
 $('#fltNone').onclick = () => { flt.hide = Object.keys(CATS); saveFlt(); };
 function renderFlt() {
@@ -850,7 +849,7 @@ function openNear(list, title) {
 $('#nearClose').onclick = closeSheets;
 let lastHit = [];
 $('#hs .row').onclick = () => { if (lastHit.length) openNear(lastHit, lastHit.length + (lastHit.length === 1 ? ' alert near you' : ' alerts near you')); };
-$('#tcard .row').addEventListener('click', e => { if (e.target.closest('#tX,#tRadChip')) return; if (lastHit.length) openNear(lastHit, $('#tT').textContent); });
+$('#tcard .row').addEventListener('click', e => { if (e.target.closest('#tX,#tRadChip,#tFlt')) return; if (lastHit.length) openNear(lastHit, $('#tT').textContent); });
 
 /* ---------- choose an area: a province, a town or a spot you tap on the map ---------- */
 function viewArea(d, z) {
@@ -1064,7 +1063,7 @@ const quick = gate(async function (k) {
   if (!here) return toast('Waiting for GPS…');
   if (!quickOk) { if (!confirm('Only report as a passenger, or when you have stopped safely. Continue?')) return; quickOk = true; }
   const z = inZone(here.lat, here.lng), c = z ? blur(here.lat, here.lng) : here;
-  try { const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] }); toast(r.merged ? 'Already reported. Counted as a confirmation.' : 'Thanks. ' + CATS[k][1] + ' reported.' + (z ? ' Blurred (privacy zone).' : '')); load(); }
+  try { const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] }); toast(r.merged ? 'Already reported. Counted as a confirmation.' : 'Thanks. ' + CATS[k][1] + ' reported.' + (z ? ' Blurred (privacy zone).' : '')); showNew(r, k); load(); }
   catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not report.'); }
 });
 const asked = new Set(); let askT = null;
@@ -1174,11 +1173,19 @@ async function sendPin(k, other) {
   cat = k; const c0 = spot(), zn = inZone(c0.lat, c0.lng), c = zn ? blur(c0.lat, c0.lng) : c0; // privacy zone: blur before it ever leaves the phone
   try {
     const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] });
-    lastPin = { id: r.id, merged: r.merged, cat: k }; closeReport(); load(); afterReport(r, zn, other);
+    lastPin = { id: r.id, merged: r.merged, cat: k }; closeReport(); showNew(r, k); load(); afterReport(r, zn, other);
   } catch (e) {
     showErr('#serr', e.code === 'out_of_area' ? 'Siza Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
     $('#sheet').hidden = false; $('#danger').hidden = true;
   }
+}
+function showNew(r, k) { // make a fresh report appear at once: un-hide its type, add it, and bring it into view
+  if (!r || r.merged || r.lat === undefined) return;
+  if (flt.hide.includes(k)) { flt.hide = flt.hide.filter(x => x !== k); saveFlt(); }
+  pins = pins.filter(p => p.id !== r.id).concat([{ id: r.id, category: k, lat: r.lat, lng: r.lng, tags: [], note: null, created_at: r.created_at, expires_at: r.expires_at, media: 0, confirms: 0, gone: 0, confirmed: false, mine: true, my_vote: null }]);
+  if (map.getZoom() < MINZ) map.setView([r.lat, r.lng], 15, { animate: false });
+  else if (!map.getBounds().contains([r.lat, r.lng])) map.setView([r.lat, r.lng], Math.max(map.getZoom(), 15), { animate: false });
+  draw();
 }
 function afterReport(r, zn, other) {
   const [em, l] = CATS[lastPin.cat];
@@ -1253,6 +1260,8 @@ map.on('click', e => {
   sp.onclick = () => openGo('Search a place or route');
   const chip = h('button', { class: 'radchip', id: 'tRadChip', type: 'button', 'aria-label': tr('Alert radius'), text: radiusKm + ' km', onclick: e => { e.stopPropagation(); $('#tcard').classList.toggle('rad-open'); } });
   $('#tcard .row').insertBefore(chip, $('#tX'));
+  const fb = h('button', { class: 'radchip fltchip', id: 'tFlt', type: 'button', 'aria-label': tr('Filter alerts'), onclick: e => { e.stopPropagation(); toggleSheet('fltSheet', renderFlt); } });
+  fb.append(MP.el('filter', 16)); $('#tcard .row').insertBefore(fb, chip);
 })();
 
 /* ---------- clean map: one small card (alerts near you + radius), search button, nothing else ---------- */
@@ -1365,18 +1374,16 @@ function openFeed(tab) {
 }
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
-  ['F:feed', 'C:chat', 'T:trends'].forEach(x => $('#fdTab' + x[0]).classList.toggle('on', fdTab === x.slice(2)));
-  const isC = fdTab === 'chat'; chStop();
-  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : isC ? tr('Area chat') : tr('Trends'); $('#fdCat').hidden = fdTab !== 'feed'; $('#fdWhere').textContent = fdWhereTxt() + '  ▾';
-  document.querySelector('#feedSheet .frow').hidden = isC; $('#fdScope').hidden = isC; $('#chForm').hidden = !isC; $('#fdNote').hidden = isC;
+  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
+  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = $('#fdSortSel').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
-  try { fdTab === 'feed' ? await drawFeed(box) : isC ? await drawChat(box) : await drawTrends(box); }
+  try { fdTab === 'feed' ? await drawFeed(box) : await drawTrends(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
-  const cat = $('#fdCat').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + (fdSort || 'new'));
-  box.replaceChildren(h('div', { class: 'fsort' }, ...[['new', 'Newest'], ['top', 'Most confirmed']].map(([k, l]) => h('button', { type: 'button', class: (fdSort || 'new') === k ? 'on' : '', text: tr(l), onclick: () => { fdSort = k; renderFeed(); } }))));
+  const cat = $('#fdCat').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value);
+  box.replaceChildren();
   if (!d.posts.length) { box.append(h('p', { class: 'note', text: tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
   d.posts.forEach(p => box.append(feedCard(p)));
 }
@@ -1432,54 +1439,29 @@ async function drawTrends(box) {
 }
 const PROVKM = { GP: 70, WC: 260, EC: 300, KZN: 260, FS: 220, NC: 420, NW: 220, LP: 260, MP: 190 };
 function drawScope() {
-  const row = $('#fdScope'); row.replaceChildren();
-  const chip = (label, on, fn) => row.append(h('button', { type: 'button', class: on ? 'on' : '', text: label, onclick: fn }));
-  chip(tr('Around you'), !fdScope, () => { fdScope = null; renderFeed(); });
-  PROV.forEach(([c, n, la, ln]) => chip(n, fdScope && fdScope.code === c, () => { fdScope = { code: c, name: n, lat: la, lng: ln, km: PROVKM[c] || 250 }; renderFeed(); }));
-  chip(tr('All South Africa'), fdScope && fdScope.code === 'ZA', () => { fdScope = { code: 'ZA', name: tr('All South Africa'), lat: -29, lng: 25, km: 1600 }; renderFeed(); });
+  const sel = $('#fdScopeSel'); sel.replaceChildren();
+  sel.append(new Option(tr('Around you') + ' · ' + radLbl(radiusKm), ''));
+  PROV.forEach(([c, n]) => sel.append(new Option(n, c)));
+  sel.append(new Option(tr('All South Africa'), 'ZA')); sel.append(new Option(tr('Choose a town…'), 'town'));
+  sel.value = fdScope ? fdScope.code : '';
 }
-// ---- area chat (built on the feed: same area, same pseudonyms, same rules)
-let chRoom = null, chTimer = null, chLast = 0, chAreas = [];
-function chStop() { if (chTimer) { clearInterval(chTimer); chTimer = null; } }
-const chPos = () => { const b = (fdScope || anchor()); return { lat: b.lat, lng: b.lng }; };
-async function drawChat(box) {
-  const p = chPos(); const d = await api('GET', '/chat/nearby?lat=' + p.lat.toFixed(4) + '&lng=' + p.lng.toFixed(4)); chAreas = d.areas || [];
-  if (!chAreas.length) { box.replaceChildren(h('p', { class: 'note', text: tr('No area found here. Zoom in on a suburb or town and try again.') })); $('#chForm').hidden = true; return; }
-  if (!chRoom || !chAreas.some(a => a.id === chRoom.id)) chRoom = chAreas[0];
-  const sel = h('select', { class: 'chsel', 'aria-label': tr('Area'), onchange: () => { chRoom = chAreas.find(a => a.id === sel.value); chLast = 0; renderFeed(); } }, ...chAreas.map(a => h('option', { value: a.id, text: a.name })));
-  sel.value = chRoom.id;
-  const list = h('div', { class: 'chlist', id: 'chList' });
-  box.replaceChildren(sel, h('p', { class: 'note', text: tr('Neighbours of this area. Anonymous names. Read from anywhere; to post, be in the area. Never name or accuse a person.') }), list);
-  chLast = 0; await chPoll(true);
-  chTimer = setInterval(() => chPoll(false), 8000);
-}
-async function chPoll(first) {
-  const list = $('#chList'); if (!list || !chRoom) return;
-  try {
-    const d = await api('GET', '/chat/rooms/' + chRoom.id + '/messages?since=' + (first ? 0 : chLast));
-    if (first) list.replaceChildren();
-    d.messages.forEach(m => { chLast = Math.max(chLast, m.id); list.append(h('div', { class: 'chm' + (m.mine ? ' me' : '') + (m.official ? ' off' : '') }, h('small', { text: (m.mine ? tr('You') + ' · ' : '') + m.alias + ' · ' + agoTxt(m.ts) }), h('div', { text: m.body }))); });
-    if (first && !d.messages.length) list.append(h('p', { class: 'note', text: tr('No messages yet. Say what is happening in your area.') }));
-    if (d.messages.length) list.scrollTop = list.scrollHeight;
-  } catch (_) { if (first) list.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
-}
-$('#chForm').onsubmit = gate(async e => {
-  e.preventDefault(); const i = $('#chIn'), t = i.value.trim(); if (!t || !chRoom) return;
-  const pos = here || chPos();
-  try { await api('POST', '/chat/rooms/' + chRoom.id + '/messages', { body: t, lat: pos.lat, lng: pos.lng }); i.value = ''; await chPoll(false); }
-  catch (er) { toast({ too_far: 'You can read this chat from anywhere. To post, be in the area.', area_limit: 'You can be in up to 3 areas. Leave one first.', slow_down: 'Slow down a little.', duplicate: 'Already sent.', too_long: 'Too long.', empty: 'Write a message first.' }[er.code] || 'Could not send.'); }
-});
-$('#fdTabC').onclick = () => { fdTab = 'chat'; renderFeed(); };
+$('#fdScopeSel').onchange = e => {
+  const v = e.target.value;
+  if (v === 'town') { closeSheets(); renderGo(); openSheet('goSheet'); toast('Pick a town or tap the map, then open the feed again.'); return; }
+  if (!v) fdScope = null; else if (v === 'ZA') fdScope = { code: 'ZA', name: tr('All South Africa'), lat: -29, lng: 25, km: 1600 };
+  else { const [c, n, la, ln] = PROV.find(x => x[0] === v); fdScope = { code: c, name: n, lat: la, lng: ln, km: PROVKM[c] || 250 }; }
+  renderFeed();
+};
+$('#fdSortSel').onchange = renderFeed;
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
 $('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed;
-$('#fdWhere').onclick = () => { closeSheets(); renderGo(); openSheet('goSheet'); toast('Pick a province, town or tap the map, then open the feed again.'); };
 function runAct() {
-  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|chat|trends)(?::(\w+))?$/);
+  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends)(?::(\w+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
-  if (act === 'feed' || act === 'chat' || act === 'trends') setTimeout(() => openFeed(act), 400);
+  if (act === 'feed' || act === 'trends') setTimeout(() => openFeed(act), 400);
   if (act === 'post') { postFocus = m[2] || null; goMyArea(); setTimeout(() => $('#fab').click(), 300); }
   if (act === 'drive') setTimeout(() => $('#driveBtn').click(), 300);
   if (act === 'travel') { goMyArea(); setTimeout(() => enterTravel(true), 200); }
