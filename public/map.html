@@ -329,7 +329,7 @@ let base = null;
 function setLayer(k, auto) {
   const d = LAYERS.find(x => x[0] === k) || LAYERS[0], s = SRC[d[2]];
   if (base) map.removeLayer(base);
-  base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, attribution: s.att }).addTo(map);
+  base = L.tileLayer(s.path + '{z}/{x}/{y}.png', { maxZoom: 19, maxNativeZoom: s.nat, detectRetina: true, attribution: s.att }).addTo(map);
   base.bringToBack(); $('#map').dataset.lay = d[0]; if (!auto) store.set('mp_layer2', d[0]);
 }
 const autoLay = () => (window.MPTheme && MPTheme.dark() ? 'dark' : 'light');
@@ -821,7 +821,7 @@ function showRadius(fit) {
   radRing.setLatLng([c.lat, c.lng]); radRing.setRadius(radiusKm * 1000);
   if (fit) radOn = true;
   if (fit && radiusKm <= 15) map.setView([c.lat, c.lng], 14, { animate: false });
-  else if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(dest && here ? radRing.getBounds().extend([here.lat, here.lng]) : radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; }
+  else if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(dest && here ? radRing.getBounds().extend([here.lat, here.lng]) : radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; if (zs >= 1) map.setZoom(Math.floor(map.getZoom()), { animate: false }); }
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
