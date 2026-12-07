@@ -1,4 +1,4 @@
-const V = 'siza-b056';
+const V = 'siza-b057';
 const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'theme.js', 'ui.js', 'ui.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -28,9 +28,14 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.pathname.startsWith('/api/') || u.pathname.endsWith('admin.html')) return;
+  if (e.request.mode === 'navigate') { // pages: network first (a redirect such as map.html -> /map must pass straight through), cached copy only when offline
+    e.respondWith(fetch(e.request).then(r => { if (r.ok && !r.redirected) { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); } return r; })
+      .catch(async () => (await caches.match(e.request)) || (await caches.match('index.html')) || Response.error()));
+    return;
+  }
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request);
-    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => null);
+    const net = fetch(e.request).then(r => { if (r.ok && !r.redirected) c.put(e.request, r.clone()); return r; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     return (await net) || (await c.match('index.html')) || Response.error();
   }));
