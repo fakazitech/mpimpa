@@ -763,3 +763,8 @@ html[data-theme="mix"] .optrows button{background:#E9ECEF}
 #homeBtn{display:none!important}
 #locBtn.fb{top:calc(62px + 52px + env(safe-area-inset-top))}
 body:not(.map) #mHome{display:none}
+
+/* build 048: solid, high-contrast map buttons */
+html body.map #menuBtn,html body.map #locBtn.fb,html body.map #optBtn,html[data-theme] body.map #menuBtn,html[data-theme] body.map #locBtn.fb,html[data-theme] body.map #optBtn{background:#30363B!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important;opacity:1!important}
+body.map #menuBtn svg,body.map #locBtn svg,body.map #optBtn svg{stroke:#fff;stroke-width:2.4;width:22px;height:22px}
+body.map #exit{border:2px solid #fff!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important}
