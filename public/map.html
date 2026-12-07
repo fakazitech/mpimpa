@@ -234,7 +234,7 @@ const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled'
 Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
 Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
 GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
-const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#FFB612', gbv_response: '#2F54EB', hazard: '#FFB612', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#FFB612', pothole: '#FFB612', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#FFB612', lights_out: '#2F54EB' };
+const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#92400E', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB' };
 const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦' };
 const eimg = k => '<img src="vendor/emoji/' + (EMO[k] ? k : 'other') + '.svg" alt="" width="24" height="24" draggable="false">';
 const emo = (k, cls) => { const e = h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612') }); e.innerHTML = eimg(k); return e; };
