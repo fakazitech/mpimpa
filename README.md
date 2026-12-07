@@ -194,3 +194,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - The speedo bubble became a Search button.
 - One compact alerts pill: count, short list, tappable radius chip (slider opens on tap) and View.
 - Your own reports can be edited (tags and note) from the pin, with Remove; every pin has a Comments button that opens its thread in the feed and shows its note. Typed detail is not lost when you tap the map.
+
+## Build 047-051
+- Dock Chat tab opens the feed sheet (Feed | Chat | Trends). Area chat reuses /api/map/chat area rooms (needs Overpass). chat.html redirects.
+- Feed scope chips by province / all SA (server km cap now 1600). Edit own pin incident type (PATCH category). Radius stops 15/40/90+. Home button restored; Navigate button opens Google Maps. Tap outside closes More/Help sheets.

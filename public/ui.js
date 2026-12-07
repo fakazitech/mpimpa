@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.18.22', BUILD = '049', LEGAL = '2026-11-29';
+  const VERSION = '0.18.24', BUILD = '051', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
@@ -100,7 +100,7 @@ window.MP = (() => {
     tmp.innerHTML =
       '<nav class="dock" aria-label="Main">' +
         pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', 'map.html', 'map', 'mapLink', 'Map') +
-        pg('feed', 'map.html#feed', 'eye', 'dFeed', 'Feed') + pg('report', './#incident', 'shield', 'dReport', 'Report') +
+        pg('chat', 'map.html#chat', 'chat', 'dChat', 'Chat') + pg('report', './#incident', 'shield', 'dReport', 'Report') +
         `<button id="moreBtn" type="button"><span>${ico('dots', 24)}</span><span data-i="dMore">More</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
         '<p class="note" data-i="helpNote">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
@@ -123,6 +123,7 @@ window.MP = (() => {
     $('#moreClose').onclick = shut; $('#helpClose').onclick = shut;
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+    document.addEventListener('pointerdown', e => { const m = $('#moreSheet'), hp = $('#helpSheet'); if ((m.hidden && hp.hidden) || e.target.closest('.sheet,#moreBtn,#helpBtn,.dock')) return; shut(); }, true);
     $('#mShare').onclick = async () => {
       const r = await share({ title: 'Siza', text: 'Together for a safer, connected community.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }

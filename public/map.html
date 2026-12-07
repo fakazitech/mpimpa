@@ -45,7 +45,7 @@
   </div>
   <div class="ask" id="pickCard" hidden>
     <b id="pcName">Selected spot</b>
-    <div class="row2"><button class="y" id="pcReport" type="button">Report here</button><button id="pcView" type="button">Check alerts</button><button id="pcGo" type="button">Route here</button><button id="pcX" type="button">Cancel</button></div>
+    <div class="row2"><button class="y" id="pcReport" type="button">Report here</button><button id="pcView" type="button">Check alerts</button><button id="pcGo" type="button">Route &amp; navigate</button><button id="pcX" type="button">Cancel</button></div>
   </div>
   <div class="qbar" id="qbar" hidden></div>
   <button class="fab" id="fab" type="button" aria-label="Report something" data-ico="warn" data-size="36"></button>
@@ -56,7 +56,7 @@
     <div class="pchips" id="pchips"></div>
     <div class="more">
       <h4>Alert radius</h4>
-      <label class="rad"><input type="range" id="radius" min="15" max="90" step="5" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
+      <label class="rad"><input type="range" id="radius" min="0" max="2" step="1" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
       <p class="note">Alerts within this distance of you count as "near you". Home and Work are shortcuts saved on this phone only. Tap one to check the way there.</p>
       <h4>Recent</h4><div id="recent"></div>
       <h4>Quick links</h4>
@@ -72,7 +72,8 @@
   </div>
   <div class="tcard" id="tcard" hidden>
     <div class="row"><span class="ok" id="tOk"></span><div><b id="tT">Checking your route…</b><small id="tS"></small></div><button class="x" id="tX" type="button" aria-label="Close travel card" data-ico="close" data-size="16"></button></div>
-    <label class="rad"><span class="rl">Radius</span><input type="range" id="tRad" min="15" max="90" step="5" aria-label="Alert radius in kilometres"><b id="tRadV"></b></label>
+    <button class="btn tnav" id="tNav" type="button" hidden>Start navigation</button>
+    <label class="rad"><span class="rl">Radius</span><input type="range" id="tRad" min="0" max="2" step="1" aria-label="Alert radius in kilometres"><b id="tRadV"></b></label>
     <div id="tNear" hidden><h4><span>Nearby support</span></h4><button class="near" id="tNearBtn" type="button"><span class="ne" id="tNearE"></span><span><b id="tNearN" style="font-size:15px"></b><small id="tNearD"></small></span></button></div>
     <div class="go"><button class="btn" id="tGo" type="button">Start navigation</button><button class="btn sec" id="tDrive" type="button">Drive mode</button></div>
     <p class="note" id="tNote">Navigation opens Google Maps. Drive mode keeps warning you about hazards ahead.</p>
@@ -115,6 +116,7 @@
 
   <div class="sheet" id="detail" hidden>
     <h3 id="dT">Add detail</h3>
+    <select id="dCat" aria-label="Incident type" hidden></select>
     <div class="tags" id="tags"></div>
     <textarea id="note" maxlength="140" rows="2" placeholder="Say more (optional). No names or phone numbers." aria-label="More detail"></textarea>
     <div class="att" id="att">
@@ -147,18 +149,20 @@
       <button type="button" data-go="#layBtn"><span data-ico="layers" data-size="22"></span><span><b>Map type and places</b><small>Street, light, dark, satellite. Shops, health, fuel</small></span></button>
       <button type="button" data-go="#fltBtn"><span data-ico="filter" data-size="22"></span><span><b>Filter alerts</b><small>Choose which alerts show</small></span></button>
       <button type="button" data-go="#alertBtn"><span data-ico="bell" data-size="22"></span><span><b>Notifications</b><small>Alerts for areas you care about</small></span></button>
-      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Community feed</b><small>Confirm, comment and see what is happening</small></span></button>
+      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Community chat</b><small>Feed, area chat and what neighbours confirm</small></span></button>
       <button type="button" data-open="trends"><span data-ico="map" data-size="22"></span><span><b>Trends</b><small>What is being reported, and when</small></span></button>
     </div>
   </div>
 
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
-    <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div>
+    <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabC">Chat</button><button type="button" id="fdTabT">Trends</button></div>
     <div class="frow"><button type="button" id="fdWhere" class="fwhere"></button>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
       <select id="fdCat" aria-label="Type"><option value="">All types</option></select></div>
+    <div class="fscope" id="fdScope"></div>
     <div class="scroll fscroll" id="fdBody"></div>
+    <form class="cform" id="chForm" hidden><input id="chIn" maxlength="300" placeholder="Message your area. No names or numbers." autocomplete="off" aria-label="Message"><button class="btn" type="submit">Send</button></form>
     <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
   </div>
 
@@ -504,12 +508,12 @@ function locate(cb, bad) {
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
     () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
-$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
+$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = 0; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
-function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
+function closeSheets() { chStop(); SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
 
 const PROV = [['GP', 'Gauteng', -26.2, 28.1, 9], ['WC', 'Western Cape', -33.5, 20.5, 8], ['EC', 'Eastern Cape', -32.5, 26.5, 8], ['KZN', 'KwaZulu-Natal', -29.0, 30.9, 8],
@@ -741,7 +745,8 @@ async function launchArea() {
 /* ---------- safe travel: pick a destination, see alerts on the way, open turn-by-turn in Google Maps ---------- */
 let dest = null, destMk = null, destLn = null;
 // alerts are only loaded for the screen you are looking at, so fetch the radius around you and the corridor to a destination as well
-let extra = new Map(), radiusKm = Math.min(90, Math.max(15, +store.get('mp_radius_v2') || 15));
+const RADS = [15, 40, 90], radLbl = k => k >= 90 ? '90+ km' : k + ' km';
+let extra = new Map(), radiusKm = RADS.reduce((a, k) => Math.abs(k - (+store.get('mp_radius_v2') || 15)) < Math.abs(a - (+store.get('mp_radius_v2') || 15)) ? k : a, 15);
 let areaCtr = null; // an area the person chose (province, town or a tapped spot). Alerts and the radius are measured from here, not from where the phone is.
 const anchor = () => { if (areaCtr) return areaCtr; if (here) return here; const c = map.getCenter(); return { lat: c.lat, lng: c.lng }; };
 const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); return [...m.values()]; };
@@ -788,7 +793,7 @@ function leaveTravel() {
   if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null; areaCtr = null; aroundKey = ''; updateHome(); updateTravel();
 }
 function updateTravel() {
-  $('#tX').hidden = !(dest || areaCtr);
+  $('#tX').hidden = !(dest || areaCtr); $('#tNav').hidden = !dest;
   if (!document.body.classList.contains('travel')) return;
   const base = anchor();
   const real = allPins().filter(p => !p.sample && visible(p));
@@ -820,10 +825,10 @@ function showRadius(fit) {
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
-function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; if ($('#tRadChip')) $('#tRadChip').textContent = radiusKm + ' km'; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); showRadius(true); }
+function setRad(v) { radiusKm = +v; rg.value = rg2.value = RADS.indexOf(radiusKm); const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; store.set('mp_radius_v2', String(radiusKm)); showRadius(true); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
 let radT = 0;
-[rg, rg2].forEach(r => { r.oninput = () => { setRad(r.value); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
-rg.value = rg2.value = radiusKm; $('#tRadV').textContent = radiusKm + ' km';
+[rg, rg2].forEach(r => { r.oninput = () => { setRad(RADS[+r.value]); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
+rg.value = rg2.value = RADS.indexOf(radiusKm); $('#tRadV').textContent = radLbl(radiusKm); $('#radV').textContent = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = radLbl(radiusKm);
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
   if (!dest) return $('#searchPill').click();
@@ -865,6 +870,7 @@ function nameSpot(ll) {
 }
 function clearPick() { pickName = ''; if (pickMk) { map.removeLayer(pickMk); pickMk = null; } $('#pickCard').hidden = true; }
 $('#pcView').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) viewArea({ lat: d.lat, lng: d.lng, name: nm }); };
+$('#tNav').onclick = () => { if (!dest) return; const o = here ? '&origin=' + here.lat.toFixed(5) + ',' + here.lng.toFixed(5) : ''; window.open('https://www.google.com/maps/dir/?api=1' + o + '&destination=' + dest.lat.toFixed(5) + ',' + dest.lng.toFixed(5) + '&travelmode=driving', '_blank', 'noopener'); };
 $('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) { addRecent({ lat: d.lat, lng: d.lng, name: nm }); setDest({ lat: d.lat, lng: d.lng, name: nm }); } };
 $('#pcX').onclick = clearPick;
 $('#pcReport').onclick = gate(() => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (!d) return; postFocus = null; openReport(null); map.setView(d, 17, { animate: false }); setPick(true); toast('Reporting at the spot you pinned.'); });
@@ -1184,14 +1190,18 @@ function openDetail(pin) {
   if (!lastPin) return; $('#after').hidden = true; tagSel = new Set(pin && pin.tags ? pin.tags.slice(0, 3) : []); $('#note').value = pin && pin.note ? pin.note : '';
   const road = isRoad(lastPin.cat), tk = GROUPS[road ? 'road' : 'safe'][2], t = $('#tags'); t.replaceChildren();
   const draw = () => { t.replaceChildren(); tk.forEach(k => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), type: 'button', onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); draw(); } }, TAGS[k]))); }; draw();
-  draw(); $('#dT').textContent = (pin ? tr('Edit') + ' · ' : '') + CATS[lastPin.cat][1]; openSheet('detail');
+  draw(); $('#dT').textContent = (pin ? tr('Edit') + ' · ' : '') + CATS[lastPin.cat][1];
+  const dc = $('#dCat'); dc.hidden = !pin; dc.replaceChildren();
+  if (pin) { Object.keys(CATS).forEach(k => dc.append(new Option(CATS[k][1], k))); dc.value = lastPin.cat; lastPin.cat0 = pin.category || lastPin.cat0 || lastPin.cat;
+    dc.onchange = () => { const was = isRoad(lastPin.cat); lastPin.cat = dc.value; if (isRoad(lastPin.cat) !== was) tagSel.clear(); $('#dT').textContent = tr('Edit') + ' · ' + CATS[lastPin.cat][1]; openDetail(Object.assign({}, pin, { tags: [...tagSel], note: $('#note').value })); }; }
+  openSheet('detail');
 }
 $('#afterMore').onclick = () => openDetail();
 $('#afterX').onclick = () => { $('#after').hidden = true; };
 $('#afterUndo').onclick = async () => { $('#after').hidden = true; if (!lastPin) return; try { await api('DELETE', '/pins/' + lastPin.id); toast('Report removed.'); load(); } catch (_) { toast('Too late to undo. Tap the pin to flag it.'); } lastPin = null; };
 $('#dSave').onclick = async () => {
   if (!lastPin) return closeSheets(); $('#dSave').disabled = true;
-  try { await api('PATCH', '/pins/' + lastPin.id, { tags: [...tagSel], note: $('#note').value }); await uploadAtt(lastPin.id); clearAtt(); closeSheets(); toast('Thanks. Detail added.'); load(); }
+  try { await api('PATCH', '/pins/' + lastPin.id, { tags: [...tagSel], note: $('#note').value, ...(lastPin.cat0 && lastPin.cat !== lastPin.cat0 ? { category: lastPin.cat } : {}) }); await uploadAtt(lastPin.id); clearAtt(); closeSheets(); toast('Thanks. Detail added.'); load(); }
   catch (_) { toast('Could not save the detail.'); }
   $('#dSave').disabled = false;
 };
@@ -1345,18 +1355,22 @@ setHint(); load();
 /* ---------- build 034: community feed and trends ---------- */
 let fdTab = 'feed';
 const fdOpen = new Set();
-function fdQuery() { const b = anchor(); return 'lat=' + b.lat.toFixed(3) + '&lng=' + b.lng.toFixed(3) + '&km=' + radiusKm + '&days=' + $('#fdDays').value; }
+let fdScope = null; // {name,lat,lng,km}: a province or all of SA chosen in the feed; null = around you
+function fdQuery() { const b = fdScope || anchor(); return 'lat=' + b.lat.toFixed(3) + '&lng=' + b.lng.toFixed(3) + '&km=' + (fdScope ? fdScope.km : radiusKm) + '&days=' + $('#fdDays').value; }
 function openFeed(tab) {
   fdTab = tab || fdTab; const o = $('#fdCat'); if (o.options.length < 2) Object.keys(CATS).forEach(k => o.append(new Option(CATS[k][1], k)));
   $('#moreSheet') && ($('#moreSheet').hidden = true);
   openSheet('feedSheet'); renderFeed();
 }
-function fdWhereTxt() { const b = anchor(); return (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
+function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
-  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
-  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = fdTab !== 'feed'; $('#fdWhere').textContent = fdWhereTxt() + '  ▾';
+  ['F:feed', 'C:chat', 'T:trends'].forEach(x => $('#fdTab' + x[0]).classList.toggle('on', fdTab === x.slice(2)));
+  const isC = fdTab === 'chat'; chStop();
+  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : isC ? tr('Area chat') : tr('Trends'); $('#fdCat').hidden = fdTab !== 'feed'; $('#fdWhere').textContent = fdWhereTxt() + '  ▾';
+  document.querySelector('#feedSheet .frow').hidden = isC; $('#fdScope').hidden = isC; $('#chForm').hidden = !isC; $('#fdNote').hidden = isC;
+  drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
-  try { fdTab === 'feed' ? await drawFeed(box) : await drawTrends(box); }
+  try { fdTab === 'feed' ? await drawFeed(box) : isC ? await drawChat(box) : await drawTrends(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
@@ -1415,16 +1429,56 @@ async function drawTrends(box) {
   box.append(h('p', { class: 'note', text: d.confirmed + ' ' + tr('of these were confirmed by neighbours.') + (d.peak !== null ? ' ' + tr('Most reports come in around') + ' ' + String(d.peak).padStart(2, '0') + ':00.' : '') }));
   box.append(h('p', { class: 'note', text: tr('Counts come from neighbours’ anonymous reports, not police statistics. They show what people report, not how much crime there is.') }));
 }
+const PROVKM = { GP: 70, WC: 260, EC: 300, KZN: 260, FS: 220, NC: 420, NW: 220, LP: 260, MP: 190 };
+function drawScope() {
+  const row = $('#fdScope'); row.replaceChildren();
+  const chip = (label, on, fn) => row.append(h('button', { type: 'button', class: on ? 'on' : '', text: label, onclick: fn }));
+  chip(tr('Around you'), !fdScope, () => { fdScope = null; renderFeed(); });
+  PROV.forEach(([c, n, la, ln]) => chip(n, fdScope && fdScope.code === c, () => { fdScope = { code: c, name: n, lat: la, lng: ln, km: PROVKM[c] || 250 }; renderFeed(); }));
+  chip(tr('All South Africa'), fdScope && fdScope.code === 'ZA', () => { fdScope = { code: 'ZA', name: tr('All South Africa'), lat: -29, lng: 25, km: 1600 }; renderFeed(); });
+}
+// ---- area chat (built on the feed: same area, same pseudonyms, same rules)
+let chRoom = null, chTimer = null, chLast = 0, chAreas = [];
+function chStop() { if (chTimer) { clearInterval(chTimer); chTimer = null; } }
+const chPos = () => { const b = (fdScope || anchor()); return { lat: b.lat, lng: b.lng }; };
+async function drawChat(box) {
+  const p = chPos(); const d = await api('GET', '/chat/nearby?lat=' + p.lat.toFixed(4) + '&lng=' + p.lng.toFixed(4)); chAreas = d.areas || [];
+  if (!chAreas.length) { box.replaceChildren(h('p', { class: 'note', text: tr('No area found here. Zoom in on a suburb or town and try again.') })); $('#chForm').hidden = true; return; }
+  if (!chRoom || !chAreas.some(a => a.id === chRoom.id)) chRoom = chAreas[0];
+  const sel = h('select', { class: 'chsel', 'aria-label': tr('Area'), onchange: () => { chRoom = chAreas.find(a => a.id === sel.value); chLast = 0; renderFeed(); } }, ...chAreas.map(a => h('option', { value: a.id, text: a.name })));
+  sel.value = chRoom.id;
+  const list = h('div', { class: 'chlist', id: 'chList' });
+  box.replaceChildren(sel, h('p', { class: 'note', text: tr('Neighbours of this area. Anonymous names. Read from anywhere; to post, be in the area. Never name or accuse a person.') }), list);
+  chLast = 0; await chPoll(true);
+  chTimer = setInterval(() => chPoll(false), 8000);
+}
+async function chPoll(first) {
+  const list = $('#chList'); if (!list || !chRoom) return;
+  try {
+    const d = await api('GET', '/chat/rooms/' + chRoom.id + '/messages?since=' + (first ? 0 : chLast));
+    if (first) list.replaceChildren();
+    d.messages.forEach(m => { chLast = Math.max(chLast, m.id); list.append(h('div', { class: 'chm' + (m.mine ? ' me' : '') + (m.official ? ' off' : '') }, h('small', { text: (m.mine ? tr('You') + ' · ' : '') + m.alias + ' · ' + agoTxt(m.ts) }), h('div', { text: m.body }))); });
+    if (first && !d.messages.length) list.append(h('p', { class: 'note', text: tr('No messages yet. Say what is happening in your area.') }));
+    if (d.messages.length) list.scrollTop = list.scrollHeight;
+  } catch (_) { if (first) list.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
+}
+$('#chForm').onsubmit = gate(async e => {
+  e.preventDefault(); const i = $('#chIn'), t = i.value.trim(); if (!t || !chRoom) return;
+  const pos = here || chPos();
+  try { await api('POST', '/chat/rooms/' + chRoom.id + '/messages', { body: t, lat: pos.lat, lng: pos.lng }); i.value = ''; await chPoll(false); }
+  catch (er) { toast({ too_far: 'You can read this chat from anywhere. To post, be in the area.', area_limit: 'You can be in up to 3 areas. Leave one first.', slow_down: 'Slow down a little.', duplicate: 'Already sent.', too_long: 'Too long.', empty: 'Write a message first.' }[er.code] || 'Could not send.'); }
+});
+$('#fdTabC').onclick = () => { fdTab = 'chat'; renderFeed(); };
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
 $('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed;
 $('#fdWhere').onclick = () => { closeSheets(); renderGo(); openSheet('goSheet'); toast('Pick a province, town or tap the map, then open the feed again.'); };
 function runAct() {
-  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends)(?::(\w+))?$/);
+  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|chat|trends)(?::(\w+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
-  if (act === 'feed' || act === 'trends') setTimeout(() => openFeed(act), 400);
+  if (act === 'feed' || act === 'chat' || act === 'trends') setTimeout(() => openFeed(act), 400);
   if (act === 'post') { postFocus = m[2] || null; goMyArea(); setTimeout(() => $('#fab').click(), 300); }
   if (act === 'drive') setTimeout(() => $('#driveBtn').click(), 300);
   if (act === 'travel') { goMyArea(); setTimeout(() => enterTravel(true), 200); }

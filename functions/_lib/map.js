@@ -146,6 +146,10 @@ async function editPin(request, env, H, me, id) {
   if (!own) return H.fail('not_found', 404);
   const b = await H.readJson(request) || {};
   const tags = Array.isArray(b.tags) ? [...new Set(b.tags)].filter(t => TAGS.includes(t)).slice(0, 3) : [];
+  if (typeof b.category === 'string' && TTL_H[b.category]) {
+    const cur = await env.DB.prepare('SELECT created_at FROM map_pins WHERE id = ?').bind(id).first();
+    await env.DB.prepare('UPDATE map_pins SET category = ?, expires_at = ? WHERE id = ?').bind(b.category, cur.created_at + TTL_H[b.category] * HOUR, id).run();
+  } else if (b.category !== undefined) return H.fail('invalid');
   await env.DB.prepare('UPDATE map_pins SET tags = ?, note = ? WHERE id = ?').bind(JSON.stringify(tags), cleanNote(b.note), id).run();
   return H.json({ ok: true });
 }
@@ -268,7 +272,7 @@ async function ensureComments(env) {
 function areaBox(u) {
   const la = num(u.searchParams.get('lat')), ln = num(u.searchParams.get('lng')); let km = num(u.searchParams.get('km'));
   if (isNaN(la) || isNaN(ln) || la < LAT0 || la > LAT1 || ln < LNG0 || ln > LNG1) return null;
-  km = isNaN(km) ? 15 : Math.min(90, Math.max(5, km));
+  km = isNaN(km) ? 15 : Math.min(1600, Math.max(5, km));
   const dla = km / 111, dln = km / (111 * Math.cos(la * Math.PI / 180));
   return { s: la - dla, n: la + dla, w: ln - dln, e: ln + dln, la, ln, km };
 }
