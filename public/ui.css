@@ -808,3 +808,10 @@ body.map #homeBtn svg{stroke:#fff;stroke-width:2.4}
 #fltSheet .mchips>*{min-height:68px;padding:6px 2px;font-size:12px;line-height:1.15}
 #fltSheet .mchips svg,#fltSheet .mchips img{width:20px;height:20px}
 #feedSheet #fdSortSel{flex:.75}
+
+/* build 055: crisper, livelier map */
+#map[data-lay="light"] .leaflet-tile-pane,html[data-theme="dark"] #map[data-lay="light"] .leaflet-tile-pane{filter:saturate(.95) contrast(1.08) brightness(1.02)}
+#map[data-lay="sat"] .leaflet-tile-pane{filter:none}
+.leaflet-container{background:#E8EDF1}
+.leaflet-tile{image-rendering:-webkit-optimize-contrast}
+.wpin{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
