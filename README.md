@@ -188,3 +188,9 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 044 (v0.18.17)
 - Home button on the map is a labelled charcoal "Home" pill.
+
+## Build 045 (v0.18.18)
+- Map controls simplified: Home, menu and locate on the left; one Options button (map type and places, filters, notifications, feed, trends) plus Quick exit on the right; back button removed (swipe from the left edge, or Home).
+- The speedo bubble became a Search button.
+- One compact alerts pill: count, short list, tappable radius chip (slider opens on tap) and View.
+- Your own reports can be edited (tags and note) from the pin, with Remove; every pin has a Comments button that opens its thread in the feed and shows its note. Typed detail is not lost when you tap the map.

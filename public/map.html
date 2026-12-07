@@ -28,6 +28,7 @@
   <button class="fb" id="locBtn" type="button" aria-label="Find me" data-ico="locate"></button>
   <div class="fcol" id="tools">
     <button class="fb sm" id="exit" type="button" aria-label="Quick exit" data-ico="close" data-size="18"></button>
+    <button class="fb" id="optBtn" type="button" aria-label="Map options" data-ico="dots"></button>
     <button class="fb" id="layBtn" type="button" aria-label="Map type and places" data-ico="layers"></button>
     <button class="fb" id="fltBtn" type="button" aria-label="Filter alerts" data-ico="filter"></button>
     <button class="fb" id="alertBtn" type="button" aria-label="Community alerts" data-ico="bell"></button>
@@ -138,6 +139,17 @@
     <div class="row2"><button class="btn sec" id="myArea" type="button">Use my location (15 km around me)</button></div>
     <div class="scroll"><div class="plist" id="plist"></div></div>
     <button class="btn sec" id="goClose">Close</button>
+  </div>
+
+  <div class="sheet" id="optSheet" hidden>
+    <h3>Map options</h3>
+    <div class="optrows">
+      <button type="button" data-go="#layBtn"><span data-ico="layers" data-size="22"></span><span><b>Map type and places</b><small>Street, light, dark, satellite. Shops, health, fuel</small></span></button>
+      <button type="button" data-go="#fltBtn"><span data-ico="filter" data-size="22"></span><span><b>Filter alerts</b><small>Choose which alerts show</small></span></button>
+      <button type="button" data-go="#alertBtn"><span data-ico="bell" data-size="22"></span><span><b>Notifications</b><small>Alerts for areas you care about</small></span></button>
+      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Community feed</b><small>Confirm, comment and see what is happening</small></span></button>
+      <button type="button" data-open="trends"><span data-ico="map" data-size="22"></span><span><b>Trends</b><small>What is being reported, and when</small></span></button>
+    </div>
   </div>
 
   <div class="sheet" id="feedSheet" hidden>
@@ -373,12 +385,20 @@ function popup(p, label) {
     const r = await MP.share({ title: 'Siza Map', text: label + ' reported nearby (' + ref + ')', url });
     if (r === 'copied') toast('Link copied.');
   } });
-  if (p.mine) { box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' }, shareBtn)); return box; }
+  const comBtn = h('button', { text: '💬 ' + tr('Comments'), onclick: () => { map.closePopup(); fdOpen.add(p.id); openFeed('feed'); } });
+  if (p.mine) {
+    if (p.note) box.append(h('div', { class: 'm', text: p.note }));
+    box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' },
+      h('button', { class: 'sel', text: tr('Edit'), onclick: () => { map.closePopup(); lastPin = { id: p.id, cat: p.category }; openDetail(p); } }), comBtn, shareBtn,
+      h('button', { class: 'danger', text: tr('Remove'), onclick: async () => { if (!confirm(tr('Remove this report?'))) return; try { await api('DELETE', '/pins/' + p.id); map.closePopup(); load(); toast('Report removed.'); } catch (_) { toast('Too late to remove it. Edit it instead, or ask a moderator.'); } } })));
+    return box;
+  }
   const act = (v, text) => h('button', { class: p.my_vote === v ? 'sel' : '', text, onclick: gate(async () => {
     try { await api('POST', '/pins/' + p.id + '/vote', { v }); map.closePopup(); load(); toast('Thanks. That helps your neighbours.'); }
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
   }) });
-  box.append(h('div', { class: 'acts' }, act('confirm', 'Still there'), act('gone', 'Not there'), shareBtn,
+  if (p.note) box.append(h('div', { class: 'm', text: p.note }));
+  box.append(h('div', { class: 'acts' }, act('confirm', 'Still there'), act('gone', 'Not there'), comBtn, shareBtn,
     h('button', { class: 'danger', text: 'Report', onclick: gate(async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
@@ -487,7 +507,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
+const SHEETS = ['optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -800,7 +820,7 @@ function showRadius(fit) {
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
-function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); showRadius(true); }
+function setRad(v) { radiusKm = +v; rg.value = rg2.value = radiusKm; if ($('#tRadChip')) $('#tRadChip').textContent = radiusKm + ' km'; $('#radV').textContent = $('#tRadV').textContent = radiusKm + ' km'; store.set('mp_radius_v2', String(radiusKm)); updateHome(); updateTravel(); showRadius(true); }
 let radT = 0;
 [rg, rg2].forEach(r => { r.oninput = () => { setRad(r.value); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
 rg.value = rg2.value = radiusKm; $('#tRadV').textContent = radiusKm + ' km';
@@ -824,7 +844,7 @@ function openNear(list, title) {
 $('#nearClose').onclick = closeSheets;
 let lastHit = [];
 $('#hs .row').onclick = () => { if (lastHit.length) openNear(lastHit, lastHit.length + (lastHit.length === 1 ? ' alert near you' : ' alerts near you')); };
-$('#tcard .row').addEventListener('click', e => { if (e.target.closest('#tX')) return; if (lastHit.length) openNear(lastHit, $('#tT').textContent); });
+$('#tcard .row').addEventListener('click', e => { if (e.target.closest('#tX,#tRadChip')) return; if (lastHit.length) openNear(lastHit, $('#tT').textContent); });
 
 /* ---------- choose an area: a province, a town or a spot you tap on the map ---------- */
 function viewArea(d, z) {
@@ -1160,13 +1180,13 @@ function afterReport(r, zn, other) {
   clearTimeout(afterT); afterT = setTimeout(() => { $('#after').hidden = true; }, 12000);
   if (other) openDetail();
 }
-function openDetail() {
-  if (!lastPin) return; $('#after').hidden = true; tagSel = new Set(); $('#note').value = '';
+function openDetail(pin) {
+  if (!lastPin) return; $('#after').hidden = true; tagSel = new Set(pin && pin.tags ? pin.tags.slice(0, 3) : []); $('#note').value = pin && pin.note ? pin.note : '';
   const road = isRoad(lastPin.cat), tk = GROUPS[road ? 'road' : 'safe'][2], t = $('#tags'); t.replaceChildren();
   const draw = () => { t.replaceChildren(); tk.forEach(k => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), type: 'button', onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); draw(); } }, TAGS[k]))); }; draw();
-  $('#dT').textContent = CATS[lastPin.cat][1]; openSheet('detail');
+  draw(); $('#dT').textContent = (pin ? tr('Edit') + ' · ' : '') + CATS[lastPin.cat][1]; openSheet('detail');
 }
-$('#afterMore').onclick = openDetail;
+$('#afterMore').onclick = () => openDetail();
 $('#afterX').onclick = () => { $('#after').hidden = true; };
 $('#afterUndo').onclick = async () => { $('#after').hidden = true; if (!lastPin) return; try { await api('DELETE', '/pins/' + lastPin.id); toast('Report removed.'); load(); } catch (_) { toast('Too late to undo. Tap the pin to flag it.'); } lastPin = null; };
 $('#dSave').onclick = async () => {
@@ -1193,6 +1213,7 @@ map.on('click', e => {
   if (!$('#sheet').hidden && pickMode) { map.panTo(e.latlng); return; }
   if (!$('#sheet').hidden) { closeReport(); return; }
   const open = [...document.querySelectorAll('.sheet')].find(x => !x.hidden && x.id !== 'welcome');
+  if (open && open.id === 'detail' && $('#note').value.trim().length > 1) { toast('Tap Save to keep your detail.'); return; }
   if (open) return dismissSheet(open);
   if (driving || e.originalEvent.target.closest('.leaflet-marker-icon,.leaflet-control')) return;
   if (pickMk) map.removeLayer(pickMk);
@@ -1209,6 +1230,18 @@ map.on('click', e => {
   document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) setTimeout(() => { try { e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 350); });
   $('#note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   $('#note').setAttribute('enterkeyhint', 'done');
+})();
+
+/* ---------- build 045: simpler controls ---------- */
+(() => {
+  $('#optBtn').onclick = () => toggleSheet('optSheet', () => {});
+  document.querySelectorAll('#optSheet [data-go]').forEach(b => b.onclick = () => { closeSheets(); setTimeout(() => $(b.dataset.go).click(), 60); });
+  document.querySelectorAll('#optSheet [data-open]').forEach(b => b.onclick = () => { closeSheets(); setTimeout(() => openFeed(b.dataset.open), 60); });
+  document.querySelectorAll('#optSheet [data-ico]').forEach(e => { if (!e.firstChild) e.append(MP.el(e.dataset.ico, +e.dataset.size || 22)); });
+  const sp = $('#spd'); sp.replaceChildren(h('span', { id: 'spdN', hidden: true }), MP.el('search', 28), h('small', { text: tr('Search') })); sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', tr('Search a place or route')); sp.hidden = false;
+  sp.onclick = () => openGo('Search a place or route');
+  const chip = h('button', { class: 'radchip', id: 'tRadChip', type: 'button', 'aria-label': tr('Alert radius'), text: radiusKm + ' km', onclick: e => { e.stopPropagation(); $('#tcard').classList.toggle('rad-open'); } });
+  $('#tcard .row').insertBefore(chip, $('#tX'));
 })();
 
 /* ---------- clean map: one small card (alerts near you + radius), search button, nothing else ---------- */
