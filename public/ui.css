@@ -842,3 +842,13 @@ body.map .sheet:not(#welcome)::after{content:none}
 .sosgrid a span{font-size:14px;opacity:.75}
 .sosset{margin-top:10px}.sosset summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .sosset label{display:block;font-size:13px;margin:8px 0}.sosset input{display:block;width:100%;min-height:46px;margin-top:4px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;font-size:16px;background:var(--s1);color:var(--tx)}
+
+/* build 063: small phones (320-360 px) */
+@media (max-width:360px){
+ #tcard .row{gap:8px}#tcard #tOk{display:none}
+ #tcard .row .radchip{min-width:0;padding:0 10px}
+ #tcard #tT{font-size:15px;white-space:nowrap}
+ #tcard .row>div{min-width:0}#tcard #tS{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ .dock>*{font-size:10.5px}
+}
+@media (max-width:360px){#tcard #tT{display:block;overflow:hidden;text-overflow:ellipsis}}

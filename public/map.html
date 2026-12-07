@@ -1484,7 +1484,7 @@ async function drawTrends(box) {
 const PROVKM = { GP: 70, WC: 260, EC: 300, KZN: 260, FS: 220, NC: 420, NW: 220, LP: 260, MP: 190 };
 function drawScope() {
   const sel = $('#fdScopeSel'); sel.replaceChildren();
-  sel.append(new Option(tr('Around you') + ' · ' + radLbl(radiusKm), ''));
+  sel.append(new Option(tr('Around you'), ''));
   PROV.forEach(([c, n]) => sel.append(new Option(n, c)));
   sel.append(new Option(tr('All South Africa'), 'ZA')); sel.append(new Option(tr('Choose a town…'), 'town'));
   sel.value = fdScope ? fdScope.code : '';
