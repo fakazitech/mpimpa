@@ -264,7 +264,7 @@ async function flagPin(env, H, me, id) {
   return H.json({ ok: true });
 }
 
-import { pushRoutes, notifyPin } from './push.js';
+import { pushRoutes, notifyPin, notifyArea } from './push.js';
 import { handleChat, handleChatAdmin, scrub, aliasFor } from './chat.js';
 
 /* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
@@ -318,6 +318,22 @@ async function pinStatus(request, env, H) { // lets a phone ask what changed on 
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
     "(SELECT COUNT(*) FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok') AS cc FROM map_pins p WHERE p.id IN (" + ids.map(() => '?').join(',') + ')').bind(...ids).all();
   return H.json({ pins: results.map(p => ({ id: p.id, category: p.category, gone: p.status !== 'active' || p.expires_at < Date.now(), stage: STAGES.includes(p.stage) ? p.stage : (p.c >= 2 ? 'verified' : 'submitted'), comments: p.cc || 0, confirms: p.c || 0 })) }, 200, { 'cache-control': 'no-store' });
+}
+
+const AKINDS = ['weather', 'water', 'electricity', 'road', 'safety'];
+let alertsOk = false;
+async function ensureAlerts(env) {
+  if (alertsOk) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS official_alerts (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT, la REAL NOT NULL, ln REAL NOT NULL, km REAL NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0)').run();
+  alertsOk = true;
+}
+async function listAlerts(request, env, H) { // official alerts whose area covers (or is near) the point the phone asks about
+  await ensureAlerts(env);
+  const u = new URL(request.url), la = num(u.searchParams.get('lat')), ln = num(u.searchParams.get('lng'));
+  if (isNaN(la) || isNaN(ln)) return H.fail('bad_area');
+  const { results } = await env.DB.prepare('SELECT id, kind, title, body, la, ln, km, created_at, expires_at FROM official_alerts WHERE removed = 0 AND expires_at > ? ORDER BY created_at DESC LIMIT 100').bind(Date.now()).all();
+  const near = results.filter(a => hav(la, ln, a.la, a.ln) <= a.km + 10).slice(0, 10);
+  return H.json({ alerts: near.map(a => ({ id: a.id, kind: a.kind, title: a.title, body: a.body, lat: a.la, lng: a.ln, km: a.km, created_at: a.created_at, expires_at: a.expires_at })) }, 200, { 'cache-control': 'public, max-age=60' });
 }
 
 async function stats(request, env, H) {
@@ -381,6 +397,7 @@ export async function handleMap(request, env, path, H, wu) {
   // Reading the map needs no account: guests see the same coarse pins, just without "mine" or their votes.
   if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
   const guest = me || { id: '', banned: 0 }; let g;
+  if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
   if (path === '/pins/status' && m === 'GET') return pinStatus(request, env, H);
   if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
   if (path === '/stats' && m === 'GET') return stats(request, env, H);
@@ -419,6 +436,24 @@ export async function handleMapAdmin(request, env, sub, method, H) {
     await ensureComments(env); if (b.status === 'ok') await env.DB.prepare('DELETE FROM map_flags WHERE pin_id = ?').bind(x[1]).run();
     await env.DB.prepare('UPDATE map_comments SET status = ? WHERE id = ?').bind(b.status, x[1]).run();
     return H.json({ ok: true });
+  }
+  if (sub === '/alerts' && method === 'GET') {
+    await ensureAlerts(env);
+    const { results } = await env.DB.prepare('SELECT * FROM official_alerts WHERE removed = 0 AND expires_at > ? ORDER BY created_at DESC LIMIT 50').bind(Date.now()).all();
+    return H.json({ alerts: results });
+  }
+  if (sub === '/alerts' && method === 'POST') {
+    const b = await H.readJson(request); await ensureAlerts(env);
+    const la = num(b && b.lat), ln = num(b && b.lng), km = num(b && b.km), hrs = num(b && b.hours);
+    const title = scrub(String((b && b.title) || '').slice(0, 100)).text.slice(0, 80).trim();
+    if (!b || !AKINDS.includes(b.kind) || !title || [la, ln, km, hrs].some(isNaN) || la < LAT0 || la > LAT1 || ln < LNG0 || ln > LNG1 || km < 1 || km > 300 || hrs < 1 || hrs > 720) return H.fail('invalid');
+    const a = { id: crypto.randomUUID(), kind: b.kind, title, body: scrub(String(b.body || '').slice(0, 400)).text.slice(0, 300) || null, lat: la, lng: ln, km, now: Date.now() };
+    await env.DB.prepare('INSERT INTO official_alerts (id, kind, title, body, la, ln, km, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(a.id, a.kind, a.title, a.body, la, ln, km, a.now, a.now + hrs * HOUR).run();
+    let sent = 0; if (b.push) { try { sent = await notifyArea(env, a); } catch (_) {} }
+    return H.json({ ok: true, id: a.id, pushed: sent });
+  }
+  if ((x = sub.match(/^\/alerts\/([0-9a-f-]{36})$/)) && method === 'DELETE') {
+    await ensureAlerts(env); await env.DB.prepare('UPDATE official_alerts SET removed = 1 WHERE id = ?').bind(x[1]).run(); return H.json({ ok: true });
   }
   if (sub === '/pins' && method === 'GET') {
     await ensureNote(env);

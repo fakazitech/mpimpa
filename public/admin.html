@@ -85,6 +85,7 @@ dialog::backdrop{background:#000a}
       <button class="btn sec sm" id="refresh">Refresh</button>
       <button class="btn sm" id="newTip">+ Helpline tip</button>
       <button class="btn sec sm" id="modBtn">Map moderation</button>
+      <button class="btn sec sm" id="alBtn">Official alerts</button>
       <button class="btn sec sm" id="addScr" hidden>+ Screener</button>
       <button class="btn sec sm" id="purgeBtn" hidden>Clean up old data</button>
       <button class="btn sec sm" id="demoOn" hidden>Load demo data</button>
@@ -130,6 +131,20 @@ dialog::backdrop{background:#000a}
     <button class="btn sec" id="aClose">Close</button>
     <button class="btn" id="aSave">Add</button>
   </div>
+</dialog>
+
+<dialog id="dlgAl">
+  <h3 style="margin-top:0">Official alert</h3>
+  <p style="color:var(--mut);font-size:13px;margin:0 0 8px">Shown at the top of the feed for people in the area. Optionally pushed to phones that opted in. Only post what comes from a named official source.</p>
+  <select id="al-k"><option value="weather">Weather warning</option><option value="water">Water interruption</option><option value="electricity">Electricity outage</option><option value="road">Road closure</option><option value="safety">Verified safety alert</option></select>
+  <input id="al-t" maxlength="80" placeholder="Title (e.g. Water off in Soweto 08:00-16:00)">
+  <input id="al-b" maxlength="300" placeholder="Details and source">
+  <div class="row"><input id="al-la" placeholder="Latitude" inputmode="decimal"><input id="al-ln" placeholder="Longitude" inputmode="decimal"></div>
+  <div class="row"><input id="al-km" placeholder="Radius km" value="10" inputmode="numeric"><input id="al-h" placeholder="Hours active" value="24" inputmode="numeric"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="al-p" checked style="width:auto"> Send push to subscribers inside the area</label>
+  <div id="al-msg" style="font-size:13px;color:var(--mut)"></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="al-go">Publish</button><button class="btn sec" id="al-x">Close</button></div>
+  <div id="al-list" style="margin-top:12px"></div>
 </dialog>
 
 <dialog id="dlg3">
@@ -397,6 +412,11 @@ async function loadMod() {
     });
   } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load.' })); }
 }
+const dlgAl = $('#dlgAl');
+async function loadAl() { const box = $('#al-list'); try { const { alerts } = await api('GET', '/map/alerts'); box.replaceChildren(...alerts.map(a => h('div', { class: 'box' }, h('b', { text: a.kind + ' · ' + a.title }), h('div', { style: 'font-size:12px;color:var(--mut)', text: a.la.toFixed(3) + ',' + a.ln.toFixed(3) + ' · ' + a.km + ' km · until ' + fmt(new Date(a.expires_at).toISOString()) }), h('button', { class: 'btn sec sm', text: 'Remove', onclick: async () => { await api('DELETE', '/map/alerts/' + a.id); loadAl(); } })))); } catch (_) { box.textContent = 'Could not load.'; } }
+$('#alBtn').onclick = () => { dlgAl.showModal(); loadAl(); };
+$('#al-x').onclick = () => dlgAl.close();
+$('#al-go').onclick = async () => { try { const r = await api('POST', '/map/alerts', { kind: $('#al-k').value, title: $('#al-t').value, body: $('#al-b').value, lat: +$('#al-la').value, lng: +$('#al-ln').value, km: +$('#al-km').value, hours: +$('#al-h').value, push: $('#al-p').checked }); $('#al-msg').textContent = 'Published. Pushed to ' + r.pushed + ' phone(s).'; $('#al-t').value = $('#al-b').value = ''; loadAl(); } catch (_) { $('#al-msg').textContent = 'Check the fields (SA coordinates, radius 1-300 km).'; } };
 $('#modBtn').onclick = () => { dlg3.showModal(); loadMod(); };
 $('#m-st').onchange = loadMod;
 $('#mClose').onclick = () => dlg3.close();
@@ -418,6 +438,6 @@ $('#demoOff').onclick = async () => {
 
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Siza version 0.18.39, build 066</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Siza version 0.18.40, build 067</p>
 </body>
 </html>

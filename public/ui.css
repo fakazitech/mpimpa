@@ -874,3 +874,10 @@ body.map{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important;widt
 .dock .on::before,html[data-theme="mix"] .dock .on::before{background:var(--ac)!important}
 .dock [data-pg=home]{--ac:#007A4D!important}.dock [data-pg=map]{--ac:#FFB612!important}.dock [data-pg=feed]{--ac:#2F54EB!important}.dock [data-pg=report]{--ac:#E03C31!important}.dock [data-pg=support]{--ac:#007A4D!important}.dock #moreBtn{--ac:#fff!important}
 html[data-theme="light"] .dock #moreBtn{--ac:#1D2128!important}
+
+/* build 067: official alerts */
+.ofb{background:#2F54EB;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:8px;flex:none}
+.fcard.off{border-left:4px solid #2F54EB}
+.offbar{position:fixed;z-index:1250;left:64px;right:64px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;background:#fff;color:#1D2128;border-radius:14px;padding:6px 6px 6px 8px;box-shadow:0 4px 14px #0004;cursor:pointer}
+.offbar .ot{flex:1;font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.offbar button{border:0;background:none;font-size:22px;line-height:1;width:34px;height:34px;color:#556}

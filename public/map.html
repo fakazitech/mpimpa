@@ -1443,6 +1443,7 @@ async function drawFeed(box) {
   const cat = $('#fdCat').value, sg = $('#fdStage').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value + (sg && sg !== 'follow' ? '&st=' + sg : ''));
   if (sg === 'follow') { const f = getFollow(); d.posts = d.posts.filter(p => f[p.id]); }
   box.replaceChildren();
+  if (sg !== 'follow') { try { const o = await offAlerts(); o.forEach(a => box.append(offCard(a))); } catch (_) {} }
   if (!d.posts.length) { box.append(h('p', { class: 'note', text: sg === 'follow' ? tr('You are not following any reports here. Tap Follow on a report to get updates.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
   const PAGE = 12; let n = 0;
   const more = h('button', { type: 'button', class: 'fmore' });
@@ -1450,6 +1451,18 @@ async function drawFeed(box) {
   box.append(more); next(); more.onclick = next;
   followSeen(d.posts);
 }
+const OFFK = { weather: 'Weather warning', water: 'Water interruption', electricity: 'Electricity outage', road: 'Road closure', safety: 'Safety alert' };
+async function offAlerts() { const b = anchor(); return (await api('GET', '/alerts?lat=' + b.lat.toFixed(3) + '&lng=' + b.lng.toFixed(3))).alerts; }
+function offCard(a) { return h('div', { class: 'fcard off' }, h('div', { class: 'fhead' }, h('span', { class: 'ofb', text: tr('Official') }), h('div', {}, h('b', { text: a.title }), h('small', { text: tr(OFFK[a.kind] || 'Alert') + '  •  ' + agoTxt(a.created_at) }))), a.body ? h('p', { class: 'fnote', text: a.body }) : ''); }
+async function offBar() {
+  try {
+    const seen = JSON.parse(sessionStorage.getItem('mp_offseen') || '[]'), a = (await offAlerts()).find(x => !seen.includes(x.id)); if (!a) return;
+    const bar = h('div', { class: 'offbar' }, h('span', { class: 'ofb', text: tr('Official') }), h('span', { class: 'ot', text: a.title }), h('button', { type: 'button', 'aria-label': 'Dismiss', text: '×' }));
+    bar.onclick = e => { try { sessionStorage.setItem('mp_offseen', JSON.stringify(seen.concat(a.id))); } catch (_) {} bar.remove(); if (e.target.tagName !== 'BUTTON') openFeed('feed'); };
+    document.body.append(bar);
+  } catch (_) {}
+}
+setTimeout(offBar, 3500);
 const STG = { submitted: 'Submitted', verified: 'Verified', acknowledged: 'Acknowledged', in_progress: 'In progress', resolved: 'Resolved' }, STG_K = Object.keys(STG);
 function stageBar(st) { const i = STG_K.indexOf(st); return h('div', { class: 'stg s' + i }, h('div', { class: 'stgb' }, ...STG_K.map((k, j) => h('i', { class: j <= i ? 'on' : '' }))), h('small', { text: tr(STG[st] || st) })); }
 function getFollow() { try { return JSON.parse(localStorage.getItem('mp_follow') || '{}'); } catch (_) { return {}; } }

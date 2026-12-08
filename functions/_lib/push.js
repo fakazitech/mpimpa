@@ -81,3 +81,16 @@ export async function notifyPin(env, pin) {
     try { const st = await sendPush(env, s, { t: label + ' reported near you', b: 'Tap to see it on the map. Reports come from neighbours and are not confirmed.', u: '/map' }); if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(s.endpoint).run(); } catch (_) { /* one bad endpoint must not stop the rest */ }
   }));
 }
+
+// Official area alerts (posted by moderators): push to every subscriber whose saved spot lies inside the alert circle.
+export async function notifyArea(env, a) {
+  if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return 0;
+  await ensure(env);
+  const dl = a.km / 111, dn = a.km / 95;
+  const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE la BETWEEN ? AND ? AND ln BETWEEN ? AND ? LIMIT 500').bind(a.lat - dl, a.lat + dl, a.lng - dn, a.lng + dn).all();
+  const near = results.filter(s => hav(s.la, s.ln, a.lat, a.lng) <= a.km);
+  await Promise.all(near.map(async s => {
+    try { const st = await sendPush(env, s, { t: a.title.slice(0, 80), b: (a.body || 'Official alert for your area.').slice(0, 140), u: '/map' }); if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(s.endpoint).run(); } catch (_) {}
+  }));
+  return near.length;
+}
