@@ -881,3 +881,29 @@ html[data-theme="light"] .dock #moreBtn{--ac:#1D2128!important}
 .offbar{position:fixed;z-index:1250;left:64px;right:64px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;background:#fff;color:#1D2128;border-radius:14px;padding:6px 6px 6px 8px;box-shadow:0 4px 14px #0004;cursor:pointer}
 .offbar .ot{flex:1;font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .offbar button{border:0;background:none;font-size:22px;line-height:1;width:34px;height:34px;color:#556}
+
+/* build 068: one colour per page for the header stripe */
+.top::after{background:var(--pg,#007A4D)!important;height:3px!important}
+.trim{background:var(--pg,#007A4D)!important}
+html[data-theme="light"] .top::after{background:var(--pg,#1D2128)!important}
+
+/* build 068: compact feed header - one scrolling row of pill filters */
+#feedSheet .ftabs{margin:2px 0 8px;gap:6px;max-width:220px}#feedSheet .ftabs button{min-height:34px;border-radius:17px;font-size:13px}
+#feedSheet .fchips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 8px;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#feedSheet .fchips::-webkit-scrollbar{display:none}
+#feedSheet .fchips .frow{display:contents}
+#feedSheet .fchips select{flex:none!important;width:auto!important;min-width:0;min-height:34px!important;border-radius:17px!important;font-size:13px!important;font-weight:700;padding:0 10px!important;max-width:150px}
+#feedSheet .fscroll{max-height:calc(100dvh - 330px)!important;min-height:120px}
+#feedSheet .fcard,#fdBody .fcard{padding:10px 12px}
+#feedSheet .stg{margin:2px 0}
+
+/* build 068: Report button - green pill with plus, no hazard sign */
+.fab,html[data-theme="dark"] .fab,html[data-theme="mix"] .fab{display:flex!important;align-items:center;gap:8px;width:auto!important;height:54px!important;padding:0 22px 0 16px!important;border-radius:27px!important;background:#007A4D!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 6px 18px #0006!important;font:800 17px/1 system-ui,-apple-system,sans-serif}
+body.map .fab>svg{display:none!important}
+.fab::before{content:"+";font-size:30px;font-weight:600;line-height:1;margin-top:-3px}
+.fab::after{content:"Report"!important;display:inline!important;position:static!important;background:none!important;color:#fff!important;width:auto!important;height:auto!important;font-size:17px!important;border-radius:0!important}
+.fab:active{transform:scale(.97)}
+body.drive .fab,#wrap.so .fab,.fab[hidden]{display:none!important}
+body:not(.map) .fab{display:none!important}
+#fdBody .fcard button:not(.fmore){min-height:34px!important;padding:0 11px!important;font-size:13px!important;border-radius:17px}
+#fdBody .fcard{margin-bottom:8px}

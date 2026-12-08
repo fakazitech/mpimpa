@@ -265,7 +265,7 @@ async function flagPin(env, H, me, id) {
 }
 
 import { pushRoutes, notifyPin, notifyArea } from './push.js';
-import { handleChat, handleChatAdmin, scrub, aliasFor } from './chat.js';
+import { scrub, aliasFor } from './text.js';
 
 /* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
 let comOk = false;
@@ -407,7 +407,6 @@ export async function handleMap(request, env, path, H, wu) {
   if (me.banned) return H.fail('banned', 403);
   let x;
   if (path.startsWith('/push/')) return (await pushRoutes(request, env, path, H)) || H.fail('not_found', 404);
-  if (path.startsWith('/chat/')) return handleChat(request, env, path.slice(5), H, me);
   if (path === '/me' && m === 'GET') return H.json({ pseudonym: me.pseudonym });
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me, wu);
@@ -425,7 +424,6 @@ export async function handleMap(request, env, path, H, wu) {
 /* ---------- moderation (called only after a screener session is verified) ---------- */
 export async function handleMapAdmin(request, env, sub, method, H) {
   let x;
-  if (sub.startsWith('/chat/')) return handleChatAdmin(request, env, sub.slice(5), method, H);
   if (sub === '/comments' && method === 'GET') {
     await ensureComments(env);
     const { results } = await env.DB.prepare("SELECT c.id, c.pin_id, c.user_id, c.text, c.ts, c.status, (SELECT COUNT(*) FROM map_flags f WHERE f.pin_id = c.id) AS flags FROM map_comments c WHERE c.status = 'flagged' OR (c.status = 'ok' AND EXISTS (SELECT 1 FROM map_flags f WHERE f.pin_id = c.id)) ORDER BY c.ts DESC LIMIT 100").all();
@@ -484,7 +482,6 @@ export async function handleMapAdmin(request, env, sub, method, H) {
   if ((x = sub.match(/^\/users\/([0-9a-f-]{36})\/ban$/)) && method === 'POST') {
     await env.DB.prepare('UPDATE map_users SET banned = 1 WHERE id = ?').bind(x[1]).run();
     await env.DB.prepare("UPDATE map_pins SET status = 'removed' WHERE user_id = ? AND status IN ('active','flagged','hidden')").bind(x[1]).run();
-    try { await env.DB.prepare("UPDATE chat_messages SET status = 'removed' WHERE user_id = ?").bind(x[1]).run(); } catch (_) {}
     try { await env.DB.prepare("UPDATE map_comments SET status = 'removed' WHERE user_id = ?").bind(x[1]).run(); } catch (_) {}
     return H.json({ ok: true });
   }

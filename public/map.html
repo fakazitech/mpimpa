@@ -105,7 +105,7 @@
 
   <div class="sheet" id="sheet" hidden>
     <h3>Report</h3>
-    <div class="seg2"><button type="button" class="on" aria-pressed="true">Map alert</button><a href="./#incident">Private tip</a></div>
+    <div class="seg2"><button type="button" class="on" aria-pressed="true">Map alert</button><a href="./#report">Private tip</a></div>
     <div class="where"><span id="whereT">At your location</span><button type="button" id="whereBtn">Somewhere else</button></div>
     <div id="pickBox" hidden>
       <input type="search" id="rq" placeholder="Search a street or place, or move the map" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
@@ -180,11 +180,13 @@
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
     <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div>
+    <div class="fchips">
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
     <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
       <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="hot">Trending</option><option value="top">Top</option></select></div>
     <div class="frow"><select id="fdStage" aria-label="Status"><option value="open">Open</option><option value="">All statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="follow">Following</option></select></div>
+    </div>
     <div class="scroll fscroll" id="fdBody"></div>
     <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
   </div>
@@ -1428,7 +1430,8 @@ function fdQuery() { const b = fdScope || anchor(); return 'lat=' + b.lat.toFixe
 function openFeed(tab) {
   fdTab = tab || fdTab; const o = $('#fdCat'); if (o.options.length < 2) Object.keys(CATS).forEach(k => o.append(new Option(CATS[k][1], k)));
   $('#moreSheet') && ($('#moreSheet').hidden = true);
-  openSheet('feedSheet'); renderFeed();
+  const ob = document.querySelector('.offbar'); if (ob) ob.remove();
+  drawScope(); openSheet('feedSheet'); renderFeed();
 }
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
@@ -1532,7 +1535,7 @@ async function drawTrends(box) {
 const PROVKM = { GP: 70, WC: 260, EC: 300, KZN: 260, FS: 220, NC: 420, NW: 220, LP: 260, MP: 190 };
 function drawScope() {
   const sel = $('#fdScopeSel'); sel.replaceChildren();
-  sel.append(new Option(tr('Around you'), ''));
+  sel.append(new Option(tr('Around you') + ' · ' + radiusKm + ' km', ''));
   PROV.forEach(([c, n]) => sel.append(new Option(n, c)));
   sel.append(new Option(tr('All South Africa'), 'ZA')); sel.append(new Option(tr('Choose a town…'), 'town'));
   sel.value = fdScope ? fdScope.code : '';

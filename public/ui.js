@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.18.40', BUILD = '067', LEGAL = '2026-11-29';
+  const VERSION = '0.18.41', BUILD = '068', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
@@ -92,7 +92,12 @@ window.MP = (() => {
 
   // shared chrome: bottom bar on every page, Help and More sheets
   const $ = q => document.querySelector(q);
-  function setActive(name) { document.querySelectorAll('.dock [data-pg]').forEach(a => a.classList.toggle('on', a.dataset.pg === name)); }
+  function setActive(name) {
+    document.querySelectorAll('.dock [data-pg]').forEach(a => a.classList.toggle('on', a.dataset.pg === name));
+    // one South African flag colour per page: the header stripe matches the colour above the active tab
+    const a = document.querySelector('.dock .on') || document.querySelector('.dock #moreBtn');
+    if (a) { const c = getComputedStyle(a).getPropertyValue('--ac').trim(); if (c) document.documentElement.style.setProperty('--pg', c); }
+  }
   function mountChrome(o) {
     o = o || {};
     const pg = (id, href, ic, key, label) => `<a href="${href}" data-pg="${id}"><span>${ico(ic, 24)}</span><span data-i="${key}">${label}</span></a>`;
