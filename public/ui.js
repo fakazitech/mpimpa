@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.18.36', BUILD = '063', LEGAL = '2026-11-29';
+  const VERSION = '0.18.37', BUILD = '064', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',

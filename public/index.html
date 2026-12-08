@@ -27,7 +27,6 @@
   <nav class="nav">
     <a class="nb sq bell" href="map.html#alerts" aria-label="Alerts" data-ico="bell"></a>
     <button class="nb sq" id="helpBtn" aria-label="Need help right now" data-ico="phone"></button>
-    <button class="nb sq" id="exit" aria-label="Quick exit" data-ico="close"></button>
   </nav>
 </header>
 <main>
@@ -502,7 +501,7 @@ function quickExit() {
   document.body.replaceChildren();
   location.replace('https://www.google.co.za/');
 }
-$('#exit').onclick = quickExit;
+if($('#exit'))$('#exit').onclick = quickExit;
 let lastEsc = 0;
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { const n = Date.now(); if (n - lastEsc < 800) quickExit(); lastEsc = n; }

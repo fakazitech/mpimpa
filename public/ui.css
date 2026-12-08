@@ -852,3 +852,7 @@ body.map .sheet:not(#welcome)::after{content:none}
  .dock>*{font-size:10.5px}
 }
 @media (max-width:360px){#tcard #tT{display:block;overflow:hidden;text-overflow:ellipsis}}
+
+/* build 064: SA-flag active tab bar, map viewport fix */
+.dock .on::before,html[data-theme="mix"] .dock .on::before{top:-8px!important;width:34px!important;height:4px!important;margin-left:-17px!important;border-radius:0 0 4px 4px!important;background:linear-gradient(90deg,#007A4D 0 25%,#FFB612 25% 50%,#E03C31 50% 75%,#2F54EB 75%)!important}
+body.map{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important;width:100%}
