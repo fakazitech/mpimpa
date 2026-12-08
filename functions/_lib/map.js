@@ -11,6 +11,7 @@ const A = ['Swift', 'Brave', 'Calm', 'Bright', 'Quiet', 'Kind', 'Steady', 'Sharp
 const B = ['Impala', 'Kudu', 'Eagle', 'Baobab', 'Springbok', 'Heron', 'Gecko', 'Protea', 'Ibis', 'Mongoose', 'Sable', 'Oryx'];
 const LIMITS = { pins: 5, road: 20, votes: 40, flags: 10 }; // per user per hour
 const HOUR = 3600 * 1000;
+const STAGES = ['submitted', 'verified', 'acknowledged', 'in_progress', 'resolved']; // submitted/verified are automatic (2+ neighbours confirm); the rest are set by moderators
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -79,6 +80,7 @@ function shape(p, me) {
   return {
     id: p.id, category: p.category, lat: p.lat, lng: p.lng, tags: JSON.parse(p.tags || '[]'), note: p.note || null,
     created_at: p.created_at, expires_at: p.expires_at, media: p.mc || 0,
+    stage: STAGES.includes(p.stage) ? p.stage : (c >= 2 ? 'verified' : 'submitted'), stage_ts: p.stage_ts || null,
     confirms: c, gone: g, confirmed: c >= 2, mine: p.user_id === me.id,
     my_vote: p.my_vote === null || p.my_vote === undefined ? null : (p.my_vote ? 'confirm' : 'gone')
   };
@@ -87,7 +89,9 @@ function shape(p, me) {
 let noteOk = false;
 async function ensureNote(env) {
   if (noteOk) return;
-  try { await env.DB.prepare('ALTER TABLE map_pins ADD COLUMN note TEXT').run(); } catch (e) { if (!/duplicate|already/i.test(String(e && e.message))) throw e; }
+  for (const col of ['note TEXT', 'stage TEXT', 'stage_ts INTEGER']) {
+    try { await env.DB.prepare('ALTER TABLE map_pins ADD COLUMN ' + col).run(); } catch (e) { if (!/duplicate|already/i.test(String(e && e.message))) throw e; }
+  }
   noteOk = true;
 }
 const cleanNote = v => { const t = scrub(String(v || '').slice(0, 300)).text.slice(0, 140); return t || null; };
@@ -99,12 +103,12 @@ async function listPins(request, env, H, me) {
   if ([s, w, n, e].some(isNaN) || n <= s || e <= w) return H.fail('bad_bounds');
   if (n - s > 0.6 || e - w > 0.8) return H.fail('too_wide');
   const { results } = await env.DB.prepare(
-    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.created_at, p.expires_at, ' +
+    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.stage, p.stage_ts, p.created_at, p.expires_at, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
     '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
     '(SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
-    "FROM map_pins p WHERE p.status = 'active' AND p.expires_at > ? AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? " +
+    "FROM map_pins p WHERE p.status = 'active' AND (p.stage IS NULL OR p.stage != 'resolved') AND p.expires_at > ? AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? " +
     'ORDER BY p.created_at DESC LIMIT 250'
   ).bind(me.id, Date.now(), s, n, w, e).all();
   return H.json({ pins: results.map(p => shape(p, me)), now: Date.now() });
@@ -288,7 +292,7 @@ async function feed(request, env, H, me) {
   if (cat && !TTL_H[cat]) return H.fail('invalid');
   const since = Date.now() - periodMs(u);
   const { results } = await env.DB.prepare(
-    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.created_at, p.expires_at, ' +
+    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.stage, p.stage_ts, p.created_at, p.expires_at, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
     '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
@@ -298,8 +302,22 @@ async function feed(request, env, H, me) {
     'ORDER BY p.created_at DESC LIMIT 300'
   ).bind(...[me.id, since, bx.s, bx.n, bx.w, bx.e].concat(cat ? [cat] : [])).all();
   let posts = results.filter(p => hav(bx.la, bx.ln, p.lat, p.lng) <= bx.km).map(p => ({ ...shape(p, me), comments: p.cc || 0, live: p.expires_at > Date.now() }));
+  const st = u.searchParams.get('st');
+  if (st === 'open') posts = posts.filter(p => p.stage !== 'resolved');
+  else if (STAGES.includes(st)) posts = posts.filter(p => p.stage === st);
   if (top) posts.sort((a, b) => (b.confirms - b.gone) - (a.confirms - a.gone) || b.created_at - a.created_at);
+  else if (u.searchParams.get('sort') === 'hot') { const sc = p => (p.confirms - p.gone + 2 * p.comments + 1) / Math.pow((Date.now() - p.created_at) / HOUR + 2, 1.3); posts.sort((a, b) => sc(b) - sc(a)); }
   return H.json({ posts: posts.slice(0, 60), total: posts.length, now: Date.now() });
+}
+
+async function pinStatus(request, env, H) { // lets a phone ask what changed on the reports it follows (ids stay on the phone until asked)
+  await ensureNote(env); await ensureComments(env);
+  const ids = (new URL(request.url).searchParams.get('ids') || '').split(',').filter(i => UUID.test(i)).slice(0, 30);
+  if (!ids.length) return H.json({ pins: [] });
+  const { results } = await env.DB.prepare('SELECT p.id, p.category, p.status, p.stage, p.stage_ts, p.expires_at, ' +
+    '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
+    "(SELECT COUNT(*) FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok') AS cc FROM map_pins p WHERE p.id IN (" + ids.map(() => '?').join(',') + ')').bind(...ids).all();
+  return H.json({ pins: results.map(p => ({ id: p.id, category: p.category, gone: p.status !== 'active' || p.expires_at < Date.now(), stage: STAGES.includes(p.stage) ? p.stage : (p.c >= 2 ? 'verified' : 'submitted'), comments: p.cc || 0, confirms: p.c || 0 })) }, 200, { 'cache-control': 'no-store' });
 }
 
 async function stats(request, env, H) {
@@ -363,6 +381,7 @@ export async function handleMap(request, env, path, H, wu) {
   // Reading the map needs no account: guests see the same coarse pins, just without "mine" or their votes.
   if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
   const guest = me || { id: '', banned: 0 }; let g;
+  if (path === '/pins/status' && m === 'GET') return pinStatus(request, env, H);
   if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
   if (path === '/stats' && m === 'GET') return stats(request, env, H);
   if (path === '/push/key' && m === 'GET') return pushRoutes(request, env, path, H);
@@ -402,10 +421,11 @@ export async function handleMapAdmin(request, env, sub, method, H) {
     return H.json({ ok: true });
   }
   if (sub === '/pins' && method === 'GET') {
+    await ensureNote(env);
     const st = new URL(request.url).searchParams.get('status') || 'flagged';
     if (!['active', 'hidden', 'flagged', 'removed'].includes(st)) return H.fail('invalid');
     const { results } = await env.DB.prepare(
-      'SELECT p.id, p.category, p.lat, p.lng, p.tags, p.created_at, p.status, p.user_id, u.pseudonym, u.banned, ' +
+      'SELECT p.id, p.category, p.lat, p.lng, p.tags, p.stage, p.created_at, p.status, p.user_id, u.pseudonym, u.banned, ' +
       '(SELECT COUNT(*) FROM map_flags f WHERE f.pin_id = p.id) AS flags, ' +
       '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS confirms, ' +
       '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS gone ' +
@@ -415,6 +435,12 @@ export async function handleMapAdmin(request, env, sub, method, H) {
   }
   if ((x = sub.match(/^\/pins\/([0-9a-f-]{36})$/)) && method === 'POST') {
     const b = await H.readJson(request);
+    if (b && 'stage' in b) { // moderator moves a report along its lifecycle; null returns it to automatic
+      await ensureNote(env);
+      if (b.stage !== null && !['acknowledged', 'in_progress', 'resolved'].includes(b.stage)) return H.fail('invalid');
+      await env.DB.prepare('UPDATE map_pins SET stage = ?, stage_ts = ? WHERE id = ?').bind(b.stage, b.stage ? Date.now() : null, x[1]).run();
+      return H.json({ ok: true });
+    }
     if (!b || !['active', 'removed'].includes(b.status)) return H.fail('invalid');
     if (b.status === 'active') await env.DB.prepare('DELETE FROM map_flags WHERE pin_id = ?').bind(x[1]).run();
     await env.DB.prepare('UPDATE map_pins SET status = ? WHERE id = ?').bind(b.status, x[1]).run();

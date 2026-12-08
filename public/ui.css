@@ -856,3 +856,16 @@ body.map .sheet:not(#welcome)::after{content:none}
 /* build 064: SA-flag active tab bar, map viewport fix */
 .dock .on::before,html[data-theme="mix"] .dock .on::before{top:-8px!important;width:34px!important;height:4px!important;margin-left:-17px!important;border-radius:0 0 4px 4px!important;background:linear-gradient(90deg,#007A4D 0 25%,#FFB612 25% 50%,#E03C31 50% 75%,#2F54EB 75%)!important}
 body.map{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important;width:100%}
+
+/* build 065: report lifecycle, follow, duplicate prompt */
+.stg{display:flex;align-items:center;gap:8px;margin:6px 0 2px}.stg small{font-size:12px;font-weight:700;color:var(--mut)}
+.stgb{display:flex;gap:3px;flex:1;max-width:140px}.stgb i{flex:1;height:5px;border-radius:3px;background:var(--line,#d6dbe0)}
+.stg.s0 .on{background:#9aa5af}.stg.s1 .on{background:#007A4D}.stg.s2 .on{background:#2F54EB}.stg.s3 .on{background:#FFB612}.stg.s4 .on{background:#007A4D}
+.stg.s4 small{color:#007A4D}.stg.s2 small{color:#2F54EB}
+.fmore{display:block;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--mist);color:var(--tx);font-weight:700;font-size:14px;margin:4px 0 12px}
+.fact .fol{font-weight:700}
+.dupbd{position:fixed;inset:0;z-index:2600;background:#0008;display:grid;place-items:center;padding:20px}
+.dupbox{background:var(--s1,#fff);color:var(--tx);border-radius:20px;padding:18px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:8px}
+.dupbox p{margin:0 0 4px;color:var(--mut);font-size:14px}
+.dupbox button{min-height:46px;border:0;border-radius:12px;background:var(--mist);color:var(--tx);font-weight:700;font-size:15px}
+.dupbox .yes{background:#007A4D;color:#fff}.dupbox .cx{background:none;color:var(--mut)}

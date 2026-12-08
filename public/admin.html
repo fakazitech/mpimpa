@@ -391,6 +391,7 @@ async function loadMod() {
         h('div', { style: 'color:var(--mut);font-size:12px', text: p.lat.toFixed(4) + ', ' + p.lng.toFixed(4) }),
         h('div', { class: 'row', style: 'margin-top:8px' },
           act('Restore', () => api('POST', '/map/pins/' + p.id, { status: 'active' })),
+          ...(p.status === 'active' ? [['Acknowledged', 'acknowledged'], ['In progress', 'in_progress'], ['Resolved', 'resolved'], ['Auto', null]].map(([l, v]) => act((p.stage || null) === v ? '● ' + l : l, () => api('POST', '/map/pins/' + p.id, { stage: v }))) : []),
           act('Remove', () => api('POST', '/map/pins/' + p.id, { status: 'removed' })),
           act('Ban author', () => confirm('Ban this user and remove all their pins?') ? api('POST', '/map/users/' + p.user_id + '/ban') : Promise.resolve()))));
     });
@@ -417,6 +418,6 @@ $('#demoOff').onclick = async () => {
 
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Siza version 0.18.37, build 064</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Siza version 0.18.38, build 065</p>
 </body>
 </html>

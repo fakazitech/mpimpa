@@ -183,7 +183,8 @@
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
     <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
-      <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="top">Top</option></select></div>
+      <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="hot">Trending</option><option value="top">Top</option></select></div>
+    <div class="frow"><select id="fdStage" aria-label="Status"><option value="open">Open</option><option value="">All statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="follow">Following</option></select></div>
     <div class="scroll fscroll" id="fdBody"></div>
     <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
   </div>
@@ -401,7 +402,7 @@ function popup(p, label) {
   const ref = MP.refOf('MAP', p.id);
   const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
     h('div', { class: 'm', text: whenStr(p.created_at) + ' (' + ago(p.created_at) + '), area of ~' + (isRoad(p.category) ? '50' : '150') + ' m' }),
-    h('span', { class: 'st' + (p.confirmed ? ' c' : ''), text: p.confirmed ? 'Confirmed by ' + p.confirms + ' people' : 'Unconfirmed' }));
+    h('span', { class: 'st' + (p.confirmed ? ' c' : ''), text: p.confirmed ? 'Confirmed by ' + p.confirms + ' people' : 'Unconfirmed' }), p.stage ? stageBar(p.stage) : '');
   if (p.tags.length) box.append(h('div', { class: 'm', text: p.tags.map(t => TAGS[t]).join(', ') }));
   box.append(h('div', { class: 'm ref2', text: ref }));
   if (p.media && token) box.append(mediaBox(p));
@@ -1193,8 +1194,21 @@ function tapReport(k, other) {
   if (URGENT.includes(k)) { cat = k; $('#sheet').hidden = true; $('#danger').hidden = false; return; }
   sendPin(k, other);
 }
+function dupNear(k, c) { const lim = isRoad(k) ? 0.06 : 0.15; return pins.find(x => x.category === k && !x.sample && !x.mine && dist(c.lat, c.lng, x.lat, x.lng) <= lim && x.expires_at > Date.now()); }
+function dupAsk(x) { // "already reported nearby": confirm it, or report anyway
+  return new Promise(res => {
+    const bd = h('div', { class: 'dupbd' }), done = v => { bd.remove(); res(v); };
+    bd.append(h('div', { class: 'dupbox', role: 'dialog' }, h('b', { text: tr('Already reported nearby') }), h('p', { text: (CATS[x.category] || [0, 'Alert'])[1] + ' · ' + agoTxt(x.created_at) + ' · ' + x.confirms + ' ' + tr('confirm') + '. ' + tr('Confirming it helps more than a second pin.') }),
+      h('button', { type: 'button', class: 'yes', text: '✓ ' + tr('Confirm that report'), onclick: () => done('confirm') }),
+      h('button', { type: 'button', text: tr('Report a new one anyway'), onclick: () => done('new') }),
+      h('button', { type: 'button', class: 'cx', text: tr('Cancel'), onclick: () => done(null) })));
+    document.body.append(bd);
+  });
+}
 async function sendPin(k, other) {
   cat = k; const c0 = spot(), zn = inZone(c0.lat, c0.lng), c = zn ? blur(c0.lat, c0.lng) : c0; // privacy zone: blur before it ever leaves the phone
+  const dx = dupNear(k, c0);
+  if (dx) { const a = await dupAsk(dx); if (a === null) return; if (a === 'confirm') { try { await api('POST', '/pins/' + dx.id + '/vote', { v: 'confirm' }); closeReport(); toast('Thanks. Counted as a confirmation.'); load(); } catch (_) { toast('Could not save that.'); } return; } }
   try {
     const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] });
     lastPin = { id: r.id, merged: r.merged, cat: k }; closeReport(); showNew(r, k); load(); afterReport(r, zn, other);
@@ -1419,18 +1433,37 @@ function openFeed(tab) {
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
   $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
-  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = $('#fdSortSel').hidden = fdTab !== 'feed';
+  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
   try { fdTab === 'feed' ? await drawFeed(box) : await drawTrends(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
-  const cat = $('#fdCat').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value);
+  const cat = $('#fdCat').value, sg = $('#fdStage').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value + (sg && sg !== 'follow' ? '&st=' + sg : ''));
+  if (sg === 'follow') { const f = getFollow(); d.posts = d.posts.filter(p => f[p.id]); }
   box.replaceChildren();
-  if (!d.posts.length) { box.append(h('p', { class: 'note', text: tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
-  d.posts.forEach(p => box.append(feedCard(p)));
+  if (!d.posts.length) { box.append(h('p', { class: 'note', text: sg === 'follow' ? tr('You are not following any reports here. Tap Follow on a report to get updates.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
+  const PAGE = 12; let n = 0;
+  const more = h('button', { type: 'button', class: 'fmore' });
+  const next = () => { d.posts.slice(n, n + PAGE).forEach(p => more.before(feedCard(p))); n += PAGE; if (n >= d.posts.length) more.remove(); else more.textContent = tr('Show more') + ' (' + (d.posts.length - n) + ')'; };
+  box.append(more); next(); more.onclick = next;
+  followSeen(d.posts);
 }
+const STG = { submitted: 'Submitted', verified: 'Verified', acknowledged: 'Acknowledged', in_progress: 'In progress', resolved: 'Resolved' }, STG_K = Object.keys(STG);
+function stageBar(st) { const i = STG_K.indexOf(st); return h('div', { class: 'stg s' + i }, h('div', { class: 'stgb' }, ...STG_K.map((k, j) => h('i', { class: j <= i ? 'on' : '' }))), h('small', { text: tr(STG[st] || st) })); }
+function getFollow() { try { return JSON.parse(localStorage.getItem('mp_follow') || '{}'); } catch (_) { return {}; } }
+function setFollow(f) { try { localStorage.setItem('mp_follow', JSON.stringify(f)); } catch (_) {} }
+function followSeen(posts) { const f = getFollow(); let ch = false; posts.forEach(p => { if (f[p.id] && (f[p.id].s !== p.stage || f[p.id].c !== p.comments)) { f[p.id].s = p.stage; f[p.id].c = p.comments; ch = true; } }); if (ch) setFollow(f); }
+async function checkFollows() { // ask the server what changed on followed reports; the list of ids lives only on this phone
+  const f = getFollow(), ids = Object.keys(f); if (!ids.length) return;
+  try {
+    const d = await api('GET', '/pins/status?ids=' + ids.join(',')); let n = 0, res = 0;
+    d.pins.forEach(p => { const o = f[p.id]; if (!o) return; if (p.gone && !(p.stage === 'resolved')) { delete f[p.id]; return; } if (o.s !== p.stage) { n++; if (p.stage === 'resolved') res++; } else if (p.comments > o.c) n++; o.s = p.stage; o.c = p.comments; });
+    setFollow(f); if (n) toast(res ? tr('A report you follow was resolved.') : n + ' ' + tr('reports you follow have updates.'));
+  } catch (_) {}
+}
+setTimeout(checkFollows, 6000);
 let fdSort = 'new';
 function feedCard(p) {
   const base = anchor(), lab = (CATS[p.category] || [0, 'Alert'])[1], net = p.confirms;
@@ -1440,10 +1473,12 @@ function feedCard(p) {
   card.append(
     h('div', { class: 'fhead' }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('ended')) })), meter),
     p.note ? h('p', { class: 'fnote', text: p.note }) : '',
+    stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
     h('div', { class: 'fact' },
       p.mine ? h('span', { class: 'fmine', text: tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '✓ ' + tr('Still there'), onclick: () => fdVote(p, 'confirm') }),
       p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '✕ ' + tr('Not there'), onclick: () => fdVote(p, 'gone') }),
+      h('button', { type: 'button', class: 'fol', text: getFollow()[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'), onclick: e => { const f = getFollow(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; setFollow(f); e.target.textContent = f[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'); } }),
       h('button', { type: 'button', text: '💬 ' + p.comments, onclick: () => { cm.hidden = !cm.hidden; if (!cm.hidden) loadComments(p, cm); } }),
       p.mine ? '' : h('button', { type: 'button', class: 'rep', text: tr('Report'), onclick: async () => { try { await api('POST', '/pins/' + p.id + '/flag'); toast('Thanks. A moderator will look at it.'); } catch (_) { requireJoin(); } } })),
     cm);
@@ -1499,7 +1534,7 @@ $('#fdScopeSel').onchange = e => {
 $('#fdSortSel').onchange = renderFeed;
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
-$('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed;
+$('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed; $('#fdStage').onchange = renderFeed;
 function runAct() {
   const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends)(?::(\w+))?$/);
   if (!m) return false;
