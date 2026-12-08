@@ -116,6 +116,12 @@
     <div class="err" id="serr" hidden></div>
   </div>
 
+  <div class="sheet" id="pinSheet" hidden>
+    <button class="sx" id="pinX" type="button" aria-label="Close">×</button>
+    <div id="pinBody"></div>
+    <h4 class="pch" >Is it true? Discuss</h4>
+    <div id="pinCom"></div>
+  </div>
   <div class="sheet" id="detail" hidden>
     <h3 id="dT">Add detail</h3>
     <select id="dCat" aria-label="Incident type" hidden></select>
@@ -375,7 +381,7 @@ function draw() {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     const icon = L.divIcon({ className: '', iconSize: [46, 54], iconAnchor: [23, 52], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + '"><span>' + eimg(p.category) + '</span></div>' });
-    L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).bindPopup(() => popup(p, label));
+    L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).on('click', () => openPinSheet(p));
   });
 }
 function whenStr(ms) {
@@ -414,7 +420,7 @@ function popup(p, label) {
     const r = await MP.share({ title: 'Siza Map', text: label + ' reported nearby (' + ref + ')', url });
     if (r === 'copied') toast('Link copied.');
   } });
-  const comBtn = h('button', { text: '💬 ' + tr('Comments'), onclick: () => { map.closePopup(); fdOpen.add(p.id); openFeed('feed'); } });
+  const comBtn = h('button', { text: '💬 ' + tr('Comment'), onclick: () => { map.closePopup(); openPinSheet(p); setTimeout(() => { const i = document.querySelector('#pinCom input'); if (i) i.focus(); }, 300); } });
   if (p.mine) {
     if (p.note) box.append(h('div', { class: 'm', text: p.note }));
     box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' },
@@ -423,11 +429,11 @@ function popup(p, label) {
     return box;
   }
   const act = (v, text) => h('button', { class: p.my_vote === v ? 'sel' : '', text, onclick: gate(async () => {
-    try { await api('POST', '/pins/' + p.id + '/vote', { v }); map.closePopup(); load(); toast('Thanks. That helps your neighbours.'); }
+    try { await api('POST', '/pins/' + p.id + '/vote', { v }); map.closePopup(); await load(); toast('Thanks. That helps your neighbours.'); const q = pins.find(x => x.id === p.id); if (q && !$('#pinSheet').hidden) openPinSheet(q); }
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
   }) });
   if (p.note) box.append(h('div', { class: 'm', text: p.note }));
-  box.append(h('div', { class: 'acts' }, act('confirm', 'Still there'), act('gone', 'Not there'), comBtn, shareBtn,
+  box.append(h('div', { class: 'acts' }, act('confirm', '👍 ' + tr('True')), act('gone', '👎 ' + tr('Not true')), comBtn, shareBtn,
     h('button', { class: 'danger', text: 'Report', onclick: gate(async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
@@ -536,7 +542,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = 0; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail'];
+const SHEETS = ['sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -949,8 +955,17 @@ function showAlertAt(p) {
   map.setView([p.lat, p.lng], 17); $('#hs').classList.remove('open');
   const ring = L.circle([p.lat, p.lng], { radius: p.category && FINE_R.includes(p.category) ? 60 : 130, color: '#E03C31', weight: 3, fillOpacity: .12 }).addTo(map);
   setTimeout(() => map.removeLayer(ring), 8000);
-  toast('This is the area where it was reported. Exact spots are kept to the nearest block.');
+  openPinSheet(p);
 }
+function openPinSheet(p) { // full detail: what, when, how many agree, vote true / not true, comments
+  const label = (CATS[p.category] || ['help', 'Alert'])[1];
+  $('#pinBody').replaceChildren(popup(p, label));
+  const cm = $('#pinCom'); cm.replaceChildren();
+  if (p.sample) { $('.pch').hidden = true; } else { $('.pch').hidden = false; loadComments(p, cm); }
+  const c = map.getCenter(); if (map.distance(c, [p.lat, p.lng]) > 400) map.panTo([p.lat, p.lng]);
+  openSheet('pinSheet');
+}
+$('#pinX').onclick = () => closeSheets();
 const FINE_R = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'];
 function updateHome() {
   const base = anchor();
