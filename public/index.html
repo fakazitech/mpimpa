@@ -53,6 +53,7 @@
   <section class="view" id="v-weather" hidden>
     <div class="al wxnow" id="wxNow"><span class="ai" id="wxNowI">⛅</span><span><b id="wxNowT">Weather</b><small id="wxNowS" data-i="wxPick">Pick a place or use your location.</small></span></div>
     <div class="wxwarn" id="wxWarn" hidden></div>
+    <div class="aqcard" id="wxAir" hidden></div>
     <div id="wxDays"></div>
     <h2 data-i="wxPlace">Choose a place</h2>
     <div class="tags" id="wxCities"></div>
@@ -552,7 +553,22 @@ async function latestAlerts() {
 /* weather and air quality for the last area you looked at */
 const WX0 = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Thunderstorm'];
 const WX = c => { const r = WX0(c); return [r[0], MPI.tr(r[1])]; };
-const AQ = v => v == null ? '' : MPI.tr(v <= 40 ? 'Air quality: Good' : v <= 80 ? 'Air quality: Fair' : v <= 120 ? 'Air quality: Poor' : 'Air quality: Very poor');
+const AQB = [[20, 'Good', '#007A4D', 'Air is clean. Enjoy being outside.'], [40, 'Fair', '#6FA82B', 'Fine for most people. Very sensitive people may notice it.'], [60, 'Moderate', '#FFB612', 'Sensitive people (asthma, heart or lung conditions, children, older adults) should go easy outdoors.'], [80, 'Poor', '#F07F2B', 'Cut back on hard exercise outside. Sensitive people should stay indoors where possible.'], [100, 'Very poor', '#E03C31', 'Avoid outdoor exercise. Keep windows closed and sensitive people indoors.'], [1e9, 'Extremely poor', '#8E1B3E', 'Stay indoors if you can and avoid any outdoor effort. Seek medical help if breathing is hard.']];
+const aqBand = v => AQB.find(b => v <= b[0]);
+const AQ = v => v == null ? '' : MPI.tr('Air quality') + ': ' + MPI.tr(aqBand(v)[1]);
+// guideline = WHO 24 h values (ug/m3) used to colour each pollutant; UV by WHO bands
+const POL = [['pm2_5', 'PM2.5', 15, 'fine dust'], ['pm10', 'PM10', 45, 'dust'], ['ozone', 'O₃', 100, 'ozone'], ['nitrogen_dioxide', 'NO₂', 25, 'traffic fumes'], ['sulphur_dioxide', 'SO₂', 40, 'industrial']];
+const E = (tag, a, ...k) => { const e = document.createElement(tag); for (const n in (a || {})) { if (n === 'text') e.textContent = a[n]; else e.setAttribute(n, a[n]); } k.forEach(c => c && e.append(c)); return e; };
+function drawAir(d) {
+  const box = $('#wxAir'); box.replaceChildren(); if (d.aqi == null) { box.hidden = true; return; }
+  const b = aqBand(d.aqi), pct = Math.min(100, d.aqi);
+  const rows = POL.filter(p => d.pol && d.pol[p[0]] != null).map(p => { const v = d.pol[p[0]], r = v / p[2]; return E('div', { class: 'pol' }, E('b', { text: p[1] }), E('small', { text: MPI.tr(p[3]) }), E('span', { text: v + ' µg/m³', style: 'color:' + (r <= 1 ? '#007A4D' : r <= 2 ? '#C77A00' : '#E03C31') })); });
+  const uv = d.pol && d.pol.uv_index; if (uv != null) rows.push(E('div', { class: 'pol' }, E('b', { text: 'UV' }), E('small', { text: MPI.tr('sun strength') }), E('span', { text: uv + ' · ' + MPI.tr(uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very high' : 'Extreme'), style: 'color:' + (uv < 3 ? '#007A4D' : uv < 8 ? '#C77A00' : '#E03C31') })));
+  box.append(E('div', { class: 'aqh' }, E('div', { class: 'aqn', text: String(d.aqi), style: 'background:' + b[2] }), E('div', {}, E('b', { text: MPI.tr('Air quality') + ': ' + MPI.tr(b[1]) }), E('small', { text: MPI.tr('European air quality index, 0 is cleanest') }))),
+    E('div', { class: 'aqbar' }, ...AQB.map(x => E('i', { style: 'background:' + x[2] })), E('u', { style: 'left:' + pct + '%' })),
+    E('p', { class: 'aqadv', text: MPI.tr(b[3]) }), E('div', { class: 'pols' }, ...rows));
+  box.hidden = false;
+}
 async function weatherCard() {
   let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
   if (!c || !isFinite(c.lat)) { $('#wxI').textContent = '⛅'; $('#wxT').textContent = t('supForecast'); $('#wxA').textContent = t('supForecastS'); $('#wx').hidden = false; return; }
@@ -568,11 +584,12 @@ const WXC = [['Johannesburg', -26.2, 28.05], ['Cape Town', -33.92, 18.42], ['Dur
 const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => MPI.tr(d));
 let wxPlace = null;
 async function loadForecast(lat, lng, name) {
-  $('#wxNowT').textContent = name || t('wxHere'); $('#wxNowS').textContent = t('wxLoading'); $('#wxDays').replaceChildren(); $('#wxWarn').hidden = true;
+  $('#wxNowT').textContent = name || t('wxHere'); $('#wxNowS').textContent = t('wxLoading'); $('#wxDays').replaceChildren(); $('#wxWarn').hidden = true; $('#wxAir').hidden = true;
   try {
     const r = await fetch('/api/weather?lat=' + lat.toFixed(2) + '&lon=' + lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!r.ok) throw 0; const d = await r.json(), [e, l] = WX(d.code);
     $('#wxNowI').textContent = d.day || d.code ? e : '🌙'; $('#wxNowT').textContent = (name ? name + '  ' : '') + d.t + '°C'; $('#wxNowS').textContent = (d.day || d.code ? l : MPI.tr('Clear night')) + (d.aqi != null ? '  ·  ' + AQ(d.aqi) : '');
+    drawAir(d);
     const box = $('#wxDays'); const warns = [];
     (d.days || []).forEach((x, i) => {
       const dt = new Date(x.d + 'T12:00:00'), [ie, il] = WX(x.code);

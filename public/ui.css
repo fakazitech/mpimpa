@@ -907,3 +907,13 @@ body.drive .fab,#wrap.so .fab,.fab[hidden]{display:none!important}
 body:not(.map) .fab{display:none!important}
 #fdBody .fcard button:not(.fmore){min-height:34px!important;padding:0 11px!important;font-size:13px!important;border-radius:17px}
 #fdBody .fcard{margin-bottom:8px}
+
+/* build 069: standalone air quality card */
+.aqcard{margin:0 0 12px;padding:14px;border-radius:18px;background:var(--mist);color:var(--tx)}
+.aqh{display:flex;align-items:center;gap:12px}.aqh b{font-size:16px;display:block}.aqh small{color:var(--mut);font-size:12.5px}
+.aqn{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800}
+.aqbar{position:relative;display:flex;gap:2px;margin:14px 0 10px;height:8px}.aqbar i{flex:1;border-radius:4px}
+.aqbar u{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--tx);box-shadow:0 0 0 2px var(--mist);text-decoration:none}
+.aqadv{margin:0 0 10px;font-size:14px;line-height:1.4}
+.pols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pol{display:flex;flex-direction:column;background:var(--bg,#fff);border-radius:12px;padding:8px 10px}.pol b{font-size:14px}.pol small{color:var(--mut);font-size:11.5px}.pol span{font-weight:800;font-size:14px;margin-top:2px}

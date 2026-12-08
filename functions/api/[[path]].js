@@ -454,14 +454,15 @@ async function weather(request, env) {
   const u = new URL(request.url), lat = Math.round(+u.searchParams.get('lat') * 10) / 10, lon = Math.round(+u.searchParams.get('lon') * 10) / 10;
   if (!isFinite(lat) || !isFinite(lon) || lat < -35.5 || lat > -21 || lon < 16 || lon > 33.5) return json({ error: 'out_of_area' }, 400);
   const W = (env.WEATHER_URL || 'https://api.open-meteo.com/v1/forecast') + '?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=5&timezone=Africa%2FJohannesburg';
-  const A = (env.AQI_URL || 'https://air-quality-api.open-meteo.com/v1/air-quality') + '?latitude=' + lat + '&longitude=' + lon + '&current=european_aqi';
+  const A = (env.AQI_URL || 'https://air-quality-api.open-meteo.com/v1/air-quality') + '?latitude=' + lat + '&longitude=' + lon + '&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,uv_index';
   const get = async url => { try { const r = await fetch(url, { headers: { 'user-agent': 'Siza/0.13 (+https://siza-app.pages.dev)' }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
   const [w, a] = await Promise.all([get(W), get(A)]);
   if (!w || !w.current || !isFinite(w.current.temperature_2m)) return json({ error: 'upstream' }, 502);
   const aqi = a && a.current && isFinite(a.current.european_aqi) ? Math.round(a.current.european_aqi) : null;
+  const ac = a && a.current || {}, pol = {}; for (const k of ['pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', 'sulphur_dioxide', 'uv_index']) if (isFinite(ac[k])) pol[k] = Math.round(ac[k] * 10) / 10;
   const dd = w.daily && Array.isArray(w.daily.time) ? w.daily : null;
   const days = dd ? dd.time.slice(0, 5).map((d, i) => ({ d, code: dd.weather_code[i] | 0, hi: Math.round(dd.temperature_2m_max[i]), lo: Math.round(dd.temperature_2m_min[i]), rain: Math.round(dd.precipitation_probability_max ? dd.precipitation_probability_max[i] || 0 : 0), wind: Math.round(dd.wind_speed_10m_max ? dd.wind_speed_10m_max[i] || 0 : 0) })) : [];
-  return json({ t: Math.round(w.current.temperature_2m), code: w.current.weather_code | 0, day: w.current.is_day ? 1 : 0, aqi, days }, 200, { 'cache-control': 'public, max-age=1800' });
+  return json({ t: Math.round(w.current.temperature_2m), code: w.current.weather_code | 0, day: w.current.is_day ? 1 : 0, aqi, pol, days }, 200, { 'cache-control': 'public, max-age=1800' });
 }
 
 /* ---------- demo data for screeners (admin only). Tips are prefixed [DEMO]; demo map pins are never public. ---------- */
