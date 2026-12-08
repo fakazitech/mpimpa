@@ -869,3 +869,8 @@ body.map{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important;widt
 .dupbox p{margin:0 0 4px;color:var(--mut);font-size:14px}
 .dupbox button{min-height:46px;border:0;border-radius:12px;background:var(--mist);color:var(--tx);font-weight:700;font-size:15px}
 .dupbox .yes{background:#007A4D;color:#fff}.dupbox .cx{background:none;color:var(--mut)}
+
+/* build 066: each tab has its own SA-flag colour */
+.dock .on::before,html[data-theme="mix"] .dock .on::before{background:var(--ac)!important}
+.dock [data-pg=home]{--ac:#007A4D!important}.dock [data-pg=map]{--ac:#FFB612!important}.dock [data-pg=feed]{--ac:#2F54EB!important}.dock [data-pg=report]{--ac:#E03C31!important}.dock [data-pg=support]{--ac:#007A4D!important}.dock #moreBtn{--ac:#fff!important}
+html[data-theme="light"] .dock #moreBtn{--ac:#1D2128!important}
