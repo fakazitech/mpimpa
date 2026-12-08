@@ -927,3 +927,5 @@ body:not(.map) .fab{display:none!important}
 #pinSheet .acts button.sel{background:var(--ch);color:#fff}
 #pinSheet .pch{margin:14px 0 6px;font-size:15px}
 #pinSheet .cin{display:flex;gap:8px;margin-top:8px}#pinSheet .cin input{flex:1;min-height:44px;border-radius:22px;border:0;background:var(--mist);color:var(--tx);padding:0 14px}
+.tally{display:flex;gap:10px;margin:10px 0 4px}.tally span{flex:1;text-align:center;padding:12px 8px;border-radius:14px;background:var(--mist);font-weight:800;font-size:15px}.tally .tu{color:#007A4D}.tally .td{color:#E03C31}
+#pinSheet .acts button.sel{background:#007A4D;color:#fff}

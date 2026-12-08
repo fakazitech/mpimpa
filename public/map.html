@@ -421,9 +421,10 @@ function popup(p, label) {
     if (r === 'copied') toast('Link copied.');
   } });
   const comBtn = h('button', { text: '💬 ' + tr('Comment'), onclick: () => { map.closePopup(); openPinSheet(p); setTimeout(() => { const i = document.querySelector('#pinCom input'); if (i) i.focus(); }, 300); } });
+  const tally = h('div', { class: 'tally' }, h('span', { class: 'tu', text: '👍 ' + (p.confirms || 0) + ' ' + tr('True') }), h('span', { class: 'td', text: '👎 ' + (p.gone || 0) + ' ' + tr('Not true') }));
   if (p.mine) {
     if (p.note) box.append(h('div', { class: 'm', text: p.note }));
-    box.append(h('div', { class: 'm', text: 'Your report' }), h('div', { class: 'acts' },
+    box.append(tally, h('div', { class: 'm', text: tr('Your report') + '. ' + tr('Neighbours vote on it; you cannot vote on your own.') }), h('div', { class: 'acts' },
       h('button', { class: 'sel', text: tr('Edit'), onclick: () => { map.closePopup(); lastPin = { id: p.id, cat: p.category }; openDetail(p); } }), comBtn, shareBtn,
       h('button', { class: 'danger', text: tr('Remove'), onclick: async () => { if (!confirm(tr('Remove this report?'))) return; try { await api('DELETE', '/pins/' + p.id); map.closePopup(); load(); toast('Report removed.'); } catch (_) { toast('Too late to remove it. Edit it instead, or ask a moderator.'); } } })));
     return box;
@@ -433,7 +434,7 @@ function popup(p, label) {
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
   }) });
   if (p.note) box.append(h('div', { class: 'm', text: p.note }));
-  box.append(h('div', { class: 'acts' }, act('confirm', '👍 ' + tr('True')), act('gone', '👎 ' + tr('Not true')), comBtn, shareBtn,
+  box.append(h('div', { class: 'acts' }, act('confirm', '👍 ' + tr('True') + ' · ' + (p.confirms || 0)), act('gone', '👎 ' + tr('Not true') + ' · ' + (p.gone || 0)), comBtn, shareBtn,
     h('button', { class: 'danger', text: 'Report', onclick: gate(async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
