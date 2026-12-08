@@ -1,0 +1,15 @@
+{
+  "name": "siza-mobile",
+  "private": true,
+  "version": "0.18.41",
+  "scripts": { "sync": "cap sync", "android": "cap open android", "ios": "cap open ios" },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/push-notifications": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": { "@capacitor/assets": "^3.0.5", "@capacitor/cli": "^6.1.2" }
+}
