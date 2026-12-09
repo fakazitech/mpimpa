@@ -187,7 +187,7 @@
     <h3 id="fdT">Community feed</h3>
     <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div>
     <div class="fchips">
-    <div class="frow"><select id="fdScopeSel" aria-label="Area"></select>
+    <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
     <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
       <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="hot">Trending</option><option value="top">Top</option></select></div>
@@ -1462,7 +1462,7 @@ function openFeed(tab) {
   const ob = document.querySelector('.offbar'); if (ob) ob.remove();
   drawScope(); openSheet('feedSheet'); renderFeed();
 }
-function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Around you')) + ' · ' + radiusKm + ' km'; }
+function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
   $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
   $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
@@ -1564,17 +1564,24 @@ async function drawTrends(box) {
 const PROVKM = { GP: 70, WC: 260, EC: 300, KZN: 260, FS: 220, NC: 420, NW: 220, LP: 260, MP: 190 };
 function drawScope() {
   const sel = $('#fdScopeSel'); sel.replaceChildren();
-  sel.append(new Option(tr('Around you') + ' · ' + radiusKm + ' km', ''));
+  sel.append(new Option(tr('Near me'), ''));
   PROV.forEach(([c, n]) => sel.append(new Option(n, c)));
   sel.append(new Option(tr('All South Africa'), 'ZA')); sel.append(new Option(tr('Choose a town…'), 'town'));
   sel.value = fdScope ? fdScope.code : '';
+  drawDist();
 }
+function drawDist() { // distance only matters for "Near me"; provinces and towns have their own fixed area
+  const d = $('#fdDist'); d.replaceChildren(); d.hidden = !!fdScope;
+  [...new Set([2, 5, 10, 15, 25, 40, 90, 150, 300, radiusKm])].sort((a, b) => a - b).forEach(k => d.append(new Option(tr('Within') + ' ' + k + ' km', String(k))));
+  d.value = String(radiusKm);
+}
+$('#fdDist').onchange = e => { setRad(+e.target.value); aroundKey = ''; loadAround(); renderFeed(); };
 $('#fdScopeSel').onchange = e => {
   const v = e.target.value;
   if (v === 'town') { closeSheets(); renderGo(); openSheet('goSheet'); toast('Pick a town or tap the map, then open the feed again.'); return; }
   if (!v) fdScope = null; else if (v === 'ZA') fdScope = { code: 'ZA', name: tr('All South Africa'), lat: -29, lng: 25, km: 1600 };
   else { const [c, n, la, ln] = PROV.find(x => x[0] === v); fdScope = { code: c, name: n, lat: la, lng: ln, km: PROVKM[c] || 250 }; }
-  renderFeed();
+  drawDist(); renderFeed();
 };
 $('#fdSortSel').onchange = renderFeed;
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
