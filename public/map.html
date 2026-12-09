@@ -544,8 +544,8 @@ $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if 
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
-function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); }
-function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); }
+function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); if (window.pillVis) pillVis(); }
+function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); if (window.pillVis) pillVis(); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
 
 const PROV = [['GP', 'Gauteng', -26.2, 28.1, 9], ['WC', 'Western Cape', -33.5, 20.5, 8], ['EC', 'Eastern Cape', -32.5, 26.5, 8], ['KZN', 'KwaZulu-Natal', -29.0, 30.9, 8],
@@ -851,8 +851,9 @@ $('#tX').onclick = leaveTravel;
 (function () { // minimise the bottom alerts card to a small pill, tap the pill to bring it back
   const card = $('#tcard'), row = $('#tcard .row'), pill = h('button', { type: 'button', id: 'tPill', hidden: true, 'aria-label': 'Show alerts card' }), mn = h('button', { type: 'button', class: 'x tmin', id: 'tMin', 'aria-label': 'Hide this card', text: '⌄' });
   const sync = () => { pill.textContent = '🔔 ' + ($('#tT').textContent || 'Alerts'); };
-  mn.onclick = e => { e.stopPropagation(); sync(); card.classList.add('min'); pill.hidden = false; card.classList.remove('rad-open'); };
-  pill.onclick = () => { card.classList.remove('min'); pill.hidden = true; };
+  window.pillVis = () => { pill.hidden = !card.classList.contains('min') || SHEETS.some(x => !$('#' + x).hidden); };
+  mn.onclick = e => { e.stopPropagation(); sync(); card.classList.add('min'); card.classList.remove('rad-open'); pillVis(); };
+  pill.onclick = () => { card.classList.remove('min'); pillVis(); };
   row.append(mn); document.body.append(pill);
   new MutationObserver(() => { if (!pill.hidden) sync(); }).observe($('#tT'), { childList: true, characterData: true, subtree: true });
 })();
@@ -1520,8 +1521,8 @@ function feedCard(p) {
     stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
     h('div', { class: 'fact' },
-      p.mine ? h('span', { class: 'fmine', text: tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '✓ ' + tr('Still there'), onclick: () => fdVote(p, 'confirm') }),
-      p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '✕ ' + tr('Not there'), onclick: () => fdVote(p, 'gone') }),
+      p.mine ? h('span', { class: 'fmine', text: tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '👍 ' + tr('True'), onclick: () => fdVote(p, 'confirm') }),
+      p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '👎 ' + tr('Not true'), onclick: () => fdVote(p, 'gone') }),
       h('button', { type: 'button', class: 'fol', text: getFollow()[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'), onclick: e => { const f = getFollow(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; setFollow(f); e.target.textContent = f[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'); } }),
       h('button', { type: 'button', text: '💬 ' + p.comments, onclick: () => { cm.hidden = !cm.hidden; if (!cm.hidden) loadComments(p, cm); } }),
       p.mine ? '' : h('button', { type: 'button', class: 'rep', text: tr('Report'), onclick: async () => { try { await api('POST', '/pins/' + p.id + '/flag'); toast('Thanks. A moderator will look at it.'); } catch (_) { requireJoin(); } } })),

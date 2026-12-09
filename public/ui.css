@@ -940,3 +940,9 @@ body:not(.map) .fab{display:none!important}
 #tPill{position:fixed;z-index:1200;left:12px;bottom:calc(var(--dockh,60px) + 12px);max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:22px;background:#262b33;color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0005}
 #tPill[hidden]{display:none}
 #tcard .rad #tRadV{display:none}#tcard .rad input[type=range]{flex:1;min-width:0}#tRadN{width:58px;flex:none;margin-left:10px;-moz-appearance:textfield}#tRadN::-webkit-outer-spin-button,#tRadN::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* build 074: feed chips wrap onto two tidy rows instead of hiding off-screen */
+#feedSheet .fchips{flex-wrap:wrap;overflow:visible;margin:0 0 8px;padding:0}
+#feedSheet .fchips select{max-width:calc(50% - 3px)!important;flex:1 1 auto!important;min-width:0}
+#feedSheet .fscroll{max-height:calc(100dvh - 360px)!important}
+#fdStage{max-width:100%!important;flex:1 1 100%!important}
