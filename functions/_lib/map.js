@@ -287,7 +287,22 @@ const hav = (a, b, c, d) => { const r = x => x * Math.PI / 180, k = Math.sin(r(c
 
 async function feed(request, env, H, me) {
   await ensureMedia(env); await ensureNote(env); await ensureComments(env);
-  const u = new URL(request.url), bx = areaBox(u); if (!bx) return H.fail('bad_area');
+  const u = new URL(request.url);
+  const ids = (u.searchParams.get('ids') || '').split(',').filter(i => UUID.test(i)).slice(0, 30);
+  if (ids.length) { // "Following" tab: the reports this phone follows, wherever they are
+    const { results } = await env.DB.prepare(
+      'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.stage, p.stage_ts, p.created_at, p.expires_at, ' +
+      '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, ' +
+      '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
+      '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
+      "(SELECT COUNT(*) FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok') AS cc, " +
+      '(SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
+      "FROM map_pins p WHERE p.status = 'active' AND p.id IN (" + ids.map(() => '?').join(',') + ') ORDER BY p.created_at DESC'
+    ).bind(me.id, ...ids).all();
+    const posts = results.map(p => ({ ...shape(p, me), comments: p.cc || 0, live: p.expires_at > Date.now() }));
+    return H.json({ posts, total: posts.length, now: Date.now() });
+  }
+  const bx = areaBox(u); if (!bx) return H.fail('bad_area');
   const cat = u.searchParams.get('cat'), top = u.searchParams.get('sort') === 'top';
   if (cat && !TTL_H[cat]) return H.fail('invalid');
   const since = Date.now() - periodMs(u);

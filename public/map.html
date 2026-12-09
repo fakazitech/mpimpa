@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=079"></script>
-<link rel="stylesheet" href="ui.css?v=079">
+<script src="theme.js?v=080"></script>
+<link rel="stylesheet" href="ui.css?v=080">
 </head>
 <body class="map">
 <div id="wrap">
@@ -106,7 +106,7 @@
   <div class="sheet" id="sheet" hidden>
     <h3>Report</h3>
     <div class="seg2"><button type="button" class="on" aria-pressed="true">Map alert</button><a href="./#report">Private tip</a></div>
-    <div class="where"><span id="whereT">At your location</span><button type="button" id="whereBtn">Somewhere else</button></div>
+    <div class="where"><span class="wpin">📍</span><div class="wl"><small id="whereK">Reporting at</small><b id="whereT">Finding your location…</b></div><button type="button" id="whereBtn">Somewhere else</button></div>
     <div id="pickBox" hidden>
       <input type="search" id="rq" placeholder="Search a street or place, or move the map" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
       <div class="scroll" id="rqList" hidden></div>
@@ -185,14 +185,14 @@
 
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
-    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
+    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button><button type="button" id="fdTabFol">🔔 Following</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
     <div class="fsum" id="fdSum"></div>
     <div class="fchips col" id="fdChips">
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
     <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
       <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="hot">Trending</option><option value="top">Top</option></select></div>
-    <div class="frow"><select id="fdStage" aria-label="Status"><option value="open">Open</option><option value="">All statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="follow">Following</option></select></div>
+    <div class="frow"><select id="fdStage" aria-label="Status"><option value="open">Open</option><option value="">All statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
     </div>
     <div class="scroll fscroll" id="fdBody"></div>
     <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
@@ -251,8 +251,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=079"></script>
-<script src="ui.js?v=079"></script>
+<script src="i18n.js?v=080"></script>
+<script src="ui.js?v=080"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -657,15 +657,18 @@ const POP = ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria (Tshwane)', 'Gqebe
 let geoT = 0, geoQ = '';
 async function geoSearch(q) {
   if (q.length < 3 || q === geoQ) return; geoQ = q;
+  const box = $('#plist'), note = t => { box.querySelectorAll('.note').forEach(n => n.remove()); box.append(h('p', { class: 'note', text: tr(t) })); };
+  note('Searching…');
   try {
     const r = await fetch('/api/geo?q=' + encodeURIComponent(q), { credentials: 'omit', referrerPolicy: 'no-referrer' });
-    if (!r.ok || $('#placeQ').value.trim().toLowerCase() !== q) return;
-    const box = $('#plist'), list = (await r.json()).places || [];
-    if (!list.length) { box.querySelectorAll('.note').forEach(n => { n.textContent = 'No match. Try a bigger town nearby or the province name.'; }); return; }
+    if ($('#placeQ').value.trim().toLowerCase() !== q) return;
+    if (!r.ok) { geoQ = ''; return note('Address search is unavailable right now. Pick a town or province above.'); }
+    const list = (await r.json()).places || [];
     box.querySelectorAll('.note').forEach(n => n.remove());
+    if (!list.length) return note('No more matches. Try the suburb or the nearest town.');
     box.append(h('h4', { text: 'Addresses and places' }));
     list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => choose({ lat: x.la, lng: x.ln, name: x.n }) }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
-  } catch (_) {}
+  } catch (_) { if ($('#placeQ').value.trim().toLowerCase() === q) { geoQ = ''; note('Address search is unavailable right now. Pick a town or province above.'); } }
 }
 let provView = null;
 function renderProv(code) {
@@ -1143,17 +1146,35 @@ function renderChips() {
   if (!focus && !showMore) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { showMore = true; renderChips(); } }, h('span', { class: 'wem big plain', text: '➕' }), tr('More')));
   if (!focus) c.append(h('button', { class: 'mchip more', type: 'button', onclick: () => { cat = 'hazard'; pending = { other: true }; tapReport('hazard', true); } }, h('span', { class: 'wem big plain', text: '💬' }), tr('Something else')));
 }
+let whereT = 0, whereSeq = 0;
+function updWhere() {
+  if (!$('#sheet') || $('#sheet').hidden) return;
+  clearTimeout(whereT);
+  const el = $('#whereT'), at = (!pickMode && here) ? { lat: here.lat, lng: here.lng } : (pickMode ? spot() : null);
+  $('#whereK').textContent = tr(pickMode ? 'Reporting at the circle' : 'Reporting at your location');
+  if (!at) { el.textContent = tr('Finding your location…'); return; }
+  el.textContent = tr('Finding address…'); el.classList.add('dim');
+  const my = ++whereSeq;
+  whereT = setTimeout(async () => {
+    let nm = '';
+    try { const r = await fetch('/api/geo?lat=' + at.lat.toFixed(4) + '&lng=' + at.lng.toFixed(4), { credentials: 'omit', referrerPolicy: 'no-referrer' }); const d = r.ok ? await r.json() : null; nm = d && d.name || ''; } catch (_) {}
+    if (my !== whereSeq) return;
+    el.classList.remove('dim'); el.textContent = nm || tr('Near ') + at.lat.toFixed(4) + ', ' + at.lng.toFixed(4);
+  }, 350);
+}
 function setPick(on) {
   pickMode = on; $('#pickBox').hidden = !on; $('#cross').style.display = on ? 'block' : 'none';
-  $('#whereT').textContent = tr(on ? 'Move the map to the spot' : 'At your location'); $('#whereBtn').textContent = tr(on ? 'Use my location' : 'Somewhere else');
+  $('#whereBtn').textContent = tr(on ? 'Use my location' : 'Somewhere else');
   if (on) { if (map.getZoom() < 16) map.setZoom(16); } else if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 16));
+  updWhere();
 }
+map.on('moveend', () => { if (pickMode) updWhere(); });
 $('#whereBtn').onclick = () => setPick(!pickMode);
 function openReport(f) {
   focus = f && FOCUS[f] || null; showMore = false; showErr('#serr', ''); $('#driveNote').hidden = !driving; renderChips();
   $('#after').hidden = true; closeSheets(); $('#tools').hidden = true; $('#hs').hidden = true; $('#menuBtn').hidden = true; $('#locBtn').hidden = true; $('#sheet').hidden = false; $('#fab').hidden = true;
   pickMode = false; setPick(false);
-  if (!here) locate(p => { if (!pickMode) map.setView([p.lat, p.lng], 16); }, () => setPick(true));
+  if (!here) locate(p => { if (!pickMode) { map.setView([p.lat, p.lng], 16); updWhere(); } }, () => setPick(true));
 }
 function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#hs').hidden = false; $('#menuBtn').hidden = false; $('#locBtn').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 let postFocus = null;
@@ -1163,13 +1184,18 @@ let rqT = 0;
 $('#rq').oninput = () => {
   clearTimeout(rqT); const q = $('#rq').value.trim(), box = $('#rqList');
   if (q.length < 3) { box.hidden = true; return; }
+  const note = t => { box.replaceChildren(h('p', { class: 'note', text: tr(t) })); box.hidden = false; };
+  note('Searching…');
   rqT = setTimeout(async () => {
     try {
-      const r = await fetch('/api/geo?q=' + encodeURIComponent(q), { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
-      const list = (await r.json()).places || []; box.replaceChildren(); box.hidden = !list.length;
-      list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => { box.hidden = true; $('#rq').value = x.n.split(',')[0]; map.setView([x.la, x.ln], 18); toast('Check the circle sits on the right block, then place the pin.'); } }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
-    } catch (_) {}
-  }, 450);
+      const r = await fetch('/api/geo?q=' + encodeURIComponent(q), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if ($('#rq').value.trim() !== q) return;
+      if (!r.ok) return note('Search is unavailable right now. Move the map to the spot instead.');
+      const list = (await r.json()).places || []; if (!list.length) return note('No match. Try the street and suburb, or move the map.');
+      box.replaceChildren();
+      list.forEach(x => box.append(h('button', { class: 'prow', type: 'button', onclick: () => { box.hidden = true; $('#rq').value = ''; map.setView([x.la, x.ln], 18); updWhere(); toast('Check the circle sits on the right block, then tap a category.'); } }, h('b', { text: x.n.split(',')[0] }), h('small', { text: x.n.split(',').slice(1).join(',').trim() }))));
+    } catch (_) { note('Search is unavailable right now. Move the map to the spot instead.'); }
+  }, 350);
 };
 
 /* ---------- photos and voice notes on a report ---------- */
@@ -1465,19 +1491,21 @@ function openFeed(tab) {
 }
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
-  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
+  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
   $('#fdT').textContent = tr('Community feed'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
-  try { fdTab === 'feed' ? await drawFeed(box) : await drawTrends(box); }
+  try { fdTab === 'trends' ? await drawTrends(box) : await drawFeed(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
-  const cat = $('#fdCat').value, sg = $('#fdStage').value, d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value + (sg && sg !== 'follow' ? '&st=' + sg : ''));
-  if (sg === 'follow') { const f = getFollow(); d.posts = d.posts.filter(p => f[p.id]); }
+  const fol = fdTab === 'fol', cat = $('#fdCat').value, sg = $('#fdStage').value;
+  let d;
+  if (fol) { const ids = Object.keys(getFollow()); d = ids.length ? await api('GET', '/feed?ids=' + ids.join(',')) : { posts: [] }; $('#fdSum').textContent = d.posts.length + ' ' + tr('followed reports'); }
+  else d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value + (sg ? '&st=' + sg : ''));
   box.replaceChildren();
-  if (sg !== 'follow') { try { const o = await offAlerts(); o.forEach(a => box.append(offCard(a))); } catch (_) {} }
-  if (!d.posts.length) { box.append(h('p', { class: 'note', text: sg === 'follow' ? tr('You are not following any reports here. Tap Follow on a report to get updates.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
+  if (!fol) { try { const o = await offAlerts(); o.forEach(a => box.append(offCard(a))); } catch (_) {} }
+  if (!d.posts.length) { box.append(h('p', { class: 'note', text: fol ? tr('You are not following any reports yet. Tap 🔔 Follow on a report and it will appear here, wherever it is, with its latest status.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
   const PAGE = 12; let n = 0;
   const more = h('button', { type: 'button', class: 'fmore' });
   const next = () => { d.posts.slice(n, n + PAGE).forEach(p => more.before(feedCard(p))); n += PAGE; if (n >= d.posts.length) more.remove(); else more.textContent = tr('Show more') + ' (' + (d.posts.length - n) + ')'; };
@@ -1571,7 +1599,8 @@ function drawScope() {
   sel.value = fdScope ? fdScope.code : '';
   drawDist();
 }
-function fdSummary() { // one line that always says what you are looking at, whether the filters are open or not
+function fdSummary() {
+  if (fdTab === 'fol') return; // one line that always says what you are looking at, whether the filters are open or not
   const g = id => { const e = $('#' + id); return e && !e.hidden && e.selectedOptions[0] ? e.selectedOptions[0].textContent : ''; };
   const parts = [g('fdScopeSel'), g('fdDist'), g('fdDays'), g('fdCat') !== tr('All types') ? g('fdCat') : '', g('fdStage')].filter(Boolean);
   $('#fdSum').textContent = parts.join(' · ');
@@ -1593,6 +1622,7 @@ $('#fdScopeSel').onchange = e => {
 $('#fdSortSel').onchange = renderFeed;
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
+$('#fdTabFol').onclick = () => { fdTab = 'fol'; renderFeed(); };
 $('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed; $('#fdStage').onchange = renderFeed;
 function runAct() {
   const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends)(?::(\w+))?$/);

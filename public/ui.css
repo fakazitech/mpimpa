@@ -974,3 +974,18 @@ body:not(.map) .fab{display:none!important}
 #feedSheet .fsum{font-size:12.5px;color:var(--mut);margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #feedSheet .fchips.col{display:none}
 #feedSheet .fscroll{max-height:calc(100dvh - 300px)!important}
+
+/* build 080: three tabs + compact filter button */
+#feedSheet .fbar .ftabs{max-width:none;gap:5px}
+#feedSheet .ftabs button{padding:0 13px}
+@media (max-width:420px){#feedSheet .filtbtn span{display:none}#feedSheet .filtbtn{padding:0 12px}}
+
+/* build 080 report address card */
+.where{background:var(--mist);border-radius:14px;padding:10px 12px;gap:10px;align-items:center}
+.where .wpin{font-size:20px}.where .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.where .wl small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.where .wl b{font-size:15px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.where .wl b.dim{color:var(--mut);font-weight:500}
+.where button{background:var(--bg,#fff);border:1px solid var(--ln,#d8dde3);flex:none}
+#rqList .note{padding:10px 4px;margin:0}
+.where .wl b{white-space:normal;line-height:1.25}.where .wl small{white-space:nowrap}
+#feedSheet .ftabs button{white-space:nowrap}
