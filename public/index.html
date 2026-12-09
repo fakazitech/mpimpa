@@ -315,7 +315,7 @@ function setName() {
 function view(name) {
   document.body.dataset.view = name;
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
-  MP.setActive(name === 'home' ? 'home' : name === 'incident' ? 'report' : 'support');
+  MP.setActive(name === 'home' ? 'home' : (name === 'incident' || name === 'report') ? 'report' : 'support');
   if (name === 'weather') forecast();
   setName();
   window.scrollTo(0, 0);
