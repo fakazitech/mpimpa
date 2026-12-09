@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=078"></script>
-<link rel="stylesheet" href="ui.css?v=078">
+<script src="theme.js?v=079"></script>
+<link rel="stylesheet" href="ui.css?v=079">
 </head>
 <body class="map">
 <div id="wrap">
@@ -251,8 +251,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=078"></script>
-<script src="ui.js?v=078"></script>
+<script src="i18n.js?v=079"></script>
+<script src="ui.js?v=079"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1522,8 +1522,8 @@ function feedCard(p) {
     stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
     h('div', { class: 'fact' },
-      p.mine ? h('span', { class: 'fmine', text: tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '👍 ' + tr('True'), onclick: () => fdVote(p, 'confirm') }),
-      p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '👎 ' + tr('Not true'), onclick: () => fdVote(p, 'gone') }),
+      p.mine ? h('span', { class: 'fmine', text: '👍 ' + (p.confirms || 0) + '  👎 ' + (p.gone || 0) + '  · ' + tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '👍 ' + tr('True') + ' ' + (p.confirms || 0), onclick: () => fdVote(p, 'confirm') }),
+      p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '👎 ' + tr('Not true') + ' ' + (p.gone || 0), onclick: () => fdVote(p, 'gone') }),
       h('button', { type: 'button', class: 'fol', text: getFollow()[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'), onclick: e => { const f = getFollow(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; setFollow(f); e.target.textContent = f[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'); } }),
       h('button', { type: 'button', text: '💬 ' + p.comments, onclick: () => { cm.hidden = !cm.hidden; if (!cm.hidden) loadComments(p, cm); } }),
       p.mine ? '' : h('button', { type: 'button', class: 'rep', text: tr('Report'), onclick: async () => { try { await api('POST', '/pins/' + p.id + '/flag'); toast('Thanks. A moderator will look at it.'); } catch (_) { requireJoin(); } } })),
