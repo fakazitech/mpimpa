@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=077"></script>
-<link rel="stylesheet" href="ui.css?v=077">
+<script src="theme.js?v=078"></script>
+<link rel="stylesheet" href="ui.css?v=078">
 </head>
 <body class="map">
 <div id="wrap">
@@ -185,8 +185,9 @@
 
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
-    <div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div>
-    <div class="fchips">
+    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
+    <div class="fsum" id="fdSum"></div>
+    <div class="fchips col" id="fdChips">
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
     <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
@@ -250,8 +251,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=077"></script>
-<script src="ui.js?v=077"></script>
+<script src="i18n.js?v=078"></script>
+<script src="ui.js?v=078"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1465,7 +1466,7 @@ function openFeed(tab) {
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
   $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends');
-  $('#fdT').textContent = fdTab === 'feed' ? tr('Community feed') : tr('Trends'); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
+  $('#fdT').textContent = tr('Community feed'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
   try { fdTab === 'feed' ? await drawFeed(box) : await drawTrends(box); }
@@ -1516,7 +1517,7 @@ function feedCard(p) {
   const cm = h('div', { class: 'fcom', hidden: true });
   const meter = h('span', { class: 'fmeter' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '✓ ' + tr('Confirmed by') + ' ' + p.confirms : (p.confirms ? p.confirms + ' ' + tr('confirm') : tr('Not yet confirmed')) });
   card.append(
-    h('div', { class: 'fhead' }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('ended')) })), meter),
+    h('div', { class: 'fhead' }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('Expired')) })), meter),
     p.note ? h('p', { class: 'fnote', text: p.note }) : '',
     stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
@@ -1570,6 +1571,12 @@ function drawScope() {
   sel.value = fdScope ? fdScope.code : '';
   drawDist();
 }
+function fdSummary() { // one line that always says what you are looking at, whether the filters are open or not
+  const g = id => { const e = $('#' + id); return e && !e.hidden && e.selectedOptions[0] ? e.selectedOptions[0].textContent : ''; };
+  const parts = [g('fdScopeSel'), g('fdDist'), g('fdDays'), g('fdCat') !== tr('All types') ? g('fdCat') : '', g('fdStage')].filter(Boolean);
+  $('#fdSum').textContent = parts.join(' · ');
+}
+$('#fdFiltBtn').onclick = () => { const c = $('#fdChips'), o = c.classList.toggle('col') === false; $('#fdFiltBtn').setAttribute('aria-expanded', String(o)); $('#fdFiltBtn').classList.toggle('open', o); };
 function drawDist() { // distance only matters for "Near me"; provinces and towns have their own fixed area
   const d = $('#fdDist'); d.replaceChildren(); d.hidden = !!fdScope;
   [...new Set([2, 5, 10, 15, 25, 40, 90, 150, 300, radiusKm])].sort((a, b) => a - b).forEach(k => d.append(new Option(tr('Within') + ' ' + k + ' km', String(k))));

@@ -965,3 +965,12 @@ body:not(.map) .fab{display:none!important}
 .cards.c4 .card{border-left:0!important;border:1px solid var(--line)!important;box-shadow:0 2px 10px #30363b10!important;gap:6px!important}
 .cards.c4 .card .ci{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;margin-bottom:6px;background:color-mix(in srgb,var(--k) 14%,transparent)}
 .dock button{padding:0!important}
+
+/* build 078: minimisable feed filters */
+#feedSheet .fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+#feedSheet .fbar .ftabs{margin:0;flex:none}
+#feedSheet .filtbtn{flex:none;min-height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--mist);color:var(--tx);font-weight:700;font-size:13px}
+#feedSheet .filtbtn i{font-style:normal;display:inline-block;transition:transform .2s}#feedSheet .filtbtn.open i{transform:rotate(180deg)}
+#feedSheet .fsum{font-size:12.5px;color:var(--mut);margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feedSheet .fchips.col{display:none}
+#feedSheet .fscroll{max-height:calc(100dvh - 300px)!important}

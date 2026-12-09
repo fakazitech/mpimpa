@@ -303,7 +303,7 @@ async function feed(request, env, H, me) {
   ).bind(...[me.id, since, bx.s, bx.n, bx.w, bx.e].concat(cat ? [cat] : [])).all();
   let posts = results.filter(p => hav(bx.la, bx.ln, p.lat, p.lng) <= bx.km).map(p => ({ ...shape(p, me), comments: p.cc || 0, live: p.expires_at > Date.now() }));
   const st = u.searchParams.get('st');
-  if (st === 'open') posts = posts.filter(p => p.stage !== 'resolved');
+  if (st === 'open') posts = posts.filter(p => p.stage !== 'resolved' && p.expires_at > Date.now());
   else if (STAGES.includes(st)) posts = posts.filter(p => p.stage === st);
   if (top) posts.sort((a, b) => (b.confirms - b.gone) - (a.confirms - a.gone) || b.created_at - a.created_at);
   else if (u.searchParams.get('sort') === 'hot') { const sc = p => (p.confirms - p.gone + 2 * p.comments + 1) / Math.pow((Date.now() - p.created_at) / HOUR + 2, 1.3); posts.sort((a, b) => sc(b) - sc(a)); }
