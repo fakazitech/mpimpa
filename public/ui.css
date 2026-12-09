@@ -929,3 +929,14 @@ body:not(.map) .fab{display:none!important}
 #pinSheet .cin{display:flex;gap:8px;margin-top:8px}#pinSheet .cin input{flex:1;min-height:44px;border-radius:22px;border:0;background:var(--mist);color:var(--tx);padding:0 14px}
 .tally{display:flex;gap:10px;margin:10px 0 4px}.tally span{flex:1;text-align:center;padding:12px 8px;border-radius:14px;background:var(--mist);font-weight:800;font-size:15px}.tally .tu{color:#007A4D}.tally .td{color:#E03C31}
 #pinSheet .acts button.sel{background:#007A4D;color:#fff}
+
+/* build 072: free distance */
+#tRadN{width:64px;min-height:36px;margin-left:8px;border:0;border-radius:10px;background:var(--mist);color:var(--tx);font-weight:800;font-size:15px;text-align:center}
+.rad .ku{font-size:13px;color:var(--mut);margin-left:4px}
+
+/* build 072: minimise the alerts card */
+#tcard.min{display:none!important}
+#tcard .tmin{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--mist);color:var(--tx);font-size:22px;line-height:1;font-weight:700}
+#tPill{position:fixed;z-index:1200;left:12px;bottom:calc(var(--dockh,60px) + 12px);max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:22px;background:#262b33;color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0005}
+#tPill[hidden]{display:none}
+#tcard .rad #tRadV{display:none}#tcard .rad input[type=range]{flex:1;min-width:0}#tRadN{width:58px;flex:none;margin-left:10px;-moz-appearance:textfield}#tRadN::-webkit-outer-spin-button,#tRadN::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

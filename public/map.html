@@ -57,7 +57,7 @@
     <div class="pchips" id="pchips"></div>
     <div class="more">
       <h4>Alert radius</h4>
-      <label class="rad"><input type="range" id="radius" min="0" max="2" step="1" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
+      <label class="rad"><input type="range" id="radius" min="0" max="100" step="1" aria-label="Alert radius in kilometres"><b id="radV"></b></label>
       <p class="note">Alerts within this distance of you count as "near you". Home and Work are shortcuts saved on this phone only. Tap one to check the way there.</p>
       <h4>Recent</h4><div id="recent"></div>
       <h4>Quick links</h4>
@@ -74,7 +74,7 @@
   <div class="tcard" id="tcard" hidden>
     <div class="row"><span class="ok" id="tOk"></span><div><b id="tT">Checking your route…</b><small id="tS"></small></div><button class="x" id="tX" type="button" aria-label="Close travel card" data-ico="close" data-size="16"></button></div>
     <button class="btn tnav" id="tNav" type="button" hidden>Start navigation</button>
-    <label class="rad"><span class="rl">Radius</span><input type="range" id="tRad" min="0" max="2" step="1" aria-label="Alert radius in kilometres"><b id="tRadV"></b></label>
+    <label class="rad"><span class="rl">Radius</span><input type="range" id="tRad" min="0" max="100" step="1" aria-label="Alert radius in kilometres"><b id="tRadV"></b><input type="number" id="tRadN" min="1" max="1000" inputmode="numeric" aria-label="Exact distance in km"><span class="ku">km</span></label>
     <div id="tNear" hidden><h4><span>Nearby support</span></h4><button class="near" id="tNearBtn" type="button"><span class="ne" id="tNearE"></span><span><b id="tNearN" style="font-size:15px"></b><small id="tNearD"></small></span></button></div>
     <div class="go"><button class="btn" id="tGo" type="button">Start navigation</button><button class="btn sec" id="tDrive" type="button">Drive mode</button></div>
     <p class="note" id="tNote">Navigation opens Google Maps. Drive mode keeps warning you about hazards ahead.</p>
@@ -540,7 +540,7 @@ function locate(cb, bad) {
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
     () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
-$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = 0; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
+$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = vOf(15); if ($('#tRadN')) $('#tRadN').value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
@@ -778,8 +778,11 @@ async function launchArea() {
 /* ---------- safe travel: pick a destination, see alerts on the way, open turn-by-turn in Google Maps ---------- */
 let dest = null, destMk = null, destLn = null;
 // alerts are only loaded for the screen you are looking at, so fetch the radius around you and the corridor to a destination as well
-const RADS = [15, 40, 90], radLbl = k => k >= 90 ? '90+ km' : k + ' km';
-let extra = new Map(), radiusKm = RADS.reduce((a, k) => Math.abs(k - (+store.get('mp_radius_v2') || 15)) < Math.abs(a - (+store.get('mp_radius_v2') || 15)) ? k : a, 15);
+// any distance from 1 to 1000 km: slider is logarithmic (fine control near you, wide reach far out), snaps gently to 15/40/90, or type an exact number
+const RADS = [15, 40, 90], RMAX = 1000, radLbl = k => k + ' km', LN = Math.log(300);
+const kmOf = v => { let k = Math.max(1, Math.round(Math.exp(LN * v / 100))); const n = RADS.find(r => Math.abs(r - k) <= Math.max(1, r * 0.06)); return n || k; };
+const vOf = k => Math.max(0, Math.min(100, Math.round(100 * Math.log(Math.max(1, k)) / LN)));
+let extra = new Map(), radiusKm = Math.max(1, Math.min(RMAX, Math.round(+store.get('mp_radius_v2') || 15)));
 let areaCtr = null; // an area the person chose (province, town or a tapped spot). Alerts and the radius are measured from here, not from where the phone is.
 const anchor = () => { if (areaCtr) return areaCtr; if (here) return here; const c = map.getCenter(); return { lat: c.lat, lng: c.lng }; };
 const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); return [...m.values()]; };
@@ -845,6 +848,14 @@ function updateTravel() {
   $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Tap Choose destination to search a place. Drive mode keeps warning you about hazards ahead.');
 }
 $('#tX').onclick = leaveTravel;
+(function () { // minimise the bottom alerts card to a small pill, tap the pill to bring it back
+  const card = $('#tcard'), row = $('#tcard .row'), pill = h('button', { type: 'button', id: 'tPill', hidden: true, 'aria-label': 'Show alerts card' }), mn = h('button', { type: 'button', class: 'x tmin', id: 'tMin', 'aria-label': 'Hide this card', text: '⌄' });
+  const sync = () => { pill.textContent = '🔔 ' + ($('#tT').textContent || 'Alerts'); };
+  mn.onclick = e => { e.stopPropagation(); sync(); card.classList.add('min'); pill.hidden = false; card.classList.remove('rad-open'); };
+  pill.onclick = () => { card.classList.remove('min'); pill.hidden = true; };
+  row.append(mn); document.body.append(pill);
+  new MutationObserver(() => { if (!pill.hidden) sync(); }).observe($('#tT'), { childList: true, characterData: true, subtree: true });
+})();
 
 const rg = $('#radius'); $('#radV').textContent = radiusKm + ' km';
 const rg2 = $('#tRad');
@@ -859,10 +870,11 @@ function showRadius(fit) {
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
-function setRad(v) { radiusKm = +v; rg.value = rg2.value = RADS.indexOf(radiusKm); const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; store.set('mp_radius_v2', String(radiusKm)); showRadius(true); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
+function setRad(v, keepNum) { radiusKm = Math.max(1, Math.min(RMAX, Math.round(+v) || 15)); rg.value = rg2.value = vOf(radiusKm); if (!keepNum && $('#tRadN')) $('#tRadN').value = radiusKm; const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; store.set('mp_radius_v2', String(radiusKm)); showRadius(true); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
 let radT = 0;
-[rg, rg2].forEach(r => { r.oninput = () => { setRad(RADS[+r.value]); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
-rg.value = rg2.value = RADS.indexOf(radiusKm); $('#tRadV').textContent = radLbl(radiusKm); $('#radV').textContent = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = radLbl(radiusKm);
+if ($('#tRadN')) { $('#tRadN').onchange = () => { setRad($('#tRadN').value); aroundKey = ''; loadAround(); }; $('#tRadN').oninput = () => { const v = +$('#tRadN').value; if (v >= 1 && v <= RMAX) { setRad(v, true); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 500); } }; }
+[rg, rg2].forEach(r => { r.oninput = () => { setRad(kmOf(+r.value)); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
+rg.value = rg2.value = vOf(radiusKm); if ($('#tRadN')) $('#tRadN').value = radiusKm; $('#tRadV').textContent = radLbl(radiusKm); $('#radV').textContent = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = radLbl(radiusKm);
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
   if (!dest) return $('#searchPill').click();
