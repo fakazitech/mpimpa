@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js"></script>
-<link rel="stylesheet" href="ui.css">
+<script src="theme.js?v=077"></script>
+<link rel="stylesheet" href="ui.css?v=077">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -187,8 +187,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js"></script>
-<script src="ui.js"></script>
+<script src="i18n.js?v=077"></script>
+<script src="ui.js?v=077"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -315,7 +315,7 @@ function setName() {
 function view(name) {
   document.body.dataset.view = name;
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
-  MP.setActive(name === 'home' ? 'home' : (name === 'incident' || name === 'report') ? 'report' : 'support');
+  MP.setActive(name === 'home' ? 'home' : (name === 'incident' || name === 'report') ? 'report' : name === 'weather' ? 'weather' : 'support');
   if (name === 'weather') forecast();
   setName();
   window.scrollTo(0, 0);
@@ -574,8 +574,8 @@ let heroN = null, heroWx = '';
 function heroDraw() {
   let nick = ''; try { nick = localStorage.getItem('mp_nick') || ''; } catch (_) {}
   $('#hi').textContent = nick ? 'Howzit, ' + nick : 'Howzit';
-  $('#homeStat').textContent = heroN == null ? t('homeH') : heroN === 0 ? MPI.tr('All quiet near you') : heroN + ' ' + MPI.tr(heroN === 1 ? 'alert near you' : 'alerts near you');
-  $('#homeLine').textContent = heroWx || t('homeSub');
+  $('#homeStat').textContent = heroN == null ? MPI.tr('Welcome to Siza') : heroN === 0 ? MPI.tr('All quiet near you') : heroN + ' ' + MPI.tr(heroN === 1 ? 'alert near you' : 'alerts near you');
+  $('#homeLine').textContent = heroWx || (heroN == null ? MPI.tr('Open the map once to see alerts near you.') : t('homeSub'));
   $('#tcA').textContent = heroN == null ? '' : heroN === 0 ? MPI.tr('All quiet') : heroN + ' ' + MPI.tr('nearby');
 }
 async function weatherCard() {
