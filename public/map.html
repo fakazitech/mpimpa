@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=092"></script>
-<link rel="stylesheet" href="ui.css?v=092">
+<script src="theme.js?v=093"></script>
+<link rel="stylesheet" href="ui.css?v=093">
 </head>
 <body class="map">
 <div id="wrap">
@@ -222,6 +222,9 @@
   </div>
 
   <div class="sheet" id="laySheet" hidden>
+    <h3>Area risk</h3>
+    <label class="melb"><input type="checkbox" id="zonesTg"><span>Shade risky areas on the map</span></label>
+    <div class="legend" id="zoneLegend"></div>
     <h3>Places on the map</h3>
     <div class="allrow"><button type="button" id="poiAll">Show all</button><button type="button" id="poiNone">Hide all</button></div>
     <div class="mchips" id="poiChips"></div>
@@ -261,8 +264,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=092"></script>
-<script src="ui.js?v=092"></script>
+<script src="i18n.js?v=093"></script>
+<script src="ui.js?v=093"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -858,7 +861,7 @@ function updateTravel() {
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = !best;
   if (best) { $('#tNearE').textContent = SUPPORT_T[best.x.t]; $('#tNearN').textContent = best.x.n || best.x.t.replace(/_/g, ' '); $('#tNearD').textContent = best.d.toFixed(1) + ' km  •  ' + best.x.t.replace(/_/g, ' '); $('#tNearBtn').onclick = () => map.setView([best.x.la, best.x.ln], 17); }
-  $('#tGo').textContent = dest ? 'Start navigation' : 'Choose destination'; $('#tcard .row').classList.toggle('tap', hit.length > 0);
+  $('#tGo').textContent = dest ? 'Start navigation' : 'Choose destination';
   $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Tap Choose destination to search a place. Drive mode keeps warning you about hazards ahead.');
 }
 $('#tX').onclick = leaveTravel;
@@ -1760,10 +1763,10 @@ let meData = null, meTab = 0;
 function openMe(tab) { if (!token) return requireJoin(() => openMe(tab)); closeSheets(); openSheet('meSheet'); meTab = tab || 0; meLoad(); }
 async function meLoad() {
   try { meData = await api('GET', '/me'); } catch (_) { $('#meBody').replaceChildren(h('p', { class: 'note', text: tr('Could not load your profile.') })); return; }
-  const d = meData; $('#meName').textContent = d.pseudonym; $('#meLvl').textContent = 'Level ' + d.level + ' · ' + d.name + ' · ' + d.pts + ' pts';
+  const d = meData; $('#meName').textContent = d.pseudonym; $('#meLvl').textContent = d.name + ' (' + d.gloss + ') · level ' + d.level + ' of 3 · ' + d.pts + ' pts';
   $('#meAv').replaceWith(Object.assign(avEl(d.avatar, 56), { id: 'meAv' }));
   $('#meBar').style.width = d.next ? Math.max(4, Math.min(100, Math.round(100 * (d.pts - d.from) / (d.next - d.from)))) + '%' : '100%';
-  $('#meSub').textContent = d.next ? (d.next - d.pts) + ' pts to the next level' : 'Top level reached';
+  $('#meSub').textContent = d.next ? (d.next - d.pts) + ' pts to the next level' : 'Top level reached. Siyabonga!';
   const un = $('#meUn'); un.hidden = !d.unread; un.textContent = d.unread; meShow(meTab);
 }
 function meShow(i) {
@@ -1793,6 +1796,29 @@ function meShow(i) {
   }
 }
 [0, 1, 2].forEach(j => { $('#meT' + j).onclick = () => meShow(j); });
+
+// ---- Area risk shading: cells with 3+ reports of one kind in 30 days (6+ is darker)
+const ZG = { crime: ['Crime', '#E03C31'], accident: ['Accidents and traffic', '#F07F2B'], hazard: ['Road hazards, floods, potholes', '#7A3DB8'], emergency: ['Fires and outages', '#2F54EB'] };
+(function () {
+  const lg = $('#zoneLegend'); Object.values(ZG).forEach(([l, c]) => lg.append(h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '55;border-color:' + c }), h('span', { text: tr(l) })), h('div', { class: 'lgr dk' }, h('i', { style: 'background:' + c + 'AA;border-color:' + c }), h('span', { text: tr('Higher risk') }))));
+  lg.replaceChildren(...Object.values(ZG).map(([l, c]) => h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '40;border-color:' + c }), h('i', { style: 'background:' + c + 'A6;border-color:' + c }), h('span', { text: tr(l) }))), h('p', { class: 'note', text: tr('Light shade: 3 or more reports in the last 30 days. Dark shade: 6 or more. It shows where things keep happening, not where a crime will happen.') }));
+  let zl = L.layerGroup(), key = '', tm = 0, on = store.get('mp_zones') !== '0';
+  $('#zonesTg').checked = on;
+  async function draw() {
+    if (!on) { zl.remove(); return; } if (map.getZoom() < 11) { zl.clearLayers(); return; }
+    const c = map.getCenter(), b = map.getBounds(), km = Math.min(60, Math.max(5, Math.round(c.distanceTo(b.getNorthEast()) / 1000))), k = c.lat.toFixed(2) + c.lng.toFixed(2) + km;
+    if (k === key) return; key = k;
+    try {
+      const r = await fetch('/api/map/hotspots?lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3) + '&km=' + km, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
+      const d = await r.json(); zl.clearLayers();
+      d.cells.forEach(x => { const col = ZG[x.g][1]; L.rectangle([[x.s, x.w], [x.s + d.size, x.w + d.size]], { stroke: true, weight: x.hi ? 1.5 : .6, color: col, opacity: x.hi ? .7 : .35, fillColor: col, fillOpacity: x.hi ? .34 : .17, interactive: false }).addTo(zl); });
+      zl.addTo(map); zl.eachLayer(l => l.bringToBack && l.bringToBack());
+    } catch (_) {}
+  }
+  map.on('moveend', () => { clearTimeout(tm); tm = setTimeout(draw, 600); });
+  $('#zonesTg').onchange = e => { on = e.target.checked; store.set('mp_zones', on ? '1' : '0'); key = ''; if (!on) zl.remove(); draw(); };
+  setTimeout(draw, 1500);
+})();
 document.querySelector('.dock [data-pg=feed]')?.addEventListener('click', e => { e.preventDefault(); closeSheets(); openFeed('feed'); });
 document.querySelector('.dock [data-pg=map]')?.addEventListener('click', e => { e.preventDefault(); closeSheets(); });
 new MutationObserver(() => MP.setActive(document.querySelector('#feedSheet:not([hidden])') ? 'feed' : 'map')).observe(document.querySelector('#feedSheet'), { attributes: true, attributeFilter: ['hidden'] });

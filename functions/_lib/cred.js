@@ -1,6 +1,6 @@
 // Street cred: points from real activity, levels, avatars, leaderboard and the inbox. Pseudonymous: nothing here links to a person.
 export const AV = ['🦁', '🐘', '🦏', '🐆', '🦒', '🦓', '🐃', '🦅', '🐊', '🦛', '🐢', '🦉', '🐍', '🦔', '🐧', '🌵', '🔥', '⭐', '🏔️', '🌊'];
-const LEVELS = [[0, 'Newcomer'], [25, 'Neighbour'], [100, 'Lookout'], [300, 'Guardian'], [800, 'Street Champion'], [2000, 'Legend']];
+const LEVELS = [[0, 'Mfowethu', 'Neighbour'], [100, 'Umlindi', 'Watchman'], [500, 'Induna', 'Community leader']];
 const DAY = 86400000;
 let ready = false;
 async function ensure(env) {
@@ -11,7 +11,7 @@ async function ensure(env) {
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS inbox_user ON map_inbox(user_id, ts)').run();
   ready = true;
 }
-export const levelOf = pts => { let i = 0; LEVELS.forEach((l, j) => { if (pts >= l[0]) i = j; }); const nx = LEVELS[i + 1]; return { level: i + 1, name: LEVELS[i][1], from: LEVELS[i][0], next: nx ? nx[0] : null }; };
+export const levelOf = pts => { let i = 0; LEVELS.forEach((l, j) => { if (pts >= l[0]) i = j; }); const nx = LEVELS[i + 1]; return { level: i + 1, name: LEVELS[i][1], gloss: LEVELS[i][2], from: LEVELS[i][0], next: nx ? nx[0] : null }; };
 // 10 per report, 2 per "still there" received, 2 per comment, 1 per vote cast
 const AGG = "SELECT user_id, SUM(p) AS pts FROM (" +
   "SELECT user_id, 10 * COUNT(*) AS p FROM map_pins WHERE status != 'removed' AND created_at >= ?1 GROUP BY user_id UNION ALL " +

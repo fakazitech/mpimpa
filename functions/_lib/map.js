@@ -290,6 +290,28 @@ function areaBox(u) {
 const periodMs = u => { const d = num(u.searchParams.get('days')); return (isNaN(d) ? 7 : Math.min(30, Math.max(1, Math.round(d)))) * 24 * HOUR; };
 const hav = (a, b, c, d) => { const r = x => x * Math.PI / 180, k = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(k)); };
 
+
+// Area risk: the last 30 days of reports counted in ~550 m cells, per kind of problem. 3+ reports shades a cell, 6+ shades it darker.
+const HS_GROUP = { crime: ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response'], accident: ['crash', 'stalled', 'traffic'], hazard: ['pothole', 'hazard', 'flood', 'roadworks', 'lights_out', 'roadblock', 'animals'], emergency: ['fire', 'outage'] };
+async function hotspots(request, env, H) {
+  const u = new URL(request.url), b = areaBox(u); if (!b) return H.fail('bad_area');
+  const G = 0.005, sinceMs = Date.now() - 30 * 24 * HOUR, rows = [], cells = new Map(), of = {};
+  for (const [g, ks] of Object.entries(HS_GROUP)) ks.forEach(k => { of[k] = g; });
+  const r = (await env.DB.prepare("SELECT category, lat, lng FROM map_pins WHERE status != 'removed' AND created_at >= ?1 AND lat BETWEEN ?2 AND ?3 AND lng BETWEEN ?4 AND ?5 LIMIT 20000").bind(sinceMs, b.s, b.n, b.w, b.e).all()).results || [];
+  for (const p of r) {
+    const g = of[p.category]; if (!g) continue;
+    const ci = Math.floor((p.lat + 90) / G), cj = Math.floor((p.lng + 180) / G), k = ci + ':' + cj, c = cells.get(k) || { ci, cj };
+    c[g] = (c[g] || 0) + 1; cells.set(k, c);
+  }
+  for (const c of cells.values()) {
+    let best = null, n = 0;
+    for (const g of Object.keys(HS_GROUP)) if ((c[g] || 0) >= 3 && c[g] > n) { best = g; n = c[g]; }
+    if (best) rows.push({ s: +(c.ci * G - 90).toFixed(4), w: +(c.cj * G - 180).toFixed(4), g: best, n, hi: n >= 6 });
+  }
+  rows.sort((x, y) => y.n - x.n);
+  return H.json({ size: G, cells: rows.slice(0, 400) });
+}
+
 async function feed(request, env, H, me) {
   await ensureMedia(env); await ensureNote(env); await ensureComments(env);
   const u = new URL(request.url);
@@ -419,6 +441,7 @@ export async function handleMap(request, env, path, H, wu) {
   if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
+  if (path === '/hotspots' && m === 'GET') return hotspots(request, env, H);
   if (path === '/pins/status' && m === 'GET') return pinStatus(request, env, H);
   if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
   if (path === '/stats' && m === 'GET') return stats(request, env, H);
