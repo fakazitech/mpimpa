@@ -1058,3 +1058,8 @@ body:not(.map) .fab{display:none!important}
 .hc .hcv{gap:5px}.hc .hcv button{padding:0 9px;font-size:12.5px}
 .hc .hcv button.fol{width:auto;padding:0 11px;font-size:12.5px;opacity:1;margin-left:auto;font-weight:700}
 .hc .hcv button.fol.on{color:#8a6100}
+
+/* build 091 focus ring on a report opened from a card */
+.fpin{pointer-events:none}.fpin i{position:absolute;inset:6px;border-radius:50%;background:#E03C3133;border:3px solid #E03C31;box-shadow:0 0 0 3px #fff}
+.fpin b{position:absolute;inset:0;border-radius:50%;border:3px solid #E03C31;animation:fpulse 1.6s ease-out infinite}
+@keyframes fpulse{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
