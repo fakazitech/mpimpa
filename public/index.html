@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=085"></script>
-<link rel="stylesheet" href="ui.css?v=085">
+<script src="theme.js?v=086"></script>
+<link rel="stylesheet" href="ui.css?v=086">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -38,9 +38,10 @@
       <p id="homeLine"></p>
       <a class="pill" href="#alerts" id="updates"><span data-i="viewUpdates"></span><span data-ico="chev" data-size="16"></span></a>
     </div>
-    <div class="acts2"><a class="bigrep" href="map.html#post" aria-label="Report an incident"><i>+</i><b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help"><i>SOS</i><b>Emergency</b></button></div>
+    <div class="acts2"><a class="bigrep" href="map.html#post"><span>+</span> <b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help">SOS</button></div>
     <div class="sec-h" id="alerts"><h2 data-i="latest"></h2><a href="map.html" data-i="seeAll"></a></div>
-    <div id="alertList"></div>
+    <div class="hfeeds" id="hfTabs"><button type="button" class="on" data-k="0">Near me</button><button type="button" data-k="1">Trending</button><button type="button" data-k="2">Following</button></div>
+    <div class="hfs" id="hfs"><div class="hfp" id="alertList"></div><div class="hfp" id="hfHot"></div><div class="hfp" id="hfFol"></div></div>
     <div class="cards c4">
       <a class="card k1" href="map.html#alerts"><span class="ci" data-ico="signal" data-size="28"></span><b data-i="tAlerts"></b><small id="tcA"></small></a>
       <a class="card k2" href="map.html#travel"><span class="ci" data-ico="car" data-size="28"></span><b data-i="tTravel"></b><small id="tcT">Check your route</small></a>
@@ -187,8 +188,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=085"></script>
-<script src="ui.js?v=085"></script>
+<script src="i18n.js?v=086"></script>
+<script src="ui.js?v=086"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -533,13 +534,16 @@ function alertRow(p, c, sample) {
   a.append(i, w, ch); return a;
 }
 const STG0 = ['submitted', 'verified', 'acknowledged', 'in_progress', 'resolved'], STGN = { submitted: 'Submitted', verified: 'Verified', acknowledged: 'Acknowledged', in_progress: 'In progress', resolved: 'Resolved' };
-async function richAlerts(c) { // same card as the community feed: what, where, how long ago, status, votes
-  const r = await fetch('/api/map/feed?lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3) + '&km=15&days=7&sort=new&st=open', { credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!r.ok) return null; const ps = ((await r.json()).posts || []).slice(0, 3);
+async function richAlerts(c, mode) { // same card as the community feed: what, where, how long ago, status, votes
+  let q;
+  if (mode === 'fol') { let f = {}; try { f = JSON.parse(localStorage.getItem('mp_follow') || '{}'); } catch (_) {} const ids = Object.keys(f).slice(0, 30); if (!ids.length) return []; q = 'ids=' + ids.join(','); }
+  else { if (!c) return null; q = 'lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3) + '&km=15&days=' + (mode === 'hot' ? 7 : 7) + '&sort=' + (mode === 'hot' ? 'hot' : 'new') + '&st=open'; }
+  const r = await fetch('/api/map/feed?' + q, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!r.ok) return null; const ps = ((await r.json()).posts || []).slice(0, 5);
   return ps.map(p => {
     const [ic, label, hot] = AC[p.category] || ['warn', 'Alert'], i = STG0.indexOf(p.stage);
     const a = E('div', { class: 'hc' + (hot ? ' hot' : '') }), lk = E('a', { class: 'hcl', href: 'map.html#feed' });
-    const sm = E('small', { text: kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' + agoTxt(p.created_at) });
+    const sm = E('small', { text: (c ? kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' : '') + agoTxt(p.created_at) });
     const ai = E('span', { class: 'ai' }); ai.innerHTML = MP.ico(ic, 20);
     lk.append(E('div', { class: 'hch' }, ai, E('div', {}, E('b', { text: label }), sm), E('span', { class: 'hcm' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '\u2713 ' + MPI.tr('Confirmed') : (p.confirms ? p.confirms + ' ' + MPI.tr('confirm') : MPI.tr('Not yet confirmed')) })));
     if (p.note) lk.append(E('p', { class: 'hcn', text: p.note }));
@@ -557,7 +561,7 @@ async function richAlerts(c) { // same card as the community feed: what, where, 
       b.disabled = false; b.textContent = MPI.tr('Could not save') ;
     };
     if (p.mine) row.append(E('span', { class: 'fmine', text: '\uD83D\uDC4D ' + (p.confirms || 0) + '  \uD83D\uDC4E ' + (p.gone || 0) + '  \u00B7 ' + MPI.tr('Your report') }));
-    else row.append(bt('yes' + (p.my_vote === 'confirm' ? ' on' : ''), '\uD83D\uDC4D ' + MPI.tr('True') + ' ' + (p.confirms || 0), e => vote('confirm', e.currentTarget)), bt('no' + (p.my_vote === 'gone' ? ' on' : ''), '\uD83D\uDC4E ' + MPI.tr('Not true') + ' ' + (p.gone || 0), e => vote('gone', e.currentTarget)));
+    else row.append(bt('yes' + (p.my_vote === 'confirm' ? ' on' : ''), '\uD83D\uDC4D ' + MPI.tr('Confirm') + ' ' + (p.confirms || 0), e => vote('confirm', e.currentTarget)), bt('no' + (p.my_vote === 'gone' ? ' on' : ''), '\uD83D\uDC4E ' + MPI.tr('Not there') + ' ' + (p.gone || 0), e => vote('gone', e.currentTarget)));
     const fb = bt('fol', fl()[p.id] ? '\uD83D\uDD14 ' + MPI.tr('Following') : '\uD83D\uDD14 ' + MPI.tr('Follow'), () => { const f = fl(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; try { localStorage.setItem('mp_follow', JSON.stringify(f)); } catch (_) {} fb.textContent = f[p.id] ? '\uD83D\uDD14 ' + MPI.tr('Following') : '\uD83D\uDD14 ' + MPI.tr('Follow'); });
     row.append(fb); a.append(row);
     fetch('/api/geo?lat=' + (Math.round(p.lat * 200) / 200).toFixed(3) + '&lng=' + (Math.round(p.lng * 200) / 200).toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(x => x.ok ? x.json() : null).then(d => { if (d && d.name) sm.textContent = d.name.split(',').pop().trim() + '  \u2022  ' + sm.textContent; }).catch(() => {});
@@ -565,7 +569,7 @@ async function richAlerts(c) { // same card as the community feed: what, where, 
   });
 }
 async function latestAlerts() {
-  const box = $('#alertList'); let c = null;
+  otherFeeds(); const box = $('#alertList'); let c = null;
   try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
   let list = [];
   if (c && isFinite(c.lat) && isFinite(c.lng)) {
@@ -576,13 +580,25 @@ async function latestAlerts() {
     } catch (_) {}
   }
   box.replaceChildren();
-  if (list.length) { heroN = list.length; heroDraw(); let rich = null; try { rich = await richAlerts(c); } catch (_) {} if (rich && rich.length) rich.forEach(x => box.append(x)); else list.forEach(p => box.append(alertRow(p, c, false))); return; }
+  if (list.length) { heroN = list.length; heroDraw(); let rich = null; try { rich = await richAlerts(c, 'new'); } catch (_) {} if (rich && rich.length) rich.forEach(x => box.append(x)); else list.forEach(p => box.append(alertRow(p, c, false))); return; }
   heroN = c ? 0 : null; heroDraw();
   const now = Date.now(), c0 = c || { lat: -26.2041, lng: 28.0473 };
   const demo = [['crash', 0.012, 0.008, 10], ['hazard', -0.006, 0.014, 42], ['roadworks', 0.02, -0.01, 180]].map(([k, dy, dx, m]) => ({ category: k, lat: c0.lat + dy, lng: c0.lng + dx, created_at: now - m * 60000 }));
   demo.forEach(p => box.append(alertRow(p, c, true)));
   const n = document.createElement('p'); n.className = 'note'; n.textContent = t(c ? 'noAlerts' : 'sampleAlerts'); box.append(n);
 }
+async function otherFeeds() {
+  let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
+  for (const [id, mode, empty] of [['hfHot', 'hot', 'Nothing trending near you yet.'], ['hfFol', 'fol', 'Tap Follow on a report and it will show here with its latest status.']]) {
+    const box = $('#' + id); let L = null; try { L = await richAlerts(c, mode); } catch (_) {}
+    box.replaceChildren(); if (L && L.length) L.forEach(x => box.append(x)); else { const n = document.createElement('p'); n.className = 'note'; n.textContent = L === null && mode !== 'fol' ? MPI.tr('Open the map once so Siza knows your area.') : MPI.tr(empty); box.append(n); }
+  }
+}
+(function () {
+  const sc = $('#hfs'), bs = [...document.querySelectorAll('#hfTabs button')];
+  bs.forEach(b => b.onclick = () => sc.scrollTo({ left: +b.dataset.k * sc.clientWidth, behavior: 'smooth' }));
+  sc.addEventListener('scroll', () => { const i = Math.round(sc.scrollLeft / sc.clientWidth); bs.forEach((b, j) => b.classList.toggle('on', i === j)); }, { passive: true });
+})();
 /* weather and air quality for the last area you looked at */
 const WX0 = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Thunderstorm'];
 const WX = c => { const r = WX0(c); return [r[0], MPI.tr(r[1])]; };
