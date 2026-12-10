@@ -1035,3 +1035,9 @@ body:not(.map) .fab{display:none!important}
 .hc .ai{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--bg,#fff);flex:none}
 .hc.hot .ai{background:#E03C3122;color:#E03C31}
 .hch small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.hcl{display:block;color:inherit;text-decoration:none}
+.hc .hcv{flex-wrap:wrap;gap:8px}
+.hc .hcv button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ln,#d8dde3);background:var(--bg,#fff);color:var(--tx);font-size:13.5px;font-weight:600}
+.hc .hcv button.on{border-color:#007A4D;color:#007A4D}.hc .hcv .fmine{font-size:13px}
+.hc .hch small{white-space:normal}

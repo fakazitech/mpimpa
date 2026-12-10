@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=084"></script>
-<link rel="stylesheet" href="ui.css?v=084">
+<script src="theme.js?v=085"></script>
+<link rel="stylesheet" href="ui.css?v=085">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -187,8 +187,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=084"></script>
-<script src="ui.js?v=084"></script>
+<script src="i18n.js?v=085"></script>
+<script src="ui.js?v=085"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -538,13 +538,28 @@ async function richAlerts(c) { // same card as the community feed: what, where, 
   if (!r.ok) return null; const ps = ((await r.json()).posts || []).slice(0, 3);
   return ps.map(p => {
     const [ic, label, hot] = AC[p.category] || ['warn', 'Alert'], i = STG0.indexOf(p.stage);
-    const a = E('a', { class: 'hc' + (hot ? ' hot' : ''), href: 'map.html#feed' });
+    const a = E('div', { class: 'hc' + (hot ? ' hot' : '') }), lk = E('a', { class: 'hcl', href: 'map.html#feed' });
     const sm = E('small', { text: kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' + agoTxt(p.created_at) });
     const ai = E('span', { class: 'ai' }); ai.innerHTML = MP.ico(ic, 20);
-    a.append(E('div', { class: 'hch' }, ai, E('div', {}, E('b', { text: label }), sm), E('span', { class: 'hcm' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '\u2713 ' + MPI.tr('Confirmed') : (p.confirms ? p.confirms + ' ' + MPI.tr('confirm') : MPI.tr('Not yet confirmed')) })));
-    if (p.note) a.append(E('p', { class: 'hcn', text: p.note }));
-    a.append(E('div', { class: 'stg s' + i }, E('div', { class: 'stgb' }, ...STG0.map((k, j) => E('i', { class: j <= i ? 'on' : '' }))), E('small', { text: MPI.tr(STGN[p.stage] || p.stage) })));
-    a.append(E('div', { class: 'hcv' }, E('span', { text: '\uD83D\uDC4D ' + (p.confirms || 0) }), E('span', { text: '\uD83D\uDC4E ' + (p.gone || 0) }), E('span', { text: '\uD83D\uDCAC ' + (p.comments || 0) })));
+    lk.append(E('div', { class: 'hch' }, ai, E('div', {}, E('b', { text: label }), sm), E('span', { class: 'hcm' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '\u2713 ' + MPI.tr('Confirmed') : (p.confirms ? p.confirms + ' ' + MPI.tr('confirm') : MPI.tr('Not yet confirmed')) })));
+    if (p.note) lk.append(E('p', { class: 'hcn', text: p.note }));
+    lk.append(E('div', { class: 'stg s' + i }, E('div', { class: 'stgb' }, ...STG0.map((k, j) => E('i', { class: j <= i ? 'on' : '' }))), E('small', { text: MPI.tr(STGN[p.stage] || p.stage) })));
+    a.append(lk);
+    const bt = (cls, txt, fn) => { const b = E('button', { type: 'button', class: cls, text: txt }); b.onclick = fn; return b; }, row = E('div', { class: 'hcv' });
+    const fl = () => { try { return JSON.parse(localStorage.getItem('mp_follow') || '{}'); } catch (_) { return {}; } };
+    const vote = async (v, b) => {
+      let tk = ''; try { tk = localStorage.getItem('mp_token') || ''; } catch (_) {}
+      if (!tk) { location.href = 'map.html#feed'; return; }
+      b.disabled = true;
+      try { const r = await fetch('/api/map/pins/' + p.id + '/vote', { method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { authorization: 'Bearer ' + tk, 'content-type': 'application/json' }, body: JSON.stringify({ v }) });
+        if (r.status === 401) { location.href = 'map.html#feed'; return; }
+        if (r.ok) { latestAlerts(); return; } } catch (_) {}
+      b.disabled = false; b.textContent = MPI.tr('Could not save') ;
+    };
+    if (p.mine) row.append(E('span', { class: 'fmine', text: '\uD83D\uDC4D ' + (p.confirms || 0) + '  \uD83D\uDC4E ' + (p.gone || 0) + '  \u00B7 ' + MPI.tr('Your report') }));
+    else row.append(bt('yes' + (p.my_vote === 'confirm' ? ' on' : ''), '\uD83D\uDC4D ' + MPI.tr('True') + ' ' + (p.confirms || 0), e => vote('confirm', e.currentTarget)), bt('no' + (p.my_vote === 'gone' ? ' on' : ''), '\uD83D\uDC4E ' + MPI.tr('Not true') + ' ' + (p.gone || 0), e => vote('gone', e.currentTarget)));
+    const fb = bt('fol', fl()[p.id] ? '\uD83D\uDD14 ' + MPI.tr('Following') : '\uD83D\uDD14 ' + MPI.tr('Follow'), () => { const f = fl(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; try { localStorage.setItem('mp_follow', JSON.stringify(f)); } catch (_) {} fb.textContent = f[p.id] ? '\uD83D\uDD14 ' + MPI.tr('Following') : '\uD83D\uDD14 ' + MPI.tr('Follow'); });
+    row.append(fb); a.append(row);
     fetch('/api/geo?lat=' + (Math.round(p.lat * 200) / 200).toFixed(3) + '&lng=' + (Math.round(p.lng * 200) / 200).toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(x => x.ok ? x.json() : null).then(d => { if (d && d.name) sm.textContent = d.name.split(',').pop().trim() + '  \u2022  ' + sm.textContent; }).catch(() => {});
     return a;
   });
