@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=086"></script>
-<link rel="stylesheet" href="ui.css?v=086">
+<script src="theme.js?v=087"></script>
+<link rel="stylesheet" href="ui.css?v=087">
 </head>
 <body class="map">
 <div id="wrap">
@@ -255,8 +255,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=086"></script>
-<script src="ui.js?v=086"></script>
+<script src="i18n.js?v=087"></script>
+<script src="ui.js?v=087"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -426,7 +426,7 @@ function popup(p, label) {
     if (r === 'copied') toast('Link copied.');
   } });
   const comBtn = h('button', { text: '💬 ' + tr('Comment'), onclick: () => { map.closePopup(); openPinSheet(p); setTimeout(() => { const i = document.querySelector('#pinCom input'); if (i) i.focus(); }, 300); } });
-  const tally = h('div', { class: 'tally' }, h('span', { class: 'tu', text: '👍 ' + (p.confirms || 0) + ' ' + tr('confirmed') }), h('span', { class: 'td', text: '👎 ' + (p.gone || 0) + ' ' + tr('say not there') }));
+  const tally = h('div', { class: 'tally' }, h('span', { class: 'tu', text: '👍 ' + (p.confirms || 0) + ' ' + tr('say still there') }), h('span', { class: 'td', text: '👎 ' + (p.gone || 0) + ' ' + tr('say not there') }));
   if (p.mine) {
     if (p.note) box.append(h('div', { class: 'm', text: p.note }));
     box.append(tally, h('div', { class: 'm', text: tr('Your report') + '. ' + tr('Neighbours vote on it; you cannot vote on your own.') }), h('div', { class: 'acts' },
@@ -439,7 +439,7 @@ function popup(p, label) {
     catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save that.'); }
   }) });
   if (p.note) box.append(h('div', { class: 'm', text: p.note }));
-  box.append(h('div', { class: 'acts' }, act('confirm', '👍 ' + tr('Confirm') + ' · ' + (p.confirms || 0)), act('gone', '👎 ' + tr('Not there') + ' · ' + (p.gone || 0)), comBtn, shareBtn,
+  box.append(h('div', { class: 'acts' }, act('confirm', '👍 ' + tr('Still there') + ' · ' + (p.confirms || 0)), act('gone', '👎 ' + tr('Not there') + ' · ' + (p.gone || 0)), comBtn, shareBtn,
     h('button', { class: 'danger', text: 'Report', onclick: gate(async () => {
       if (!confirm('Report this pin as false, abusive or naming a person?')) return;
       try { await api('POST', '/pins/' + p.id + '/flag'); map.closePopup(); load(); toast('Reported to moderators.'); } catch (_) { toast('Could not report.'); }
@@ -1586,7 +1586,7 @@ function feedCard(p) {
     stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
     h('div', { class: 'fact' },
-      p.mine ? h('span', { class: 'fmine', text: '👍 ' + (p.confirms || 0) + '  👎 ' + (p.gone || 0) + '  · ' + tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '👍 ' + tr('Confirm') + ' ' + (p.confirms || 0), onclick: () => fdVote(p, 'confirm') }),
+      p.mine ? h('span', { class: 'fmine', text: '👍 ' + (p.confirms || 0) + '  👎 ' + (p.gone || 0) + '  · ' + tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '👍 ' + tr('Still there') + ' ' + (p.confirms || 0), onclick: () => fdVote(p, 'confirm') }),
       p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '👎 ' + tr('Not there') + ' ' + (p.gone || 0), onclick: () => fdVote(p, 'gone') }),
       h('button', { type: 'button', class: 'fol', text: getFollow()[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'), onclick: e => { const f = getFollow(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; setFollow(f); e.target.textContent = f[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'); } }),
       h('button', { type: 'button', text: '📍 ' + tr('Map'), onclick: () => { closeSheets(); map.setView([p.lat, p.lng], 17); showAlertAt(p); } }),
