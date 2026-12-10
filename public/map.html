@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=080"></script>
-<link rel="stylesheet" href="ui.css?v=080">
+<script src="theme.js?v=081"></script>
+<link rel="stylesheet" href="ui.css?v=081">
 </head>
 <body class="map">
 <div id="wrap">
@@ -191,7 +191,7 @@
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
       <select id="fdDays" aria-label="Period"><option value="1">Today</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
     <div class="frow"><select id="fdCat" aria-label="Type"><option value="">All types</option></select>
-      <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="hot">Trending</option><option value="top">Top</option></select></div>
+      <select id="fdSortSel" aria-label="Order"><option value="new">Newest</option><option value="hot">Trending</option><option value="top">Top</option><option value="near">Nearest</option></select></div>
     <div class="frow"><select id="fdStage" aria-label="Status"><option value="open">Open</option><option value="">All statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
     </div>
     <div class="scroll fscroll" id="fdBody"></div>
@@ -251,8 +251,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=080"></script>
-<script src="ui.js?v=080"></script>
+<script src="i18n.js?v=081"></script>
+<script src="ui.js?v=081"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1483,10 +1483,12 @@ let fdTab = 'feed';
 const fdOpen = new Set();
 let fdScope = null; // {name,lat,lng,km}: a province or all of SA chosen in the feed; null = around you
 function fdQuery() { const b = fdScope || anchor(); return 'lat=' + b.lat.toFixed(3) + '&lng=' + b.lng.toFixed(3) + '&km=' + (fdScope ? fdScope.km : radiusKm) + '&days=' + $('#fdDays').value; }
+let feedInit = false;
 function openFeed(tab) {
   fdTab = tab || fdTab; const o = $('#fdCat'); if (o.options.length < 2) Object.keys(CATS).forEach(k => o.append(new Option(CATS[k][1], k)));
   $('#moreSheet') && ($('#moreSheet').hidden = true);
   const ob = document.querySelector('.offbar'); if (ob) ob.remove();
+  if (!feedInit) { feedInit = true; loadFd(); }
   drawScope(); openSheet('feedSheet'); renderFeed();
 }
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
@@ -1502,15 +1504,26 @@ async function drawFeed(box) {
   const fol = fdTab === 'fol', cat = $('#fdCat').value, sg = $('#fdStage').value;
   let d;
   if (fol) { const ids = Object.keys(getFollow()); d = ids.length ? await api('GET', '/feed?ids=' + ids.join(',')) : { posts: [] }; $('#fdSum').textContent = d.posts.length + ' ' + tr('followed reports'); }
-  else d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + $('#fdSortSel').value + (sg ? '&st=' + sg : ''));
+  else d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + ($('#fdSortSel').value === 'near' ? 'new' : $('#fdSortSel').value) + (sg ? '&st=' + sg : ''));
   box.replaceChildren();
+  if (!fol && $('#fdSortSel').value === 'near') { const b = anchor(); d.posts.sort((a, c) => dist(b.lat, b.lng, a.lat, a.lng) - dist(b.lat, b.lng, c.lat, c.lng)); }
+  if (fol) { const f = getFollow(); d.posts.forEach(x => { const o = f[x.id]; x.upd = !!o && (o.s !== x.stage || x.comments > o.c); }); d.posts.sort((a, c) => (c.upd | 0) - (a.upd | 0)); }
+  else fdSummary(d.posts.length);
   if (!fol) { try { const o = await offAlerts(); o.forEach(a => box.append(offCard(a))); } catch (_) {} }
-  if (!d.posts.length) { box.append(h('p', { class: 'note', text: fol ? tr('You are not following any reports yet. Tap 🔔 Follow on a report and it will appear here, wherever it is, with its latest status.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') })); return; }
+  if (!d.posts.length) {
+    const em = h('div', { class: 'fempty' }, h('p', { class: 'note', text: fol ? tr('You are not following any reports yet. Tap 🔔 Follow on a report and it will appear here, wherever it is, with its latest status.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') }));
+    if (!fol) {
+      if (!fdScope && radiusKm < 40) em.append(h('button', { type: 'button', class: 'btn', text: tr('Widen to 40 km'), onclick: () => { setRad(40); aroundKey = ''; loadAround(); drawDist(); renderFeed(); } }));
+      if ($('#fdDays').value !== '30') em.append(h('button', { type: 'button', class: 'btn ghost', text: tr('Look back 30 days'), onclick: () => { $('#fdDays').value = '30'; saveFd(); renderFeed(); } }));
+      em.append(h('button', { type: 'button', class: 'btn', text: '+ ' + tr('Be the first to report'), onclick: () => { closeSheets(); $('#fab').click(); } }));
+    }
+    box.append(em); return;
+  }
   const PAGE = 12; let n = 0;
   const more = h('button', { type: 'button', class: 'fmore' });
   const next = () => { d.posts.slice(n, n + PAGE).forEach(p => more.before(feedCard(p))); n += PAGE; if (n >= d.posts.length) more.remove(); else more.textContent = tr('Show more') + ' (' + (d.posts.length - n) + ')'; };
   box.append(more); next(); more.onclick = next;
-  followSeen(d.posts);
+  if (fol) followSeen(d.posts);
 }
 const OFFK = { weather: 'Weather warning', water: 'Water interruption', electricity: 'Electricity outage', road: 'Road closure', safety: 'Safety alert' };
 async function offAlerts() { const b = anchor(); return (await api('GET', '/alerts?lat=' + b.lat.toFixed(3) + '&lng=' + b.lng.toFixed(3))).alerts; }
@@ -1539,13 +1552,32 @@ async function checkFollows() { // ask the server what changed on followed repor
 }
 setTimeout(checkFollows, 6000);
 let fdSort = 'new';
+const PNC = {}; let pnQ = Promise.resolve();
+function placeName(p, el) { // name the spot from coordinates rounded to ~500 m, cached for the session
+  const la = Math.round(p.lat * 200) / 200, ln = Math.round(p.lng * 200) / 200, k = la + ',' + ln, put = n => { if (n && el.isConnected) el.textContent = n + '  •  ' + el.textContent; };
+  if (k in PNC) return put(PNC[k]);
+  pnQ = pnQ.then(async () => {
+    if (k in PNC) return put(PNC[k]);
+    try { const r = await fetch('/api/geo?lat=' + la.toFixed(3) + '&lng=' + ln.toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' }); const d = r.ok ? await r.json() : null; PNC[k] = d && d.name ? d.name.split(',').pop().trim() : ''; } catch (_) { PNC[k] = ''; }
+    put(PNC[k]); await new Promise(r => setTimeout(r, 250));
+  });
+}
+const FDK = ['fdCat', 'fdSortSel', 'fdStage', 'fdDays'];
+function saveFd() { try { localStorage.setItem('mp_fdf', JSON.stringify(Object.fromEntries(FDK.map(i => [i, $('#' + i).value])))); } catch (_) {} }
+function loadFd() { try { const o = JSON.parse(localStorage.getItem('mp_fdf') || '{}'); FDK.forEach(i => { const e = $('#' + i); if (o[i] != null && [...e.options].some(x => x.value === o[i])) e.value = o[i]; }); } catch (_) {} }
+setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden && fdTab !== 'trends') renderFeed(); }, 60000);
+(function () { // pull down at the top of the list to refresh
+  const b = $('#fdBody'); let y0 = null;
+  b.addEventListener('touchstart', e => { y0 = b.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  b.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 80) { toast(tr('Refreshing…')); renderFeed(); } y0 = null; }, { passive: true });
+})();
 function feedCard(p) {
   const base = anchor(), lab = (CATS[p.category] || [0, 'Alert'])[1], net = p.confirms;
   const card = h('div', { class: 'fcard' });
   const cm = h('div', { class: 'fcom', hidden: true });
   const meter = h('span', { class: 'fmeter' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '✓ ' + tr('Confirmed by') + ' ' + p.confirms : (p.confirms ? p.confirms + ' ' + tr('confirm') : tr('Not yet confirmed')) });
   card.append(
-    h('div', { class: 'fhead' }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('Expired')) })), meter),
+    h('div', { class: 'fhead tapx', role: 'button', tabindex: '0', onclick: () => openPinSheet(p) }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }, p.upd ? h('span', { class: 'updb', text: tr('Updated') }) : ''), h('small', { class: 'fsm', text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('Expired')) })), meter),
     p.note ? h('p', { class: 'fnote', text: p.note }) : '',
     stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
@@ -1553,10 +1585,12 @@ function feedCard(p) {
       p.mine ? h('span', { class: 'fmine', text: '👍 ' + (p.confirms || 0) + '  👎 ' + (p.gone || 0) + '  · ' + tr('Your report') }) : h('button', { type: 'button', class: 'yes' + (p.my_vote === 'confirm' ? ' on' : ''), text: '👍 ' + tr('True') + ' ' + (p.confirms || 0), onclick: () => fdVote(p, 'confirm') }),
       p.mine ? '' : h('button', { type: 'button', class: 'no' + (p.my_vote === 'gone' ? ' on' : ''), text: '👎 ' + tr('Not true') + ' ' + (p.gone || 0), onclick: () => fdVote(p, 'gone') }),
       h('button', { type: 'button', class: 'fol', text: getFollow()[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'), onclick: e => { const f = getFollow(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; setFollow(f); e.target.textContent = f[p.id] ? '🔔 ' + tr('Following') : '🔔 ' + tr('Follow'); } }),
+      h('button', { type: 'button', text: '📍 ' + tr('Map'), onclick: () => { closeSheets(); map.setView([p.lat, p.lng], 17); showAlertAt(p); } }),
       h('button', { type: 'button', text: '💬 ' + p.comments, onclick: () => { cm.hidden = !cm.hidden; if (!cm.hidden) loadComments(p, cm); } }),
       p.mine ? '' : h('button', { type: 'button', class: 'rep', text: tr('Report'), onclick: async () => { try { await api('POST', '/pins/' + p.id + '/flag'); toast('Thanks. A moderator will look at it.'); } catch (_) { requireJoin(); } } })),
     cm);
   if (fdOpen.has(p.id)) { cm.hidden = false; loadComments(p, cm); }
+  placeName(p, card.querySelector('.fsm'));
   return card;
 }
 function fdVote(p, v) { requireJoin(async () => { try { await api('POST', '/pins/' + p.id + '/vote', { v }); toast('Thanks. That helps your neighbours.'); renderFeed(); load(); } catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not save your vote.'); } }); }
@@ -1599,11 +1633,11 @@ function drawScope() {
   sel.value = fdScope ? fdScope.code : '';
   drawDist();
 }
-function fdSummary() {
+function fdSummary(n) {
   if (fdTab === 'fol') return; // one line that always says what you are looking at, whether the filters are open or not
   const g = id => { const e = $('#' + id); return e && !e.hidden && e.selectedOptions[0] ? e.selectedOptions[0].textContent : ''; };
   const parts = [g('fdScopeSel'), g('fdDist'), g('fdDays'), g('fdCat') !== tr('All types') ? g('fdCat') : '', g('fdStage')].filter(Boolean);
-  $('#fdSum').textContent = parts.join(' · ');
+  $('#fdSum').textContent = (n != null ? n + ' ' + tr(n === 1 ? 'report' : 'reports') + ' · ' : '') + parts.join(' · ');
 }
 $('#fdFiltBtn').onclick = () => { const c = $('#fdChips'), o = c.classList.toggle('col') === false; $('#fdFiltBtn').setAttribute('aria-expanded', String(o)); $('#fdFiltBtn').classList.toggle('open', o); };
 function drawDist() { // distance only matters for "Near me"; provinces and towns have their own fixed area
@@ -1619,11 +1653,11 @@ $('#fdScopeSel').onchange = e => {
   else { const [c, n, la, ln] = PROV.find(x => x[0] === v); fdScope = { code: c, name: n, lat: la, lng: ln, km: PROVKM[c] || 250 }; }
   drawDist(); renderFeed();
 };
-$('#fdSortSel').onchange = renderFeed;
+$('#fdSortSel').onchange = () => { saveFd(); renderFeed(); };
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
 $('#fdTabFol').onclick = () => { fdTab = 'fol'; renderFeed(); };
-$('#fdDays').onchange = renderFeed; $('#fdCat').onchange = renderFeed; $('#fdStage').onchange = renderFeed;
+$('#fdDays').onchange = () => { saveFd(); renderFeed(); }; $('#fdCat').onchange = () => { saveFd(); renderFeed(); }; $('#fdStage').onchange = () => { saveFd(); renderFeed(); };
 function runAct() {
   const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends)(?::(\w+))?$/);
   if (!m) return false;

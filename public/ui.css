@@ -989,3 +989,9 @@ body:not(.map) .fab{display:none!important}
 #rqList .note{padding:10px 4px;margin:0}
 .where .wl b{white-space:normal;line-height:1.25}.where .wl small{white-space:nowrap}
 #feedSheet .ftabs button{white-space:nowrap}
+
+/* build 081 */
+#feedSheet .fhead.tapx{cursor:pointer}
+.updb{margin-left:6px;background:var(--bl,#2F54EB);color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:2px 7px;vertical-align:middle;text-transform:uppercase;letter-spacing:.03em}
+.fempty{display:flex;flex-direction:column;gap:8px;padding:6px 0}.fempty .btn{width:100%}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--ln,#d8dde3)}
