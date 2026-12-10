@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=089"></script>
-<link rel="stylesheet" href="ui.css?v=089">
+<script src="theme.js?v=090"></script>
+<link rel="stylesheet" href="ui.css?v=090">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -188,8 +188,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=089"></script>
-<script src="ui.js?v=089"></script>
+<script src="i18n.js?v=090"></script>
+<script src="ui.js?v=090"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -542,7 +542,7 @@ async function richAlerts(c, mode) { // same card as the community feed: what, w
   if (!r.ok) return null; const ps = ((await r.json()).posts || []).slice(0, 5);
   return ps.map(p => {
     const [ic, label, hot] = AC[p.category] || ['warn', 'Alert'], i = STG0.indexOf(p.stage);
-    const a = E('div', { class: 'hc' + (hot ? ' hot' : '') }), lk = E('a', { class: 'hcl', href: 'map.html#feed' });
+    const a = E('div', { class: 'hc' + (hot ? ' hot' : '') }), lk = E('a', { class: 'hcl', href: 'map.html#pin:' + p.id });
     const sm = E('small', { text: (c ? kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' : '') + agoTxt(p.created_at) });
     const ai = E('span', { class: 'ai' }); ai.innerHTML = MP.ico(ic, 20);
     lk.append(E('div', { class: 'hch' }, ai, E('div', {}, E('b', { text: label }), sm), E('span', { class: 'hcm' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '\u2713 ' + MPI.tr('Confirmed') : (p.confirms ? p.confirms + ' ' + MPI.tr('confirm') : MPI.tr('Not yet confirmed')) })));
