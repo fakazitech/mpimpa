@@ -995,3 +995,14 @@ body:not(.map) .fab{display:none!important}
 .updb{margin-left:6px;background:var(--bl,#2F54EB);color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:2px 7px;vertical-align:middle;text-transform:uppercase;letter-spacing:.03em}
 .fempty{display:flex;flex-direction:column;gap:8px;padding:6px 0}.fempty .btn{width:100%}
 .btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--ln,#d8dde3)}
+/* build 082 calmer home */
+.hero2{min-height:0;padding:16px 18px}
+.hero2 h1{font-size:24px!important;line-height:1.12!important}
+.hero2 p{font-size:13px!important;margin:6px 0 12px;max-width:none}
+.hero2 .hi{font-size:13px}
+.hero2 .sw{width:34%;height:48px}
+.hero2 .pill{padding:8px 14px;font-size:13px}
+.acts2{gap:8px;margin:12px 0}
+.bigrep{min-height:46px;border-radius:23px;font-size:16px;box-shadow:0 3px 10px #007a4d44}
+.bigrep span{font-size:24px;margin-top:-2px}
+.bigsos{width:72px;min-height:46px;border-radius:23px;font-size:15px;box-shadow:0 3px 10px #e03c3144}
