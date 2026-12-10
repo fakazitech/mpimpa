@@ -1,6 +1,6 @@
 // Street cred: points from real activity, levels, avatars, leaderboard and the inbox. Pseudonymous: nothing here links to a person.
 export const AV = ['🦁', '🐘', '🦏', '🐆', '🦒', '🦓', '🐃', '🦅', '🐊', '🦛', '🐢', '🦉', '🐍', '🦔', '🐧', '🌵', '🔥', '⭐', '🏔️', '🌊'];
-const LEVELS = [[0, 'Mfowethu', 'Neighbour'], [100, 'Umlindi', 'Watchman'], [500, 'Induna', 'Community leader']];
+const LEVELS = [[0, 'Scout', 'Random reporter'], [100, 'iQhawe', 'Dedicated reporter'], [500, 'The Don', 'Community leader']];
 const DAY = 86400000;
 let ready = false;
 async function ensure(env) {
