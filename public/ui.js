@@ -1,8 +1,9 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.18.64', BUILD = '091', LEGAL = '2026-11-29';
+  const VERSION = '0.18.65', BUILD = '092', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/><path d="M20 20c0 1.6-2 2-5 2"/>',
     users: C(9, 8, 3.2) + C(17, 9, 2.6) + '<path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 14.2a4 4 0 0 1 5 3.8v1"/>',
     heart: '<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
@@ -118,15 +119,16 @@ window.MP = (() => {
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
         `<div class="mrow"><span class="mi">${ico('sun', 22)}</span><span data-i="thTheme">Appearance</span><span class="seg" id="thSeg"><button type="button" data-th="auto" data-i="thAuto">Auto</button><button type="button" data-th="light" data-i="thLight">Light</button><button type="button" data-th="dark" data-i="thDark">Dark</button></span></div>` +
         `<a class="mrow" href="map.html#trends"><span class="mi">${ico('map', 22)}</span><span data-i="dTrends">Trends</span></a>` +
+        `<a class="mrow" href="map.html#me"><span class="mi">${ico('user', 22)}</span><span>Profile and inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
         `<a class="mrow" href="./#support"><span class="mi">${ico('headset', 22)}</span><span data-i="dSupport">Support</span></a>` +
-        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Siza</span></button>` +
         `<a class="mrow" href="plans.html"><span class="mi">${ico('bag', 22)}</span><span data-i="lPlans">Plans and pricing</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
+        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Siza</span></button>` +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
     while (tmp.firstChild) document.body.append(tmp.firstChild);
     const open = id => { ['helpSheet', 'moreSheet'].forEach(x => { $('#' + x).hidden = x !== id; }); };
     const shut = () => { $('#helpSheet').hidden = true; $('#moreSheet').hidden = true; };
-    $('#moreBtn').onclick = () => open('moreSheet');
+    $('#moreBtn').onclick = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } }).catch(() => {}); } catch (_) {} };
     $('#moreClose').onclick = shut; $('#helpClose').onclick = shut;
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });

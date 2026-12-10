@@ -5,7 +5,9 @@ const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only
 const G = 0.0015;                                    // safety pins: grid size in degrees (~165 m), never a house
 const G_ROAD = 0.0005;                               // road hazards: ~55 m so a pothole or crash is on the right stretch of road
 const FINE = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'];
-const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 6, gbv_response: 3, hazard: 48, outage: 24, roadblock: 6, fire: 6, crash: 4, traffic: 2, pothole: 168, stalled: 3, animals: 4, flood: 12, roadworks: 72, lights_out: 4 };
+// How long a report stays on the map (hours), modelled on crowd-sourced traffic and safety apps: fast-moving things (traffic, crashes, stalled cars, animals) fade in hours;
+// crime and hazards last about a day; things that stay until fixed (potholes, roadworks) last a week. Each 'still there' extends it by half again, to at most double; three 'not there' votes hide it early.
+const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 4, gbv_response: 3, hazard: 24, outage: 12, roadblock: 6, fire: 6, crash: 3, traffic: 1, pothole: 168, stalled: 2, animals: 2, flood: 24, roadworks: 168, lights_out: 12 };
 const TAGS = ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called', 'lane_blocked', 'all_lanes', 'shoulder'];
 const A = ['Swift', 'Brave', 'Calm', 'Bright', 'Quiet', 'Kind', 'Steady', 'Sharp', 'Gentle', 'Bold', 'Wise', 'Keen'];
 const B = ['Impala', 'Kudu', 'Eagle', 'Baobab', 'Springbok', 'Heron', 'Gecko', 'Protea', 'Ibis', 'Mongoose', 'Sable', 'Oryx'];
@@ -244,6 +246,8 @@ async function votePin(request, env, H, me, id) {
     .bind(id, me.id, v, now).run();
   const t = await env.DB.prepare('SELECT SUM(vote = 1) AS c, SUM(vote = 0) AS g FROM map_votes WHERE pin_id = ?').bind(id).first();
   const c = t.c || 0, g = t.g || 0;
+  if (v === 1 && [1, 3, 10].includes(c)) await notify(env, p.user_id, 'vote', id, c === 1 ? 'A neighbour says your ' + p.category.replace(/_/g, ' ') + ' report is still there.' : c + ' neighbours say your ' + p.category.replace(/_/g, ' ') + ' report is still there.');
+  if (g >= 3 && g > c) await notify(env, p.user_id, 'vote', id, 'Your ' + p.category.replace(/_/g, ' ') + ' report was hidden after neighbours said it is not there.');
   if (g >= 3 && g > c) {
     await env.DB.prepare("UPDATE map_pins SET status = 'hidden' WHERE id = ?").bind(id).run();
   } else if (v === 1) { // "still there" keeps a live incident on the map a little longer, capped at 2x its normal life
@@ -265,6 +269,7 @@ async function flagPin(env, H, me, id) {
 }
 
 import { pushRoutes, notifyPin, notifyArea } from './push.js';
+import { credRoutes, notify } from './cred.js';
 import { scrub, aliasFor } from './text.js';
 
 /* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
@@ -391,6 +396,7 @@ async function addComment(request, env, H, me, pinId) {
   if (await overLimit(env, 'map_comments', 'ts', me.id, 12)) return H.fail('rate_limited', 429);
   const id = crypto.randomUUID();
   await env.DB.prepare('INSERT INTO map_comments (id, pin_id, user_id, text, ts) VALUES (?, ?, ?, ?, ?)').bind(id, pinId, me.id, text, Date.now()).run();
+  { const o = await env.DB.prepare('SELECT user_id, category FROM map_pins WHERE id = ?').bind(pinId).first(); if (o && o.user_id !== me.id) await notify(env, o.user_id, 'comment', pinId, 'New comment on your ' + o.category.replace(/_/g, ' ') + ' report: ' + text.slice(0, 80)); }
   return H.json({ ok: true, id });
 }
 async function commentAct(env, H, me, id, act) {
@@ -422,7 +428,7 @@ export async function handleMap(request, env, path, H, wu) {
   if (me.banned) return H.fail('banned', 403);
   let x;
   if (path.startsWith('/push/')) return (await pushRoutes(request, env, path, H)) || H.fail('not_found', 404);
-  if (path === '/me' && m === 'GET') return H.json({ pseudonym: me.pseudonym });
+  { const cr = await credRoutes(request, env, H, me, path, m); if (cr) return cr; }
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me, wu);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})$/))) { if (m === 'PATCH') return editPin(request, env, H, me, x[1]); if (m === 'DELETE') return undoPin(env, H, me, x[1]); }
@@ -487,6 +493,7 @@ export async function handleMapAdmin(request, env, sub, method, H) {
       await ensureNote(env);
       if (b.stage !== null && !['acknowledged', 'in_progress', 'resolved'].includes(b.stage)) return H.fail('invalid');
       await env.DB.prepare('UPDATE map_pins SET stage = ?, stage_ts = ? WHERE id = ?').bind(b.stage, b.stage ? Date.now() : null, x[1]).run();
+      if (b.stage) { const o = await env.DB.prepare('SELECT user_id, category FROM map_pins WHERE id = ?').bind(x[1]).first(); if (o) await notify(env, o.user_id, 'stage', x[1], 'Your ' + o.category.replace(/_/g, ' ') + ' report is now ' + ({ acknowledged: 'acknowledged', in_progress: 'being worked on', resolved: 'resolved' })[b.stage] + '.'); }
       return H.json({ ok: true });
     }
     if (!b || !['active', 'removed'].includes(b.status)) return H.fail('invalid');

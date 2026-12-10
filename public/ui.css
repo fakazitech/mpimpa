@@ -982,7 +982,7 @@ body:not(.map) .fab{display:none!important}
 
 /* build 080 report address card */
 .where{background:var(--mist);border-radius:14px;padding:10px 12px;gap:10px;align-items:center}
-.where .wpin{font-size:20px}.where .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.where .wicon{font-size:20px;flex:none}.where .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .where .wl small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 .where .wl b{font-size:15px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.where .wl b.dim{color:var(--mut);font-weight:500}
 .where button{background:var(--bg,#fff);border:1px solid var(--ln,#d8dde3);flex:none}
@@ -1063,3 +1063,34 @@ body:not(.map) .fab{display:none!important}
 .fpin{pointer-events:none}.fpin i{position:absolute;inset:6px;border-radius:50%;background:#E03C3133;border:3px solid #E03C31;box-shadow:0 0 0 3px #fff}
 .fpin b{position:absolute;inset:0;border-radius:50%;border:3px solid #E03C31;animation:fpulse 1.6s ease-out infinite}
 @keyframes fpulse{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
+
+/* build 092 profile, street cred, inbox */
+#meSheet{max-height:86vh;overflow:auto}#meSheet .x{position:absolute;top:12px;right:12px}
+.mehead{display:flex;gap:12px;align-items:center;margin-bottom:10px}.mehead h3{margin:0;font-size:20px}.mehead small{color:var(--mut);font-size:13px}
+.av{display:inline-grid;place-items:center;border-radius:50%;flex:none;color:#fff;box-shadow:0 0 0 2px var(--bg,#fff);line-height:1}
+.mehead .av{width:56px;height:56px}
+.mebar{height:8px;border-radius:99px;background:var(--mist);overflow:hidden}.mebar i{display:block;height:100%;background:linear-gradient(90deg,#007A4D,#FFB612,#E03C31);border-radius:99px;width:4%}
+.mesub{display:block;color:var(--mut);font-size:12.5px;margin:6px 0 10px}
+.metabs{margin:4px 0 12px}.metabs b,#meUn{background:#E03C31;color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:4px}
+.mestats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.mestats div{background:var(--mist);border-radius:14px;padding:10px 6px;text-align:center}.mestats b{display:block;font-size:20px}.mestats small{font-size:10.5px;color:var(--mut);line-height:1.2;display:block}
+.avgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}.avgrid button{aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:var(--mist);font-size:26px}.avgrid button.on{border-color:#007A4D;background:#007a4d1a}
+.avcols{display:flex;gap:10px;margin:6px 0 12px}.avcols button{width:30px;height:30px;border-radius:50%;border:3px solid var(--bg,#fff);box-shadow:0 0 0 1px var(--ln,#d8dde3)}.avcols button.on{box-shadow:0 0 0 3px #30363B}
+.melb{display:flex;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.lbr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px}.lbr.me{background:#007a4d18}.lbr .rk{width:22px;text-align:center;color:var(--mut)}.lbr:nth-child(-n+3) .rk{color:#C77A00}
+.lbr>div{flex:1;min-width:0}.lbr b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.lbr small{color:var(--mut);font-size:12px}.lbr .pt{font-weight:700;font-size:13.5px}
+.inr{display:block;width:100%;text-align:left;background:var(--mist);border:0;border-radius:14px;padding:10px 12px;margin-bottom:8px;color:var(--tx);font-size:14px;line-height:1.35}.inr.new{border-left:4px solid #007A4D}.inr small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.mbadge{margin-left:auto;background:#E03C31;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+
+/* build 092 delayed blink on map pins, calmer hero text */
+.wpin{animation:wblink 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes wblink{0%,70%,100%{filter:none;transform:none}82%{filter:brightness(1.25) drop-shadow(0 0 8px var(--c));transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.wpin{animation:none}}
+.hero2::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1b2a4073 0%,#1b2a4026 55%,transparent 80%);z-index:-1}
+.hero2 p{text-shadow:0 1px 12px #1b2a40cc}
+
+/* build 092 report card alignment, else options */
+.where{display:flex;flex-wrap:nowrap}.where .wl{flex:1;min-width:0}.where .wl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where #whereBtn{flex:none;white-space:nowrap;padding:0 14px;min-height:38px;font-size:13.5px;font-weight:600;border-radius:999px}
+.where .wl b{font-size:14.5px;line-height:1.25}
+#elseTxt{grid-column:1/-1;width:100%;border:1px solid var(--ln,#d8dde3);border-radius:14px;padding:10px 12px;font:inherit;background:var(--bg,#fff);color:var(--tx);resize:none}
+#pickBox{margin:8px 0}#rq{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--ln,#d8dde3);padding:0 14px;font:inherit}
