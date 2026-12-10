@@ -1041,3 +1041,16 @@ body:not(.map) .fab{display:none!important}
 .hfeeds button.on{background:var(--ch,#30363B);color:#fff;border-color:transparent}
 .hfs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;margin:0 -2px}.hfs::-webkit-scrollbar{display:none}
 .hfp{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;padding:0 2px;box-sizing:border-box}
+
+/* build 088 tidy home cards */
+.hfeeds{margin:0 0 8px}.hfeeds button{min-height:30px;padding:0 12px;font-size:13px}
+.hc{padding:10px 12px;margin-bottom:8px;border-radius:16px}
+.hc .ai{width:34px;height:34px;border-radius:11px}
+.hc .hch b{font-size:15px}.hc .hch small{font-size:12.5px}
+.hc .hcm{font-size:11.5px}
+.hc .hcn{margin:6px 0 0;font-size:13.5px}
+.hc .stg{margin-top:8px}
+.hc .hcv{flex-wrap:nowrap;gap:6px;margin-top:8px}
+.hc .hcv button{min-height:34px;padding:0 11px;font-size:13px;white-space:nowrap}
+.hc .hcv button.fol{margin-left:auto;padding:0;width:38px;flex:none;font-size:16px;opacity:.75}
+.hc .hcv button.fol.on{opacity:1;border-color:#FFB612;background:#FFB61222}

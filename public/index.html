@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=087"></script>
-<link rel="stylesheet" href="ui.css?v=087">
+<script src="theme.js?v=088"></script>
+<link rel="stylesheet" href="ui.css?v=088">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -188,8 +188,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=087"></script>
-<script src="ui.js?v=087"></script>
+<script src="i18n.js?v=088"></script>
+<script src="ui.js?v=088"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -562,7 +562,8 @@ async function richAlerts(c, mode) { // same card as the community feed: what, w
     };
     if (p.mine) row.append(E('span', { class: 'fmine', text: '\uD83D\uDC4D ' + (p.confirms || 0) + '  \uD83D\uDC4E ' + (p.gone || 0) + '  \u00B7 ' + MPI.tr('Your report') }));
     else row.append(bt('yes' + (p.my_vote === 'confirm' ? ' on' : ''), '\uD83D\uDC4D ' + MPI.tr('Still there') + ' ' + (p.confirms || 0), e => vote('confirm', e.currentTarget)), bt('no' + (p.my_vote === 'gone' ? ' on' : ''), '\uD83D\uDC4E ' + MPI.tr('Not there') + ' ' + (p.gone || 0), e => vote('gone', e.currentTarget)));
-    const fb = bt('fol', fl()[p.id] ? '\uD83D\uDD14 ' + MPI.tr('Following') : '\uD83D\uDD14 ' + MPI.tr('Follow'), () => { const f = fl(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; try { localStorage.setItem('mp_follow', JSON.stringify(f)); } catch (_) {} fb.textContent = f[p.id] ? '\uD83D\uDD14 ' + MPI.tr('Following') : '\uD83D\uDD14 ' + MPI.tr('Follow'); });
+    const fb = bt('fol' + (fl()[p.id] ? ' on' : ''), '\uD83D\uDD14', () => { const f = fl(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; try { localStorage.setItem('mp_follow', JSON.stringify(f)); } catch (_) {} fb.classList.toggle('on', !!f[p.id]); });
+    fb.setAttribute('aria-label', MPI.tr('Follow')); fb.title = MPI.tr('Follow');
     row.append(fb); a.append(row);
     fetch('/api/geo?lat=' + (Math.round(p.lat * 200) / 200).toFixed(3) + '&lng=' + (Math.round(p.lng * 200) / 200).toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(x => x.ok ? x.json() : null).then(d => { if (d && d.name) sm.textContent = d.name.split(',').pop().trim() + '  \u2022  ' + sm.textContent; }).catch(() => {});
     return a;
