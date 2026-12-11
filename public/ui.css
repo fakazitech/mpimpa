@@ -1118,3 +1118,12 @@ body:not(.map) .fab{display:none!important}
 #tcard .row>div:first-of-type{cursor:pointer}
 .tags[hidden]{display:none}
 .pbk{display:inline-flex;align-items:center;height:36px;padding:0 14px;margin:0 0 6px;border:0;border-radius:18px;background:var(--mist);color:var(--tx);font:700 15px inherit;cursor:pointer}.pbk[hidden]{display:none}
+/* build 098 home hero: readable text, profile chip */
+.hero2::before{background:linear-gradient(180deg,#14233acc 0%,#14233a99 50%,#14233a33 85%,transparent 100%)!important}
+.hero2 .sky{opacity:.7;filter:brightness(.7) saturate(.9)}
+.hero2 p{display:inline-block;background:#14233a73;padding:5px 11px;border-radius:10px;text-shadow:none!important;max-width:none!important;color:#fff}
+.hime{display:inline-flex;align-items:center;gap:10px;margin:0 0 8px;padding:4px 14px 4px 4px;border-radius:999px;background:#14233a73;color:#fff;text-decoration:none}
+.hime .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:#30363B;border:2px solid #ffffffaa;flex:none}
+.hime .hit{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.hime b{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.hime small{font-size:12.5px;font-weight:600;color:#FFD66B}

@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=097"></script>
-<link rel="stylesheet" href="ui.css?v=097">
+<script src="theme.js?v=098"></script>
+<link rel="stylesheet" href="ui.css?v=098">
 </head>
 <body class="map">
 <div id="wrap">
@@ -276,8 +276,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=097"></script>
-<script src="ui.js?v=097"></script>
+<script src="i18n.js?v=098"></script>
+<script src="ui.js?v=098"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1798,7 +1798,7 @@ $('#sosLoc').onclick = () => {
 
 // ---- Profile: street cred, avatar, leaderboard, inbox
 const AVS = ['🦁', '🐘', '🦏', '🐆', '🦒', '🦓', '🐃', '🦅', '🐊', '🦛', '🐢', '🦉', '🐍', '🦔', '🐧', '🌵', '🔥', '⭐', '🏔️', '🌊'], AVC = ['#007A4D', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#7A3DB8', '#F07F2B'];
-function avEl(av, px) { const [e, c] = (av || '').split('|'), s = h('span', { class: 'av', text: e || '🙂' }); s.style.cssText = 'width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * .55) + 'px;background:' + AVC[+c || 4]; return s; }
+function avEl(av, px) { const [e, c] = (av || '').split('|'), s = h('span', { class: 'av', text: e || '🙂' }); s.style.cssText = 'width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * .55) + 'px;background:' + AVC[c ? +c : (c === '0' ? 0 : 4)]; return s; }
 let meData = null, meTab = 0;
 function openMe(tab) { if (!token) return requireJoin(() => openMe(tab)); closeSheets(); openSheet('meSheet'); meTab = tab || 0; meLoad(); }
 async function meLoad() {
