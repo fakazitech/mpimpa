@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=100"></script>
-<link rel="stylesheet" href="ui.css?v=100">
+<script src="theme.js?v=101"></script>
+<link rel="stylesheet" href="ui.css?v=101">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -188,8 +188,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=100"></script>
-<script src="ui.js?v=100"></script>
+<script src="i18n.js?v=101"></script>
+<script src="ui.js?v=101"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -605,7 +605,8 @@ const WX0 = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cl
 const WX = c => { const r = WX0(c); return [r[0], MPI.tr(r[1])]; };
 const AQB = [[20, 'Good', '#007A4D', 'Air is clean. Enjoy being outside.'], [40, 'Fair', '#6FA82B', 'Fine for most people. Very sensitive people may notice it.'], [60, 'Moderate', '#FFB612', 'Sensitive people (asthma, heart or lung conditions, children, older adults) should go easy outdoors.'], [80, 'Poor', '#F07F2B', 'Cut back on hard exercise outside. Sensitive people should stay indoors where possible.'], [100, 'Very poor', '#E03C31', 'Avoid outdoor exercise. Keep windows closed and sensitive people indoors.'], [1e9, 'Extremely poor', '#8E1B3E', 'Stay indoors if you can and avoid any outdoor effort. Seek medical help if breathing is hard.']];
 const aqBand = v => AQB.find(b => v <= b[0]);
-const AQ = v => v == null ? '' : MPI.tr('Air quality') + ': ' + MPI.tr(aqBand(v)[1]);
+const AQE = ['🍃', '🌿', '🟡', '🟠', '🔴', '🟣'];
+const AQ = v => v == null ? '' : (AQE[AQB.indexOf(aqBand(v))] || '🍃') + ' ' + MPI.tr('Air quality') + ': ' + MPI.tr(aqBand(v)[1]);
 // guideline = WHO 24 h values (ug/m3) used to colour each pollutant; UV by WHO bands
 const POL = [['pm2_5', 'PM2.5', 15, 'fine dust'], ['pm10', 'PM10', 45, 'dust'], ['ozone', 'O₃', 100, 'ozone'], ['nitrogen_dioxide', 'NO₂', 25, 'traffic fumes'], ['sulphur_dioxide', 'SO₂', 40, 'industrial']];
 const E = (tag, a, ...k) => { const e = document.createElement(tag); for (const n in (a || {})) { if (n === 'text') e.textContent = a[n]; else e.setAttribute(n, a[n]); } k.forEach(c => c && e.append(c)); return e; };
