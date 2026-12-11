@@ -1164,3 +1164,7 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 .hlv{display:inline-flex;transition:transform .2s;transform:rotate(90deg)}
 .hlt.open .hlv{transform:rotate(-90deg)}
 #hfWrap[hidden]{display:none}
+.hlt{cursor:default}.hlt:disabled{color:inherit}
+#hfs:not(.all) .hfp>:nth-child(n+3){display:none}
+.hmore{display:block;margin:2px auto 14px;height:36px;padding:0 18px;border:0;border-radius:18px;background:var(--mist);color:var(--tx);font:700 14px inherit;cursor:pointer}
+.hmore[hidden]{display:none}
