@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const VERSION = '0.18.79', BUILD = '106', LEGAL = '2026-11-29';
+  const VERSION = '0.18.80', BUILD = '107', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -122,7 +122,6 @@ window.MP = (() => {
         `<a class="mrow" href="map.html#trends"><span class="mi">${ico('map', 22)}</span><span data-i="dTrends">Trends</span></a>` +
         `<a class="mrow" href="map.html#me"><span class="mi">${ico('user', 22)}</span><span>Profile and inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
         `<a class="mrow" href="./#support"><span class="mi">${ico('headset', 22)}</span><span data-i="dSupport">Support</span></a>` +
-        `<a class="mrow" href="plans.html"><span class="mi">${ico('bag', 22)}</span><span data-i="lPlans">Plans and pricing</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span></a>` +
         `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Siza</span></button>` +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
