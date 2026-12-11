@@ -1154,3 +1154,5 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 .th .tq{margin:6px 0 0;padding:8px 10px;border-radius:12px;background:var(--s1);font-size:13.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .th .tn{display:flex;gap:14px;margin-top:8px;font-size:13px;font-weight:600;color:var(--mut,#5b646b)}
 .th.room{background:var(--dk,#30363B);color:var(--dktx,#fff)}.th.room small,.th.room .tq{color:#d9dde0}.th.room .tq{background:#ffffff1c}
+#homeStat[role=link],#homeLine[role=link]{cursor:pointer}
+#homeStat::after{content:" ›";opacity:.7}

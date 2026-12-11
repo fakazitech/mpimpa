@@ -1,6 +1,6 @@
 /* Siza shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  const DONATE_URL = 'https://www.paypal.com/donate/?business=mxolis%40icloud.com&item_name=Support+Siza', VERSION = '0.18.82', BUILD = '109', LEGAL = '2026-11-29';
+  const DONATE_URL = 'https://www.paypal.com/donate/?business=mxolis%40icloud.com&item_name=Support+Siza', VERSION = '0.18.83', BUILD = '110', LEGAL = '2026-11-29';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',

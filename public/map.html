@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=109"></script>
-<link rel="stylesheet" href="ui.css?v=109">
+<script src="theme.js?v=110"></script>
+<link rel="stylesheet" href="ui.css?v=110">
 </head>
 <body class="map">
 <div id="wrap">
@@ -276,8 +276,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=109"></script>
-<script src="ui.js?v=109"></script>
+<script src="i18n.js?v=110"></script>
+<script src="ui.js?v=110"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1737,7 +1737,7 @@ $('#fdTabFol').onclick = () => { fdTab = 'fol'; renderFeed(); };
 $('#fdTabChat').onclick = () => { fdTab = 'chat'; chatView = 'hub'; renderFeed(); };
 $('#fdDays').onchange = () => { saveFd(); renderFeed(); }; $('#fdCat').onchange = () => { saveFd(); renderFeed(); }; $('#fdStage').onchange = () => { saveFd(); renderFeed(); };
 function runAct() {
-  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat)(?::([\w-]+))?$/);
+  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat|near)(?::([\w-]+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
@@ -1748,6 +1748,7 @@ function runAct() {
   if (act === 'me') setTimeout(() => openMe(m[2] === 'inbox' ? 2 : 0), 400);
   if (act === 'drive') setTimeout(() => $('#driveBtn').click(), 300);
   if (act === 'travel') { goMyArea(); setTimeout(() => enterTravel(true), 200); }
+  if (act === 'near') { goMyArea(true); let n = 0; const t = setInterval(() => { n++; if (lastHit.length || n > 20) { clearInterval(t); closeSheets(); if (lastHit.length) openNear(lastHit, $('#hT').textContent); else toast('No alerts near you yet.'); } }, 400); }
   if (act === 'alerts') setTimeout(() => $('#alertBtn').click(), 300);
   if (act === 'places') { goMyArea(); setTimeout(() => { renderLay(); openSheet('laySheet'); }, 600); }
   return true;
