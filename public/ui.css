@@ -1156,3 +1156,11 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 .th.room{background:var(--dk,#30363B);color:var(--dktx,#fff)}.th.room small,.th.room .tq{color:#d9dde0}.th.room .tq{background:#ffffff1c}
 #homeStat[role=link],#homeLine[role=link]{cursor:pointer}
 #homeStat::after{content:" ›";opacity:.7}
+/* build 112 collapsible latest alerts */
+.hlt{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.hlt h2{margin:0}
+.hlc{min-width:24px;height:24px;padding:0 8px;border-radius:12px;background:var(--dk,#30363B);color:var(--dktx,#fff);font:700 13px/24px inherit;text-align:center}
+.hlc:empty{display:none}
+.hlv{display:inline-flex;transition:transform .2s;transform:rotate(90deg)}
+.hlt.open .hlv{transform:rotate(-90deg)}
+#hfWrap[hidden]{display:none}
