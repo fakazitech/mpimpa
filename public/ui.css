@@ -1134,3 +1134,10 @@ body:not(.map) .fab{display:none!important}
 .hime .av[hidden]{display:none}
 .hime b{font-size:14px;font-weight:700;opacity:.95}
 .hime small{font-size:12.5px;font-weight:600;color:#FFD66B;opacity:.95}
+.zkb{position:fixed;left:12px;top:160px;z-index:650;height:30px;padding:0 12px;border:0;border-radius:15px;background:var(--s1);color:var(--tx);font:700 12.5px inherit;box-shadow:0 2px 10px #30363B33;cursor:pointer}
+.zkey{position:fixed;left:12px;top:196px;z-index:650;background:var(--s1);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #30363B44;max-width:240px}
+.zkey .lgr{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.zkey .lgr i{width:16px;height:16px;border-radius:50%;border:2px solid;flex:none}
+.zkey small{display:block;margin-top:6px;color:var(--mut,#5b646b);font-size:11.5px}
+.zkb[hidden],.zkey[hidden]{display:none}
+body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display:none}
