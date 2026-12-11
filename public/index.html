@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=099"></script>
-<link rel="stylesheet" href="ui.css?v=099">
+<script src="theme.js?v=100"></script>
+<link rel="stylesheet" href="ui.css?v=100">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -188,8 +188,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=099"></script>
-<script src="ui.js?v=099"></script>
+<script src="i18n.js?v=100"></script>
+<script src="ui.js?v=100"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -645,7 +645,7 @@ async function weatherCard() {
   try {
     const r = await fetch('/api/weather?lat=' + c.lat.toFixed(2) + '&lon=' + c.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.day ? d.code : (d.code === 0 ? 0 : d.code));
-    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false; heroWx = d.t + '°C ' + (d.day || d.code ? l : MPI.tr('Clear night')) + (d.aqi != null ? ' · ' + AQ(d.aqi) : ''); $('#tcW').textContent = d.t + '°C' + (d.aqi != null ? ' · ' + MPI.tr(aqBand(d.aqi)[1]) : ''); heroDraw();
+    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false; heroWx = (d.day || d.code ? e : '🌙') + ' ' + d.t + '°C ' + (d.day || d.code ? l : MPI.tr('Clear night')) + (d.aqi != null ? ' · ' + AQ(d.aqi) : ''); $('#tcW').textContent = d.t + '°C' + (d.aqi != null ? ' · ' + MPI.tr(aqBand(d.aqi)[1]) : ''); heroDraw();
   } catch (_) {}
 }
 
