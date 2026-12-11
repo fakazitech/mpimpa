@@ -1097,3 +1097,23 @@ body:not(.map) .fab{display:none!important}
 
 /* build 093 area risk legend */
 .legend{margin:6px 0 12px}.lgr{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 0}.lgr i{width:26px;height:16px;border-radius:4px;border:1.5px solid;flex:none}
+
+/* build 096 neighbourhood chat in the feed */
+.chl{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px}
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:88%}.cm.me{align-self:flex-end;flex-direction:row-reverse}
+.cb{background:var(--mist);border-radius:16px 16px 16px 4px;padding:7px 11px;min-width:0}.cm.me .cb{background:#007A4D;color:#fff;border-radius:16px 16px 4px 16px}
+.cb small{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mut);font-weight:600}.cm.me .cb small{color:#ffffffcc}
+.cb p{margin:2px 0 0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+.cf{background:none;border:0;color:var(--mut);font-size:13px;padding:0 2px;margin-left:auto;opacity:.6}
+.chatbar{display:flex;gap:8px;padding:8px 0 2px}.chatbar input{flex:1;min-height:44px;border-radius:22px;border:1px solid var(--ln,#d8dde3);padding:0 16px;font:inherit;background:var(--bg,#fff);color:var(--tx)}
+.chatbar button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#007A4D;color:#fff;font-weight:700}
+.chatbar[hidden]{display:none}
+#feedSheet .ftabs button{padding:0 11px}
+/* build 096 pin card, move card */
+#pickCard b{font-size:19px;font-weight:800;margin-bottom:2px;letter-spacing:-.01em}
+#pickCard small{display:block;margin:0 0 12px;color:var(--mut,#5b646b);font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pickCard small:empty{display:block;height:8px;margin:0}
+#pickCard .row2 button:first-child{height:50px;font-size:17px}
+#moveCard{bottom:calc(var(--sh,150px) + 14px)}
+#tcard .row>div:first-of-type{cursor:pointer}
+.tags[hidden]{display:none}

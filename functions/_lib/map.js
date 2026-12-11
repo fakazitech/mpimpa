@@ -160,6 +160,17 @@ async function editPin(request, env, H, me, id) {
   await env.DB.prepare('UPDATE map_pins SET tags = ?, note = ? WHERE id = ?').bind(JSON.stringify(tags), cleanNote(b.note), id).run();
   return H.json({ ok: true });
 }
+async function movePin(request, env, H, me, id) { // the reporter can nudge their own pin for 30 minutes, up to 600 m
+  const b = await H.readJson(request) || {}, lat = num(b.lat), lng = num(b.lng);
+  if (isNaN(lat) || isNaN(lng) || lat < LAT0 || lat > LAT1 || lng < LNG0 || lng > LNG1) return H.fail('out_of_area');
+  const p = await env.DB.prepare("SELECT category, lat, lng FROM map_pins WHERE id = ? AND user_id = ? AND status = 'active' AND created_at > ?").bind(id, me.id, Date.now() - 30 * 60000).first();
+  if (!p) return H.fail('not_found', 404);
+  const rad = x => x * Math.PI / 180, a = Math.sin(rad(lat - p.lat) / 2) ** 2 + Math.cos(rad(p.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - p.lng) / 2) ** 2;
+  if (12742 * Math.asin(Math.sqrt(a)) > 0.6) return H.fail('too_far');
+  const g = FINE.includes(p.category) ? G_ROAD : G, ci = Math.floor(lat / g), cj = Math.floor(lng / g), la = (ci + 0.5) * g, ln = (cj + 0.5) * g;
+  await env.DB.prepare('UPDATE map_pins SET lat = ?, lng = ?, ci = ?, cj = ? WHERE id = ?').bind(la, ln, ci, cj, id).run();
+  return H.json({ ok: true, lat: la, lng: ln });
+}
 async function undoPin(env, H, me, id) {
   await ensureMedia(env);
   const own = await env.DB.prepare('SELECT id FROM map_pins WHERE id = ? AND user_id = ? AND created_at > ?').bind(id, me.id, Date.now() - 10 * 60000).first();
@@ -270,6 +281,7 @@ async function flagPin(env, H, me, id) {
 
 import { pushRoutes, notifyPin, notifyArea } from './push.js';
 import { credRoutes, notify } from './cred.js';
+import { chatRoutes, chatAdmin } from './chat.js';
 import { scrub, aliasFor } from './text.js';
 
 /* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
@@ -298,8 +310,9 @@ async function hotspots(request, env, H) {
   const G = 0.005, sinceMs = Date.now() - 30 * 24 * HOUR, rows = [], cells = new Map(), of = {};
   for (const [g, ks] of Object.entries(HS_GROUP)) ks.forEach(k => { of[k] = g; });
   const r = (await env.DB.prepare("SELECT category, lat, lng FROM map_pins WHERE status != 'removed' AND created_at >= ?1 AND lat BETWEEN ?2 AND ?3 AND lng BETWEEN ?4 AND ?5 LIMIT 20000").bind(sinceMs, b.s, b.n, b.w, b.e).all()).results || [];
+  const rad = x => x * Math.PI / 180, far = (la, ln) => { const a = Math.sin(rad(la - b.la) / 2) ** 2 + Math.cos(rad(b.la)) * Math.cos(rad(la)) * Math.sin(rad(ln - b.ln) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)) > b.km; };
   for (const p of r) {
-    const g = of[p.category]; if (!g) continue;
+    const g = of[p.category]; if (!g || far(p.lat, p.lng)) continue;
     const ci = Math.floor((p.lat + 90) / G), cj = Math.floor((p.lng + 180) / G), k = ci + ':' + cj, c = cells.get(k) || { ci, cj };
     c[g] = (c[g] || 0) + 1; cells.set(k, c);
   }
@@ -452,8 +465,10 @@ export async function handleMap(request, env, path, H, wu) {
   let x;
   if (path.startsWith('/push/')) return (await pushRoutes(request, env, path, H)) || H.fail('not_found', 404);
   { const cr = await credRoutes(request, env, H, me, path, m); if (cr) return cr; }
+  { const ch = await chatRoutes(request, env, H, me, path, m); if (ch) return ch; }
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me, wu);
+  if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/move$/)) && m === 'POST') return movePin(request, env, H, me, x[1]);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})$/))) { if (m === 'PATCH') return editPin(request, env, H, me, x[1]); if (m === 'DELETE') return undoPin(env, H, me, x[1]); }
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/media$/))) { if (m === 'POST') return addMedia(request, env, H, me, x[1]); if (m === 'GET') return listMedia(env, H, x[1]); }
   if ((x = path.match(/^\/media\/([0-9a-f-]{36})$/)) && m === 'GET') return getMedia(env, H, x[1]);
@@ -468,6 +483,7 @@ export async function handleMap(request, env, path, H, wu) {
 /* ---------- moderation (called only after a screener session is verified) ---------- */
 export async function handleMapAdmin(request, env, sub, method, H) {
   let x;
+  { const ca = await chatAdmin(env, sub, method, H); if (ca) return ca; }
   if (sub === '/comments' && method === 'GET') {
     await ensureComments(env);
     const { results } = await env.DB.prepare("SELECT c.id, c.pin_id, c.user_id, c.text, c.ts, c.status, (SELECT COUNT(*) FROM map_flags f WHERE f.pin_id = c.id) AS flags FROM map_comments c WHERE c.status = 'flagged' OR (c.status = 'ok' AND EXISTS (SELECT 1 FROM map_flags f WHERE f.pin_id = c.id)) ORDER BY c.ts DESC LIMIT 100").all();

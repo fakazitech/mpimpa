@@ -436,7 +436,8 @@ async function geo(request, env) {
     const a = (d && d.address) || {};
     const road = a.road || a.pedestrian || a.neighbourhood || '', sub = a.suburb || a.neighbourhood || a.city_district || a.town || a.village || a.city || '';
     const name = [road, sub && sub !== road ? sub : ''].filter(Boolean).join(', ').slice(0, 80);
-    return json({ name: name || null }, 200, { 'cache-control': 'public, max-age=86400' });
+    const loc = a.city_district || a.town || a.village || a.suburb || '', city = a.city || a.municipality || '', area = [...new Set([loc, city, a.state].filter(Boolean))].join(', ').slice(0, 90);
+    return json({ name: name || null, road: road || null, area: area || null }, 200, { 'cache-control': 'public, max-age=86400' });
   }
   const q = (u.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
   if (q.length < 3 || q.length > 80) return json({ error: 'bad_query' }, 400);

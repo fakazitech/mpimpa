@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=095"></script>
-<link rel="stylesheet" href="ui.css?v=095">
+<script src="theme.js?v=096"></script>
+<link rel="stylesheet" href="ui.css?v=096">
 </head>
 <body class="map">
 <div id="wrap">
@@ -45,8 +45,12 @@
     <div class="row2"><button class="y" id="afterMore" type="button">Add detail</button><button id="afterUndo" type="button">Undo</button><button id="afterX" type="button">Done</button></div>
   </div>
   <div class="ask" id="pickCard" hidden>
-    <b id="pcName">Selected spot</b>
-    <div class="row2"><button class="y" id="pcReport" type="button">Report here</button><button id="pcView" type="button">Check alerts</button><button id="pcGo" type="button">Route &amp; navigate</button><button id="pcX" type="button">Cancel</button></div>
+    <b id="pcName">Selected spot</b><small id="pcArea"></small>
+    <div class="row2"><button class="y" id="pcReport" type="button">Report here</button><button id="pcView" type="button">Check alerts</button><button id="pcGo" type="button">Navigate</button><button id="pcX" type="button">Cancel</button></div>
+  </div>
+  <div class="ask" id="moveCard" hidden>
+    <b>Drag the pin to the right spot</b>
+    <div class="row2"><button class="y" id="mvSave" type="button">Save position</button><button id="mvX" type="button">Cancel</button></div>
   </div>
   <div class="qbar" id="qbar" hidden></div>
   <button class="fab" id="fab" type="button" aria-label="Report something" data-ico="warn" data-size="36"></button>
@@ -77,7 +81,7 @@
     <label class="rad"><span class="rl">Radius</span><input type="range" id="tRad" min="0" max="100" step="1" aria-label="Alert radius in kilometres"><b id="tRadV"></b><input type="number" id="tRadN" min="1" max="1000" inputmode="numeric" aria-label="Exact distance in km"><span class="ku">km</span></label>
     <div id="tNear" hidden><h4><span>Nearby support</span></h4><button class="near" id="tNearBtn" type="button"><span class="ne" id="tNearE"></span><span><b id="tNearN" style="font-size:15px"></b><small id="tNearD"></small></span></button></div>
     <div class="go"><button class="btn" id="tGo" type="button">Start navigation</button><button class="btn sec" id="tDrive" type="button">Drive mode</button></div>
-    <p class="note" id="tNote">Navigation opens Google Maps. Drive mode keeps warning you about hazards ahead.</p>
+    <p class="note" id="tNote">Navigation opens the app you choose. Drive mode keeps warning you about hazards ahead.</p>
   </div>
 
     <p class="note">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
@@ -195,7 +199,7 @@
 
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
-    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button><button type="button" id="fdTabFol">🔔 Following</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
+    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button><button type="button" id="fdTabFol">Following</button><button type="button" id="fdTabChat">💬 Chat</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
     <div class="fsum" id="fdSum"></div>
     <div class="fchips col" id="fdChips">
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
@@ -205,9 +209,16 @@
     <div class="frow"><select id="fdStage" aria-label="Status"><option value="open">Open</option><option value="">All statuses</option><option value="submitted">Submitted</option><option value="verified">Verified</option><option value="acknowledged">Acknowledged</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
     </div>
     <div class="scroll fscroll" id="fdBody"></div>
+    <form class="chatbar" id="chatBar" hidden><input id="chatIn" maxlength="280" placeholder="Message your neighbours" autocomplete="off" enterkeyhint="send" aria-label="Message"><button type="submit" id="chatSend">Send</button></form>
     <p class="note" id="fdNote">Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.</p>
   </div>
 
+  <div class="sheet" id="navSheet" hidden>
+    <h3>Navigate with</h3>
+    <p class="note" id="navTo"></p>
+    <div id="navL"></div>
+    <button class="btn sec" id="navX" type="button">Cancel</button>
+  </div>
   <div class="sheet" id="nearSheet" hidden>
     <h3 id="nearT">Alerts near you</h3>
     <p class="note" id="nearS"></p>
@@ -264,8 +275,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=095"></script>
-<script src="ui.js?v=095"></script>
+<script src="i18n.js?v=096"></script>
+<script src="ui.js?v=096"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -277,7 +288,7 @@ const CATS = {
   crash:['burst','Crash'], traffic:['car','Traffic'], pothole:['pothole','Pothole'], stalled:['wrench','Breakdown'], animals:['paw','Animals'],
   flood:['drop','Flooding'], roadworks:['cone','Roadworks'], lights_out:['signal','Traffic lights out']
 };
-const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called', lane_blocked:'Lane blocked', all_lanes:'All lanes blocked', shoulder:'On the shoulder' };
+const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called', lane_blocked:'Road blocked', all_lanes:'All lanes blocked', shoulder:'On the shoulder' };
 const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
   safe: ['Safety', ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'], ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called']] };
 Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
@@ -440,6 +451,7 @@ function popup(p, label) {
     if (p.note) box.append(h('div', { class: 'm', text: p.note }));
     box.append(tally, h('div', { class: 'm', text: tr('Your report') + '. ' + tr('Neighbours vote on it; you cannot vote on your own.') }), h('div', { class: 'acts' },
       h('button', { class: 'sel', text: tr('Edit'), onclick: () => { map.closePopup(); lastPin = { id: p.id, cat: p.category }; openDetail(p); } }), comBtn, shareBtn,
+      Date.now() - p.created_at < 30 * 60000 ? h('button', { text: tr('Move'), onclick: () => movePinMode(p) }) : '',
       h('button', { class: 'danger', text: tr('Remove'), onclick: async () => { if (!confirm(tr('Remove this report?'))) return; try { await api('DELETE', '/pins/' + p.id); map.closePopup(); load(); toast('Report removed.'); } catch (_) { toast('Too late to remove it. Edit it instead, or ask a moderator.'); } } })));
     return box;
   }
@@ -557,7 +569,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = vOf(15); if ($('#tRadN')) $('#tRadN').value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['meSheet', 'sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
+const SHEETS = ['meSheet', 'sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'navSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
 function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); if (window.pillVis) pillVis(); }
 function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); if (typeof clearFocusPin === 'function') clearFocusPin(); if (window.pillVis) pillVis(); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -865,6 +877,7 @@ function updateTravel() {
   $('#tNote').textContent = tr(dest ? 'Checked against alerts in the area shown. The line is direct, not turn-by-turn. Navigation opens Google Maps.' : 'Tap Choose destination to search a place. Drive mode keeps warning you about hazards ahead.');
 }
 $('#tX').onclick = leaveTravel;
+{ const tb = $('#tT').parentElement; tb.style.cursor = 'pointer'; tb.onclick = () => { if (lastHit.length) openNear(lastHit, $('#tT').textContent); }; }
 (function () { // minimise the bottom alerts card to a small pill, tap the pill to bring it back
   const card = $('#tcard'), row = $('#tcard .row'), pill = h('button', { type: 'button', id: 'tPill', hidden: true, 'aria-label': 'Show alerts card' }), mn = h('button', { type: 'button', class: 'x tmin', id: 'tMin', 'aria-label': 'Hide this card', text: '⌄' });
   const sync = () => { pill.textContent = '🔔 ' + ($('#tT').textContent || 'Alerts'); };
@@ -896,7 +909,7 @@ rg.value = rg2.value = vOf(radiusKm); if ($('#tRadN')) $('#tRadN').value = radiu
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
   if (!dest) return $('#searchPill').click();
-  window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + dest.lat + ',' + dest.lng, '_blank', 'noopener');
+  openNav(dest);
 };
 
 
@@ -924,16 +937,38 @@ function viewArea(d, z) {
 let pickMk = null, pickName = '';
 function spotName() { return pickName || tr('Selected spot'); }
 function nameSpot(ll) {
-  pickName = ''; $('#pcName').textContent = tr('Selected spot');
+  pickName = ''; $('#pcName').textContent = tr('Selected spot'); $('#pcArea').textContent = '';
   fetch('/api/geo?lat=' + ll.lat.toFixed(4) + '&lng=' + ll.lng.toFixed(4), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.name || !pickMk || pickMk.getLatLng().lat !== ll.lat) return;
-    pickName = d.name; $('#pcName').textContent = d.name;
+    pickName = d.name; $('#pcName').textContent = d.road || d.name; $('#pcArea').textContent = d.area || '';
   }).catch(() => {});
 }
-function clearPick() { pickName = ''; if (pickMk) { map.removeLayer(pickMk); pickMk = null; } $('#pickCard').hidden = true; }
+function clearPick() { pickName = ''; $('#pcArea').textContent = ''; if (pickMk) { map.removeLayer(pickMk); pickMk = null; } $('#pickCard').hidden = true; }
 $('#pcView').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) viewArea({ lat: d.lat, lng: d.lng, name: nm }); };
-$('#tNav').onclick = () => { if (!dest) return; const o = here ? '&origin=' + here.lat.toFixed(5) + ',' + here.lng.toFixed(5) : ''; window.open('https://www.google.com/maps/dir/?api=1' + o + '&destination=' + dest.lat.toFixed(5) + ',' + dest.lng.toFixed(5) + '&travelmode=driving', '_blank', 'noopener'); };
-$('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) { addRecent({ lat: d.lat, lng: d.lng, name: nm }); setDest({ lat: d.lat, lng: d.lng, name: nm }); } };
+$('#tNav').onclick = () => { if (dest) openNav(dest); };
+$('#pcGo').onclick = () => { const d = pickMk && pickMk.getLatLng(), nm = spotName(); clearPick(); if (d) openNav({ lat: d.lat, lng: d.lng, name: nm }); };
+function openNav(d) { // pick the app you already use; the way there is drawn by that app
+  const ll = d.lat.toFixed(5) + ',' + d.lng.toFixed(5), box = $('#navL'); box.replaceChildren(); $('#navTo').textContent = d.name && d.name !== tr('Selected spot') ? d.name : '';
+  const go = url => () => { closeSheets(); window.open(url, '_blank', 'noopener'); };
+  const row = (e, l, f) => box.append(h('button', { class: 'al', type: 'button', onclick: f }, h('span', { class: 'ai wai', text: e }), h('span', {}, h('b', { text: l }))));
+  row('🗺️', 'Google Maps', go('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + ll));
+  row('🚙', 'Waze', go('https://waze.com/ul?ll=' + ll + '&navigate=yes'));
+  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) row('🧭', 'Apple Maps', go('https://maps.apple.com/?dirflg=d&daddr=' + ll));
+  row('↗️', tr('Other app'), async () => { closeSheets(); const r = await MP.share({ title: d.name || 'Destination', text: d.name || '', url: 'https://www.google.com/maps/search/?api=1&query=' + ll }); if (r === 'copied') toast('Link copied.'); });
+  row('🛡️', tr('Check alerts on the way first'), () => { addRecent(d); setDest(d); });
+  openSheet('navSheet');
+}
+$('#navX').onclick = closeSheets;
+function movePinMode(p) { // drag your own report to the right spot (30 minutes, up to 600 m)
+  closeSheets(); clearFocusPin(); setHs('min');
+  const mk = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: 3000, icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map);
+  map.setView([p.lat, p.lng], Math.max(map.getZoom(), 17), { animate: false }); $('#moveCard').hidden = false;
+  const end = () => { mk.remove(); $('#moveCard').hidden = true; };
+  $('#mvX').onclick = end;
+  $('#mvSave').onclick = async () => { const d = mk.getLatLng();
+    try { await api('POST', '/pins/' + p.id + '/move', { lat: d.lat, lng: d.lng }); end(); toast('Moved.'); await load(); const q = pins.find(x => x.id === p.id); if (q) openPinSheet(q); }
+    catch (e) { toast(e && e.code === 'too_far' ? 'Keep it within 600 m of where you pinned it.' : 'Could not move it.'); } };
+}
 $('#pcX').onclick = clearPick;
 $('#pcReport').onclick = gate(() => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (!d) return; postFocus = null; openReport(null); map.setView(d, 17, { animate: false }); setPick(true); toast('Reporting at the spot you pinned.'); });
 
@@ -1320,9 +1355,10 @@ function afterReport(r, zn, other) {
   clearTimeout(afterT); afterT = setTimeout(() => { $('#after').hidden = true; }, 12000);
   if (other) openDetail();
 }
+const TAGUI = { crash: ['injuries', 'lane_blocked'], stalled: ['lane_blocked'], traffic: ['lane_blocked'], flood: ['lane_blocked'], roadblock: ['lane_blocked'], roadworks: ['lane_blocked'], break_in: ['ongoing', 'police_called'], hijacking: ['ongoing', 'injuries', 'police_called'], robbery: ['ongoing', 'injuries', 'police_called'], fire: ['ongoing', 'injuries'], gbv_response: ['ongoing'], suspicious: ['ongoing'] };
 function openDetail(pin) {
   if (!lastPin) return; $('#after').hidden = true; tagSel = new Set(pin && pin.tags ? pin.tags.slice(0, 3) : []); $('#note').value = pin && pin.note ? pin.note : '';
-  const road = isRoad(lastPin.cat), tk = GROUPS[road ? 'road' : 'safe'][2], t = $('#tags'); t.replaceChildren();
+  const road = isRoad(lastPin.cat), tk = TAGUI[lastPin.cat] || [], t = $('#tags'); t.replaceChildren(); t.hidden = !tk.length;
   const draw = () => { t.replaceChildren(); tk.forEach(k => t.append(h('button', { class: 'tag' + (tagSel.has(k) ? ' on' : ''), type: 'button', onclick: () => { tagSel.has(k) ? tagSel.delete(k) : (tagSel.size < 3 && tagSel.add(k)); draw(); } }, TAGS[k]))); }; draw();
   draw(); $('#dT').textContent = (pin ? tr('Edit') + ' · ' : '') + CATS[lastPin.cat][1];
   const dc = $('#dCat'); dc.hidden = !pin; dc.replaceChildren();
@@ -1523,11 +1559,11 @@ function openFeed(tab) {
 }
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
-  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
+  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdTabChat').classList.toggle('on', fdTab === 'chat'); $('#chatBar').hidden = fdTab !== 'chat'; $('#fdNote').textContent = fdTab === 'chat' ? tr('Be kind. No names or accusations. Not for emergencies: call. People within 5 km of you can read this.') : tr('Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.'); stopChat(); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
   $('#fdT').textContent = tr('Community feed'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
-  try { fdTab === 'trends' ? await drawTrends(box) : await drawFeed(box); }
+  try { fdTab === 'trends' ? await drawTrends(box) : fdTab === 'chat' ? await drawChat(box) : await drawFeed(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
@@ -1595,7 +1631,7 @@ function placeName(p, el) { // name the spot from coordinates rounded to ~500 m,
 const FDK = ['fdCat', 'fdSortSel', 'fdStage', 'fdDays'];
 function saveFd() { try { localStorage.setItem('mp_fdf', JSON.stringify(Object.fromEntries(FDK.map(i => [i, $('#' + i).value])))); } catch (_) {} }
 function loadFd() { try { const o = JSON.parse(localStorage.getItem('mp_fdf') || '{}'); FDK.forEach(i => { const e = $('#' + i); if (o[i] != null && [...e.options].some(x => x.value === o[i])) e.value = o[i]; }); } catch (_) {} }
-setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden && fdTab !== 'trends') renderFeed(); }, 60000);
+setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden && fdTab !== 'trends' && fdTab !== 'chat') renderFeed(); }, 60000);
 (function () { // pull down at the top of the list to refresh
   const b = $('#fdBody'); let y0 = null;
   b.addEventListener('touchstart', e => { y0 = b.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
@@ -1687,13 +1723,14 @@ $('#fdSortSel').onchange = () => { saveFd(); renderFeed(); };
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
 $('#fdTabFol').onclick = () => { fdTab = 'fol'; renderFeed(); };
+$('#fdTabChat').onclick = () => { fdTab = 'chat'; renderFeed(); };
 $('#fdDays').onchange = () => { saveFd(); renderFeed(); }; $('#fdCat').onchange = () => { saveFd(); renderFeed(); }; $('#fdStage').onchange = () => { saveFd(); renderFeed(); };
 function runAct() {
-  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me)(?::([\w-]+))?$/);
+  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat)(?::([\w-]+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
-  if (act === 'feed' || act === 'trends') setTimeout(() => openFeed(act), 400);
+  if (act === 'feed' || act === 'trends' || act === 'chat') setTimeout(() => openFeed(act), 400);
   if (act === 'post') { postFocus = m[2] || null; goMyArea(); setTimeout(() => $('#fab').click(), 300); }
   if (act === 'pin' && m[2]) (async () => { try { const d = await api('GET', '/feed?ids=' + m[2]); const p = (d.posts || [])[0]; if (!p) { toast('That report is no longer available.'); return launchArea(); } setTimeout(() => openPinSheet(p), 600); } catch (_) { launchArea(); } })();
   if (act === 'me') setTimeout(() => openMe(m[2] === 'inbox' ? 2 : 0), 400);
@@ -1810,7 +1847,7 @@ const ZG = { crime: ['Crime', '#E03C31'], accident: ['Accidents and traffic', '#
     try {
       const r = await fetch('/api/map/hotspots?lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3) + '&km=' + km, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
       const d = await r.json(); zl.clearLayers();
-      d.cells.forEach(x => { const col = ZG[x.g][1]; L.rectangle([[x.s, x.w], [x.s + d.size, x.w + d.size]], { stroke: true, weight: x.hi ? 1.5 : .6, color: col, opacity: x.hi ? .7 : .35, fillColor: col, fillOpacity: x.hi ? .34 : .17, interactive: false }).addTo(zl); });
+      d.cells.forEach(x => { const col = ZG[x.g][1]; L.circle([x.s + d.size / 2, x.w + d.size / 2], { radius: 300, stroke: true, weight: x.hi ? 1.5 : .6, color: col, opacity: x.hi ? .7 : .35, fillColor: col, fillOpacity: x.hi ? .34 : .17, interactive: false }).addTo(zl); });
       zl.addTo(map); zl.eachLayer(l => l.bringToBack && l.bringToBack());
     } catch (_) {}
   }
@@ -1818,6 +1855,31 @@ const ZG = { crime: ['Crime', '#E03C31'], accident: ['Accidents and traffic', '#
   $('#zonesTg').onchange = e => { on = e.target.checked; store.set('mp_zones', on ? '1' : '0'); key = ''; if (!on) zl.remove(); draw(); };
   setTimeout(draw, 1500);
 })();
+
+// ---- Neighbourhood chat: part of the Feed. People within 5 km of the same spot read and post here.
+let chatT = 0, chatLast = 0, chatPt = null;
+function stopChat() { clearInterval(chatT); chatT = 0; }
+async function drawChat(box) {
+  if (!joined()) { box.replaceChildren(h('div', { class: 'fempty' }, h('p', { class: 'note', text: tr('Join with a made-up name to chat with people near you. You never use your real name.') }), h('button', { type: 'button', class: 'btn', text: tr('Join Siza'), onclick: () => requireJoin(() => { openFeed('chat'); }) }))); $('#chatBar').hidden = true; return; }
+  const a = anchor(); if (!a) { box.replaceChildren(h('p', { class: 'note', text: tr('Turn on location, or search a place on the map, to chat with people near it.') })); $('#chatBar').hidden = true; return; }
+  chatPt = { lat: a.lat, lng: a.lng }; chatLast = 0;
+  $('#fdSum').textContent = tr('Within 5 km of') + ' ' + (a.name || tr('you'));
+  const list = h('div', { class: 'chl' }); box.replaceChildren(list);
+  const add = ms => {
+    const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    ms.forEach(x => { chatLast = Math.max(chatLast, x.ts); list.append(h('div', { class: 'cm' + (x.mine ? ' me' : '') }, x.mine ? '' : avEl(x.avatar, 28), h('div', { class: 'cb' }, h('small', {}, x.mine ? tr('You') : x.name, ' · ' + agoTxt(x.ts), x.mine ? '' : h('button', { type: 'button', class: 'cf', 'aria-label': 'Report this message', text: '⚑', onclick: async e => { if (!confirm(tr('Report this message to moderators?'))) return; try { await api('POST', '/chat/' + x.id + '/flag', {}); e.target.closest('.cm').remove(); toast(tr('Thanks. We will look at it.')); } catch (_) { toast(tr('Could not send.')); } } })), h('p', { text: x.text })))); });
+    if (stick || !chatLast) box.scrollTop = box.scrollHeight;
+  };
+  const poll = async first => { try { const r = await api('GET', '/chat?lat=' + chatPt.lat.toFixed(3) + '&lng=' + chatPt.lng.toFixed(3) + (chatLast ? '&after=' + chatLast : '')); if (first && !r.msgs.length) list.append(h('p', { class: 'note', text: tr('No messages yet. Say howzit to your neighbours.') })); else if (r.msgs.length) { list.querySelectorAll('.note').forEach(n => n.remove()); add(r.msgs); } } catch (_) { if (first) list.append(h('p', { class: 'note', text: tr('Could not load the chat.') })); } };
+  await poll(true); box.scrollTop = box.scrollHeight;
+  chatT = setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden) poll(false); }, 6000);
+  $('#chatBar').onsubmit = async e => {
+    e.preventDefault(); const i = $('#chatIn'), t = i.value.trim(); if (!t) return; $('#chatSend').disabled = true;
+    try { await api('POST', '/chat', { lat: chatPt.lat, lng: chatPt.lng, text: t }); i.value = ''; await poll(false); box.scrollTop = box.scrollHeight; }
+    catch (er) { toast(er.code === 'rate_limited' ? tr('Slow down a little.') : tr('Could not send.')); }
+    $('#chatSend').disabled = false;
+  };
+}
 document.querySelector('.dock [data-pg=feed]')?.addEventListener('click', e => { e.preventDefault(); closeSheets(); openFeed('feed'); });
 document.querySelector('.dock [data-pg=map]')?.addEventListener('click', e => { e.preventDefault(); closeSheets(); });
 new MutationObserver(() => MP.setActive(document.querySelector('#feedSheet:not([hidden])') ? 'feed' : 'map')).observe(document.querySelector('#feedSheet'), { attributes: true, attributeFilter: ['hidden'] });
