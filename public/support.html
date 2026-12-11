@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#30363B">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Support Siza</title>
+<link rel="icon" href="icon-192.png">
+<script src="theme.js?v=115"></script>
+<link rel="stylesheet" href="ui.css?v=115">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./" aria-label="Siza"><span class="mark" data-mark></span><span>Siza</span></a>
+  <nav class="nav"><a class="nb" href="./"><span data-ico="back" data-size="18"></span>Back to app</a></nav>
+</header>
+
+<article class="doc">
+  <h1>Support Siza</h1>
+  <p>Siza is free and has no ads. If it helps you, you can chip in towards running costs by EFT from your banking app. It is a voluntary gift, it does not unlock anything, and it is not a tax-deductible donation.</p>
+  <div class="eft">
+    <div class="er"><span>Account name</span><b id="e1">Siza community</b><button type="button" data-c="e1">Copy</button></div>
+    <div class="er"><span>Bank</span><b id="e2">Capitec Bank</b><button type="button" data-c="e2">Copy</button></div>
+    <div class="er"><span>Account number</span><b id="e3">2637546286</b><button type="button" data-c="e3">Copy</button></div>
+    <div class="er"><span>Branch code</span><b id="e4">470010</b><button type="button" data-c="e4">Copy</button></div>
+    <div class="er"><span>Reference</span><b id="e5">SIZA</b><button type="button" data-c="e5">Copy</button></div>
+  </div>
+  <p class="note">Check the account name in your banking app before you confirm. Siza will never ask you for money in the app, by message or by email, and will never ask for your PIN or OTP.</p>
+  <p class="ver" data-ver></p>
+</article>
+<script src="ui.js?v=115"></script>
+<script>MP.mountChrome({ page: 'legal', size: true }); MP.fill();
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const t = document.getElementById(b.dataset.c).textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (_) { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.c)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1600); });</script>
+</body>
+</html>

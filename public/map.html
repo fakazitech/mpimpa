@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=113"></script>
-<link rel="stylesheet" href="ui.css?v=113">
+<script src="theme.js?v=115"></script>
+<link rel="stylesheet" href="ui.css?v=115">
 </head>
 <body class="map">
 <div id="wrap">
@@ -200,7 +200,7 @@
 
   <div class="sheet" id="feedSheet" hidden>
     <h3 id="fdT">Community feed</h3>
-    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabT">Trends</button><button type="button" id="fdTabFol">Following</button><button type="button" id="fdTabChat">💬 Chat</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
+    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabChat">💬 Chat</button><button type="button" id="fdTabFol">Following</button><button type="button" id="fdTabT">Stats</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
     <div class="fsum" id="fdSum"></div>
     <div class="fchips col" id="fdChips">
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
@@ -276,8 +276,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=113"></script>
-<script src="ui.js?v=113"></script>
+<script src="i18n.js?v=115"></script>
+<script src="ui.js?v=115"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1565,7 +1565,7 @@ function openFeed(tab) {
 let fdLoc = false;
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
-  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdTabChat').classList.toggle('on', fdTab === 'chat'); $('#chatBar').hidden = fdTab !== 'chat'; $('#fdNote').textContent = fdTab === 'chat' ? tr('Be kind. No names or accusations. Not for emergencies: call. People within 5 km of you can read this.') : tr('Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.'); stopChat(); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
+  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdTabChat').classList.toggle('on', fdTab === 'chat'); $('#chatBar').hidden = fdTab !== 'chat'; $('#fdNote').textContent = fdTab === 'chat' ? tr('Be kind. No names or accusations. Not for emergencies: call. People within 10 km of you can read this.') : tr('Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.'); stopChat(); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
   $('#fdT').textContent = tr('Community feed'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
@@ -1574,7 +1574,7 @@ async function renderFeed() {
     if (!fdLoc) { fdLoc = true; locate(() => { fdLoc = false; if (!$('#feedSheet').hidden) renderFeed(); }, () => { fdLoc = false; box.replaceChildren(h('div', { class: 'fempty' }, h('p', { class: 'note', text: tr('Turn on location, or pick an area, to see what is happening near you.') }), h('button', { type: 'button', class: 'btn', text: tr('Pick an area'), onclick: () => { closeSheets(); pickArea(); } }))); }); }
     return;
   }
-  try { fdTab === 'trends' ? await drawTrends(box) : fdTab === 'chat' ? await drawChat(box) : await drawFeed(box); }
+  try { fdTab === 'trends' ? await drawTrends(box) : fdTab === 'chat' ? await drawChat(box) : await drawFeed(box); if (fdTab === 'fol') await followThreads(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
@@ -1873,49 +1873,70 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
 })();
 
 // ---- Neighbourhood chat: part of the Feed. People within 5 km of the same spot read and post here.
-let chatT = 0, chatLast = 0, chatPt = null, chatView = 'hub', chatSub = 0;
+let chatT = 0, chatLast = 0, chatPt = null, chatView = 'hub', chatSub = 0, chatThread = null;
 function stopChat() { clearInterval(chatT); chatT = 0; }
-async function drawHub(box) { // your chats, segmented: the area room, then one card per report thread
-  $('#chatBar').hidden = true;
-  const subs = h('div', { class: 'csub' }, ...['Nearby', 'Trending', 'Following'].map((l, i) => h('button', { type: 'button', class: i === chatSub ? 'on' : '', text: tr(l), onclick: () => { chatSub = i; renderFeed(); } })));
-  const list = h('div', { class: 'thl' }); box.replaceChildren(subs, list);
-  const base = anchor(); $('#fdSum').textContent = chatSub === 2 ? tr('Threads you follow') : tr('Chats within') + ' ' + radiusKm + ' km';
-  if (chatSub === 0) {
-    const room = h('button', { type: 'button', class: 'th room', onclick: () => requireJoin(() => { chatView = 'room'; openFeed('chat'); }) }, h('span', { class: 'wicon', text: '💬' }), h('div', { class: 'tb' }, h('b', { text: tr('Neighbourhood chat') }), h('small', { text: tr('Everyone within 5 km of you') }), h('p', { class: 'tq', text: tr('Say howzit to your neighbours') })));
-    list.append(room);
-    if (joined()) api('GET', '/chat?lat=' + base.lat.toFixed(3) + '&lng=' + base.lng.toFixed(3)).then(r => { const m = r.msgs[r.msgs.length - 1]; if (!m) return; room.querySelector('.tq').textContent = '“' + m.text.slice(0, 90) + '”'; room.querySelector('small').textContent = tr('Everyone within 5 km of you') + ' · ' + r.msgs.length + ' ' + tr('messages') + ' · ' + agoTxt(m.ts); }).catch(() => {});
-  }
-  let d;
-  if (chatSub === 2) { const ids = Object.keys(getFollow()); d = ids.length ? await api('GET', '/feed?ids=' + ids.join(',')) : { posts: [] }; }
-  else d = await api('GET', '/feed?' + fdQuery() + '&sort=' + (chatSub === 1 ? 'hot' : 'new'));
-  const posts = d.posts.filter(p => chatSub === 2 || p.comments > 0);
-  if (!posts.length) { list.append(h('p', { class: 'note', text: chatSub === 2 ? tr('Follow a report and its thread appears here, wherever it is.') : tr('No report threads yet. When neighbours comment on a report, the conversation shows here.') })); return; }
-  posts.forEach(p => {
-    const age = Date.now() - p.created_at, rising = p.comments >= 3 && age < 6 * 3600e3, lab = (CATS[p.category] || [0, 'Alert'])[1];
-    const sm = h('small', { class: 'tp' }, ''), el = h('button', { type: 'button', class: 'th', onclick: () => openPinSheet(p, () => { chatView = 'hub'; openFeed('chat'); }) }, emo(p.category, 'wem'),
-      h('div', { class: 'tb' }, h('b', {}, lab, rising ? h('span', { class: 'updb', text: '🔥 ' + tr('rising') }) : ''), sm,
-        p.tc ? h('p', { class: 'tq', text: '“' + p.tc + '”' }) : '', h('div', { class: 'tn' }, h('span', { text: '👍 ' + p.confirms }), h('span', { text: '💬 ' + p.comments }), h('span', { text: agoTxt(p.created_at) }))));
-    list.append(el); try { placeName(p, sm); } catch (_) {}
-  });
+const timeMs = t => Date.now() - t;
+function thCard(it) { // one card for a topic thread or a report thread
+  const rising = it.kind === 't' ? it.n24 >= 5 : (it.comments >= 3 && Date.now() - it.created_at < 6 * 3600e3);
+  const lab = it.kind === 't' ? it.title : (CATS[it.category] || [0, 'Alert'])[1];
+  const sm = h('small', { class: 'tp' }, it.kind === 't' ? (it.name || '') : '');
+  const el = h('button', { type: 'button', class: 'th', onclick: () => it.kind === 't' ? openThread(it) : openPinSheet(it, () => { chatView = 'hub'; openFeed('chat'); }) },
+    it.kind === 't' ? h('span', { class: 'wicon', text: '💬' }) : emo(it.category, 'wem'),
+    h('div', { class: 'tb' }, h('b', {}, lab, rising ? h('span', { class: 'updb', text: '🔥 ' + tr('rising') }) : ''), sm,
+      it.tc ? h('p', { class: 'tq', text: '“' + it.tc + '”' }) : '',
+      h('div', { class: 'tn' }, h('span', { text: it.kind === 't' ? '💬 ' + it.n : '👍 ' + it.confirms }), it.kind === 't' ? '' : h('span', { text: '💬 ' + it.comments }), h('span', { text: agoTxt(it.kind === 't' ? it.last_ts : it.created_at) }))));
+  if (it.kind === 'p') try { placeName(it, sm); } catch (_) {}
+  return el;
 }
-async function drawChat(box) {
-  if (chatView !== 'room') return drawHub(box);
-  if (!joined()) { box.replaceChildren(h('div', { class: 'fempty' }, h('p', { class: 'note', text: tr('Join with a made-up name to chat with people near you. You never use your real name.') }), h('button', { type: 'button', class: 'btn', text: tr('Join Siza'), onclick: () => requireJoin(() => { openFeed('chat'); }) }))); $('#chatBar').hidden = true; return; }
-  const a = anchor(); if (!a) { box.replaceChildren(h('p', { class: 'note', text: tr('Turn on location, or search a place on the map, to chat with people near it.') })); $('#chatBar').hidden = true; return; }
-  chatPt = { lat: a.lat, lng: a.lng }; chatLast = 0;
-  $('#fdSum').textContent = tr('Within 5 km of') + ' ' + (a.name || tr('you'));
-  const list = h('div', { class: 'chl' }); box.replaceChildren(h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => { chatView = 'hub'; renderFeed(); } }), list);
+function openThread(t) { chatThread = { id: t.id, title: t.title }; chatView = 'thread'; fdTab = 'chat'; openFeed('chat'); }
+function newThreadForm(box) {
+  const a = anchor(); if (!a || !anchorKnown()) { toast(tr('Turn on location first.')); return; }
+  const ti = h('input', { id: 'ntT', maxlength: '80', placeholder: tr('What do you want to talk about?'), autocomplete: 'off', 'aria-label': tr('Topic') });
+  const tx = h('textarea', { id: 'ntX', maxlength: '280', rows: '3', placeholder: tr('Say a bit more (optional). No names or phone numbers.') });
+  const go = h('button', { type: 'button', class: 'btn', text: tr('Start thread') }), no = h('button', { type: 'button', class: 'btn sec', text: tr('Cancel'), onclick: () => renderFeed() });
+  go.onclick = async () => { const t = ti.value.trim(); if (t.length < 3) { toast(tr('Give it a short title.')); return; } go.disabled = true;
+    try { const r = await api('POST', '/threads', { lat: a.lat, lng: a.lng, title: t, text: tx.value.trim() }); openThread({ id: r.id, title: t }); }
+    catch (e) { go.disabled = false; toast(e && e.code === 'rate_limited' ? tr('Slow down a little.') : tr('Could not start it.')); } };
+  box.replaceChildren(h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => renderFeed() }), h('div', { class: 'ntf' }, h('b', { text: tr('Start a thread') }), h('p', { class: 'note', text: tr('Anyone within 10 km can read it and join in. Keep it kind. No names or accusations.') }), ti, tx, go, no));
+  ti.focus();
+}
+async function drawHub(box) { // chat = every conversation near you: report threads and topics people started
+  $('#chatBar').hidden = true;
+  const subs = h('div', { class: 'csub' }, ...['Nearby', 'Trending'].map((l, i) => h('button', { type: 'button', class: i === chatSub ? 'on' : '', text: tr(l), onclick: () => { chatSub = i; renderFeed(); } })),
+    h('button', { type: 'button', class: 'newt', text: '＋ ' + tr('New thread'), onclick: () => requireJoin(() => newThreadForm(box)) }));
+  const list = h('div', { class: 'thl' }); box.replaceChildren(subs, list);
+  $('#fdSum').textContent = tr('Conversations within') + ' ' + radiusKm + ' km';
+  const a = anchor(), jobs = [api('GET', '/feed?' + fdQuery() + '&sort=' + (chatSub === 1 ? 'hot' : 'new')).then(d => d.posts.filter(p => p.comments > 0).map(p => ({ ...p, kind: 'p' })))];
+  if (joined()) jobs.push(api('GET', '/threads?lat=' + a.lat.toFixed(3) + '&lng=' + a.lng.toFixed(3) + '&sort=' + (chatSub === 1 ? 'hot' : 'new')).then(d => d.threads.map(t => ({ ...t, kind: 't' }))).catch(() => []));
+  const items = (await Promise.all(jobs)).flat();
+  items.sort((x, y) => chatSub === 1 ? ((y.n24 || y.comments || 0) - (x.n24 || x.comments || 0)) : ((y.last_ts || y.created_at) - (x.last_ts || x.created_at)));
+  if (!joined()) list.append(h('p', { class: 'note', text: tr('Join with a made-up name to see topic threads and start your own.') }));
+  if (!items.length) { list.append(h('p', { class: 'note', text: tr('Nothing yet. Start a thread, or comment on a report, and the conversation shows here.') })); return; }
+  items.forEach(it => list.append(thCard(it)));
+}
+async function followThreads(box) { // topic threads you follow sit above followed reports
+  if (!joined()) return; const ids = Object.keys(getFollow()); if (!ids.length) return;
+  try { const d = await api('GET', '/threads?ids=' + ids.join(',')); if (!d.threads.length) return; const wrap = h('div', { class: 'thl' }, ...d.threads.map(t => thCard({ ...t, kind: 't' }))); box.prepend(wrap); } catch (_) {}
+}
+async function drawChat(box) { // inside a topic thread
+  if (chatView !== 'thread' || !chatThread) return drawHub(box);
+  if (!joined()) { chatView = 'hub'; return drawHub(box); }
+  const T = chatThread; chatLast = 0; $('#fdSum').textContent = T.title;
+  const fol = () => !!getFollow()[T.id], fb = h('button', { type: 'button', class: 'fpill', text: fol() ? '✓ ' + tr('Following') : '+ ' + tr('Follow') });
+  fb.onclick = () => { const f = getFollow(); if (f[T.id]) delete f[T.id]; else f[T.id] = { s: 't', c: 0 }; setFollow(f); fb.textContent = fol() ? '✓ ' + tr('Following') : '+ ' + tr('Follow'); };
+  const list = h('div', { class: 'chl' });
+  box.replaceChildren(h('div', { class: 'thh' }, h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => { chatView = 'hub'; renderFeed(); } }), fb), h('h3', { class: 'tht', text: T.title }), list);
   const add = ms => {
     const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-    ms.forEach(x => { chatLast = Math.max(chatLast, x.ts); list.append(h('div', { class: 'cm' + (x.mine ? ' me' : '') }, x.mine ? '' : avEl(x.avatar, 28), h('div', { class: 'cb' }, h('small', {}, x.mine ? tr('You') : x.name, ' · ' + agoTxt(x.ts), x.mine ? '' : h('button', { type: 'button', class: 'cf', 'aria-label': 'Report this message', text: '⚑', onclick: async e => { if (!confirm(tr('Report this message to moderators?'))) return; try { await api('POST', '/chat/' + x.id + '/flag', {}); e.target.closest('.cm').remove(); toast(tr('Thanks. We will look at it.')); } catch (_) { toast(tr('Could not send.')); } } })), h('p', { text: x.text })))); });
+    ms.forEach(x => { chatLast = Math.max(chatLast, x.ts); list.append(h('div', { class: 'cm' + (x.mine ? ' me' : '') }, x.mine ? '' : avEl(x.avatar, 28), h('div', { class: 'cb' }, h('small', {}, x.mine ? tr('You') : x.name, ' · ' + agoTxt(x.ts), x.mine ? '' : h('button', { type: 'button', class: 'cf', 'aria-label': tr('Report'), text: '⚑', onclick: async () => { if (!confirm(tr('Report this message?'))) return; try { await api('POST', '/chat/' + x.id + '/flag', {}); toast(tr('Thanks. We will look.')); } catch (_) {} } })), h('p', { text: x.text })))); });
     if (stick || !chatLast) box.scrollTop = box.scrollHeight;
   };
-  const poll = async first => { try { const r = await api('GET', '/chat?lat=' + chatPt.lat.toFixed(3) + '&lng=' + chatPt.lng.toFixed(3) + (chatLast ? '&after=' + chatLast : '')); if (first && !r.msgs.length) list.append(h('p', { class: 'note', text: tr('No messages yet. Say howzit to your neighbours.') })); else if (r.msgs.length) { list.querySelectorAll('.note').forEach(n => n.remove()); add(r.msgs); } } catch (_) { if (first) list.append(h('p', { class: 'note', text: tr('Could not load the chat.') })); } };
-  await poll(true); box.scrollTop = box.scrollHeight;
+  const poll = async first => { try { const r = await api('GET', '/threads/' + T.id + (chatLast ? '?after=' + chatLast : '')); if (first && !r.msgs.length) list.append(h('p', { class: 'note', text: tr('No messages yet. Be the first to reply.') })); else if (r.msgs.length) { list.querySelector('.note')?.remove(); add(r.msgs); } } catch (e) { if (first) list.append(h('p', { class: 'note', text: tr('This thread is gone.') })); } };
+  await poll(true); box.scrollTop = box.scrollHeight; $('#chatBar').hidden = false; $('#chatIn').placeholder = tr('Reply to this thread');
   chatT = setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden) poll(false); }, 6000);
   $('#chatBar').onsubmit = async e => {
     e.preventDefault(); const i = $('#chatIn'), t = i.value.trim(); if (!t) return; $('#chatSend').disabled = true;
-    try { await api('POST', '/chat', { lat: chatPt.lat, lng: chatPt.lng, text: t }); i.value = ''; await poll(false); box.scrollTop = box.scrollHeight; }
+    try { await api('POST', '/threads/' + T.id + '/msgs', { text: t }); i.value = ''; await poll(false); box.scrollTop = box.scrollHeight; }
     catch (er) { toast(er.code === 'rate_limited' ? tr('Slow down a little.') : tr('Could not send.')); }
     $('#chatSend').disabled = false;
   };

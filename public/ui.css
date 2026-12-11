@@ -1168,3 +1168,22 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 #hfs:not(.all) .hfp>:nth-child(n+3){display:none}
 .hmore{display:block;margin:2px auto 14px;height:36px;padding:0 18px;border:0;border-radius:18px;background:var(--mist);color:var(--tx);font:700 14px inherit;cursor:pointer}
 .hmore[hidden]{display:none}
+/* build 114 chat cards: no clipped text on iOS */
+.th{height:auto!important;min-height:0;overflow:visible;-webkit-appearance:none;appearance:none}
+.th .tb{display:block;min-width:0;flex:1}
+.th .tq{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important;max-height:none!important;white-space:normal;word-break:break-word}
+.th .tn{display:flex}
+.th b{flex-wrap:wrap}
+.eft{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.eft .er{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--mist)}
+.eft .er span{grid-column:1;font-size:12.5px;color:var(--mut,#5b646b);font-weight:600}
+.eft .er b{grid-column:1;font-size:18px;letter-spacing:.01em}
+.eft .er button{grid-column:2;grid-row:1/3;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--dk,#30363B);color:var(--dktx,#fff);font:700 13px inherit;cursor:pointer}
+/* build 115: threads */
+.csub .newt{margin-left:auto;background:#007A4D;color:#fff;border-radius:999px}
+.thh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tht{margin:8px 0 6px;font-size:17px;line-height:1.25}
+.fpill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.ntf{display:flex;flex-direction:column;gap:10px;padding:8px 0}
+.ntf input,.ntf textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;width:100%;box-sizing:border-box}
+.th .wicon{font-size:22px}
