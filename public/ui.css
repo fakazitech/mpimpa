@@ -1127,3 +1127,10 @@ body:not(.map) .fab{display:none!important}
 .hime .hit{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .hime b{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
 .hime small{font-size:12.5px;font-weight:600;color:#FFD66B}
+/* build 099 minimal hero: plain text, no pills */
+.hero2 p{background:none!important;padding:0!important;border-radius:0!important;font-size:14px!important;font-weight:600;opacity:.92;text-shadow:0 1px 8px #14233acc!important;margin:6px 0 14px!important}
+.hime{background:none!important;padding:0!important;gap:9px;margin:0 0 10px}
+.hime .av{width:30px;height:30px;font-size:17px;border:0}
+.hime .av[hidden]{display:none}
+.hime b{font-size:14px;font-weight:700;opacity:.95}
+.hime small{font-size:12.5px;font-weight:600;color:#FFD66B;opacity:.95}

@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=098"></script>
-<link rel="stylesheet" href="ui.css?v=098">
+<script src="theme.js?v=099"></script>
+<link rel="stylesheet" href="ui.css?v=099">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -33,7 +33,7 @@
   <section class="view" id="v-home">
     <div class="hero2">
       <div class="sw" data-swoosh></div><div class="sky" data-sky></div>
-      <a class="hime" href="map.html#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv">🙂</span><span class="hit"><b id="hi"></b><small id="hiLv"></small></span></a>
+      <a class="hime" href="map.html#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small></span></a>
       <h1 id="homeStat"></h1>
       <p id="homeLine"></p>
       <a class="pill" href="#alerts" id="updates"><span data-i="viewUpdates"></span><span data-ico="chev" data-size="16"></span></a>
@@ -188,8 +188,8 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=098"></script>
-<script src="ui.js?v=098"></script>
+<script src="i18n.js?v=099"></script>
+<script src="ui.js?v=099"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -634,9 +634,9 @@ async function heroMe() { // your pseudonym, avatar and street cred on the home 
   try {
     const r = await fetch('/api/map/me', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { authorization: 'Bearer ' + tk } }); if (!r.ok) return;
     const d = await r.json(), [e, c] = (d.avatar || '').split('|'), av = $('#hiAv');
-    av.textContent = e || '🙂'; av.style.background = AVC[c ? +c : (c === '0' ? 0 : 4)];
+    av.hidden = !e; av.textContent = e || ''; av.style.background = AVC[c ? +c : (c === '0' ? 0 : 4)];
     try { localStorage.setItem('mp_nick', d.pseudonym); } catch (_) {}
-    $('#hi').textContent = 'Howzit, ' + d.pseudonym; $('#hiLv').textContent = d.name + ' · ' + d.pts + ' pts · ' + MPI.tr('level') + ' ' + d.level + '/3';
+    $('#hi').textContent = 'Howzit, ' + d.pseudonym; $('#hiLv').textContent = d.name + ' · ' + MPI.tr('level') + ' ' + d.level + '/3 · ' + d.pts + ' pts';
   } catch (_) {}
 }
 async function weatherCard() {
