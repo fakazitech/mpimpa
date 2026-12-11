@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=105"></script>
-<link rel="stylesheet" href="ui.css?v=105">
+<script src="theme.js?v=106"></script>
+<link rel="stylesheet" href="ui.css?v=106">
 </head>
 <body class="map">
 <div id="wrap">
@@ -276,8 +276,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=105"></script>
-<script src="ui.js?v=105"></script>
+<script src="i18n.js?v=106"></script>
+<script src="ui.js?v=106"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -814,6 +814,7 @@ const kmOf = v => { let k = Math.max(1, Math.round(Math.exp(LN * v / 100))); con
 const vOf = k => Math.max(0, Math.min(100, Math.round(100 * Math.log(Math.max(1, k)) / LN)));
 let extra = new Map(), radiusKm = Math.max(1, Math.min(RMAX, Math.round(+store.get('mp_radius_v2') || 15)));
 let areaCtr = null; // an area the person chose (province, town or a tapped spot). Alerts and the radius are measured from here, not from where the phone is.
+const anchorKnown = () => !!(areaCtr || here || map.getZoom() >= MINZ);
 const anchor = () => { if (areaCtr) return areaCtr; if (here) return here; const c = map.getCenter(); return { lat: c.lat, lng: c.lng }; };
 const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); return [...m.values()]; };
 async function loadBox(lat, lng, hs, ws) {
@@ -1049,8 +1050,8 @@ function updateHome() {
   const hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm), ok = !hit.length, hot = hit.filter(p => HOTK.includes(p.category)).length;
   lastHit = hit; nearest = hit.slice().sort((a, b) => dist(base.lat, base.lng, a.lat, a.lng) - dist(base.lat, base.lng, b.lat, b.lng))[0] || null;
   $('#hOk').className = 'ok' + (ok ? '' : ' bad'); $('#hOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
-  $('#hT').textContent = ok ? 'No alerts near you' : hit.length + (hit.length === 1 ? ' alert near you' : ' alerts near you');
-  $('#hS').textContent = ok ? 'Nothing reported within ' + radiusKm + ' km. Tap + to warn your neighbours.' : (hot ? hot + ' serious. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#hT').textContent = ok ? (samplePins().length ? 'No real alerts near you' : 'No alerts near you') : hit.length + (hit.length === 1 ? ' alert near you' : ' alerts near you');
+  $('#hS').textContent = ok ? (samplePins().length ? 'The faded pins are samples. Tap + to warn your neighbours.' : 'Nothing reported within ' + radiusKm + ' km. Tap + to warn your neighbours.') : (hot ? hot + ' serious. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   const box = $('#alertList'); box.replaceChildren();
   const list = real.slice().sort((a, b) => b.created_at - a.created_at).slice(0, 4);
   if (list.length) list.forEach(p => box.append(alertRow(p, base, false)));
@@ -1561,12 +1562,18 @@ function openFeed(tab) {
   if (!feedInit) { feedInit = true; loadFd(); }
   drawScope(); openSheet('feedSheet'); renderFeed();
 }
+let fdLoc = false;
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
   $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdTabChat').classList.toggle('on', fdTab === 'chat'); $('#chatBar').hidden = fdTab !== 'chat'; $('#fdNote').textContent = fdTab === 'chat' ? tr('Be kind. No names or accusations. Not for emergencies: call. People within 5 km of you can read this.') : tr('Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.'); stopChat(); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
   $('#fdT').textContent = tr('Community feed'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
+  if (!fdScope && !anchorKnown()) { // never read the feed from a zoomed-out map: use where the person is, then their radius
+    box.replaceChildren(h('p', { class: 'note', text: tr('Finding your location…') }));
+    if (!fdLoc) { fdLoc = true; locate(() => { fdLoc = false; if (!$('#feedSheet').hidden) renderFeed(); }, () => { fdLoc = false; box.replaceChildren(h('div', { class: 'fempty' }, h('p', { class: 'note', text: tr('Turn on location, or pick an area, to see what is happening near you.') }), h('button', { type: 'button', class: 'btn', text: tr('Pick an area'), onclick: () => { closeSheets(); pickArea(); } }))); }); }
+    return;
+  }
   try { fdTab === 'trends' ? await drawTrends(box) : fdTab === 'chat' ? await drawChat(box) : await drawFeed(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
@@ -1727,13 +1734,14 @@ $('#fdSortSel').onchange = () => { saveFd(); renderFeed(); };
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
 $('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
 $('#fdTabFol').onclick = () => { fdTab = 'fol'; renderFeed(); };
-$('#fdTabChat').onclick = () => { fdTab = 'chat'; renderFeed(); };
+$('#fdTabChat').onclick = () => { fdTab = 'chat'; chatView = 'hub'; renderFeed(); };
 $('#fdDays').onchange = () => { saveFd(); renderFeed(); }; $('#fdCat').onchange = () => { saveFd(); renderFeed(); }; $('#fdStage').onchange = () => { saveFd(); renderFeed(); };
 function runAct() {
   const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat)(?::([\w-]+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
+  if (act === 'chat') chatView = 'hub';
   if (act === 'feed' || act === 'trends' || act === 'chat') setTimeout(() => openFeed(act), 400);
   if (act === 'post') { postFocus = m[2] || null; goMyArea(); setTimeout(() => $('#fab').click(), 300); }
   if (act === 'pin' && m[2]) (async () => { try { const d = await api('GET', '/feed?ids=' + m[2]); const p = (d.posts || [])[0]; if (!p) { toast('That report is no longer available.'); return launchArea(); } setTimeout(() => openPinSheet(p), 600); } catch (_) { launchArea(); } })();
@@ -1838,14 +1846,14 @@ function meShow(i) {
 [0, 1, 2].forEach(j => { $('#meT' + j).onclick = () => meShow(j); });
 
 // ---- Area risk shading: cells with 3+ reports of one kind in 30 days (6+ is darker)
-const ZG = { crime: ['Crime', '#E03C31'], accident: ['Accidents and traffic', '#F07F2B'], hazard: ['Road hazards, floods, potholes', '#7A3DB8'], emergency: ['Fires and outages', '#2F54EB'] };
+const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents and traffic', '#F2A900', '7 5', 'dashed'], hazard: ['Road hazards, floods, potholes', '#7A3DB8', '2 5', 'dotted'], emergency: ['Fires and outages', '#1F6FEB', '12 4 2 4', 'double'] }; // colour plus line style, so it works without telling red from orange
 (function () {
   const lg = $('#zoneLegend'); Object.values(ZG).forEach(([l, c]) => lg.append(h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '55;border-color:' + c }), h('span', { text: tr(l) })), h('div', { class: 'lgr dk' }, h('i', { style: 'background:' + c + 'AA;border-color:' + c }), h('span', { text: tr('Higher risk') }))));
-  lg.replaceChildren(...Object.values(ZG).map(([l, c]) => h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '40;border-color:' + c }), h('i', { style: 'background:' + c + 'A6;border-color:' + c }), h('span', { text: tr(l) }))), h('p', { class: 'note', text: tr('Light shade: 3 or more reports in the last 30 days. Dark shade: 6 or more. It shows where things keep happening, not where a crime will happen.') }));
+  lg.replaceChildren(...Object.values(ZG).map(([l, c, , bs]) => h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '40;border:2px ' + bs + ' ' + c }), h('i', { style: 'background:' + c + 'A6;border:2px ' + bs + ' ' + c }), h('span', { text: tr(l) }))), h('p', { class: 'note', text: tr('Light shade: 3 or more reports in the last 30 days. Dark shade: 6 or more. It shows where things keep happening, not where a crime will happen.') }));
   let zl = L.layerGroup(), key = '', tm = 0, on = store.get('mp_zones') !== '0';
   $('#zonesTg').checked = on;
   const zk = h('div', { class: 'zkey', hidden: true }), zb = h('button', { type: 'button', class: 'fb zkb', hidden: true, 'aria-label': tr('Shading key'), onclick: () => { zk.hidden = !zk.hidden; } }, MP.el('layers', 22));
-  zk.append(...Object.values(ZG).map(([l, c]) => h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '66;border-color:' + c }), h('span', { text: tr(l) }))), h('small', { text: tr('Darker = more reports in 30 days') }));
+  zk.append(...Object.values(ZG).map(([l, c, , bs]) => h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + '66;border:3px ' + bs + ' ' + c }), h('span', { text: tr(l) }))), h('small', { text: tr('Darker = more reports in 30 days') }));
   document.body.append(zb, zk); window.zkShow = n => { zb.hidden = !on || !n; if (zb.hidden) zk.hidden = true; };
   async function draw() {
     if (!on) { zl.remove(); return; } if (map.getZoom() < 11) { zl.clearLayers(); return; }
@@ -1854,7 +1862,7 @@ const ZG = { crime: ['Crime', '#E03C31'], accident: ['Accidents and traffic', '#
     try {
       const r = await fetch('/api/map/hotspots?lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3) + '&km=' + km, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
       const d = await r.json(); zl.clearLayers();
-      d.cells.forEach(x => { const col = ZG[x.g][1]; L.circle([x.s + d.size / 2, x.w + d.size / 2], { radius: 300, stroke: true, weight: x.hi ? 1.5 : .6, color: col, opacity: x.hi ? .7 : .35, fillColor: col, fillOpacity: x.hi ? .34 : .17, interactive: false }).addTo(zl); });
+      d.cells.forEach(x => { const col = ZG[x.g][1]; L.circle([x.s + d.size / 2, x.w + d.size / 2], { radius: 300, stroke: true, weight: 2, dashArray: ZG[x.g][2], color: col, opacity: x.hi ? .9 : .6, fillColor: col, fillOpacity: x.hi ? .34 : .17, interactive: false }).addTo(zl); });
       if (window.zkShow) zkShow(d.cells.length); zl.addTo(map); zl.eachLayer(l => l.bringToBack && l.bringToBack());
     } catch (_) {}
   }
@@ -1864,14 +1872,38 @@ const ZG = { crime: ['Crime', '#E03C31'], accident: ['Accidents and traffic', '#
 })();
 
 // ---- Neighbourhood chat: part of the Feed. People within 5 km of the same spot read and post here.
-let chatT = 0, chatLast = 0, chatPt = null;
+let chatT = 0, chatLast = 0, chatPt = null, chatView = 'hub', chatSub = 0;
 function stopChat() { clearInterval(chatT); chatT = 0; }
+async function drawHub(box) { // your chats, segmented: the area room, then one card per report thread
+  $('#chatBar').hidden = true;
+  const subs = h('div', { class: 'csub' }, ...['Nearby', 'Trending', 'Following'].map((l, i) => h('button', { type: 'button', class: i === chatSub ? 'on' : '', text: tr(l), onclick: () => { chatSub = i; renderFeed(); } })));
+  const list = h('div', { class: 'thl' }); box.replaceChildren(subs, list);
+  const base = anchor(); $('#fdSum').textContent = chatSub === 2 ? tr('Threads you follow') : tr('Chats within') + ' ' + radiusKm + ' km';
+  if (chatSub === 0) {
+    const room = h('button', { type: 'button', class: 'th room', onclick: () => requireJoin(() => { chatView = 'room'; openFeed('chat'); }) }, h('span', { class: 'wicon', text: '💬' }), h('div', { class: 'tb' }, h('b', { text: tr('Neighbourhood chat') }), h('small', { text: tr('Everyone within 5 km of you') }), h('p', { class: 'tq', text: tr('Say howzit to your neighbours') })));
+    list.append(room);
+    if (joined()) api('GET', '/chat?lat=' + base.lat.toFixed(3) + '&lng=' + base.lng.toFixed(3)).then(r => { const m = r.msgs[r.msgs.length - 1]; if (!m) return; room.querySelector('.tq').textContent = '“' + m.text.slice(0, 90) + '”'; room.querySelector('small').textContent = tr('Everyone within 5 km of you') + ' · ' + r.msgs.length + ' ' + tr('messages') + ' · ' + agoTxt(m.ts); }).catch(() => {});
+  }
+  let d;
+  if (chatSub === 2) { const ids = Object.keys(getFollow()); d = ids.length ? await api('GET', '/feed?ids=' + ids.join(',')) : { posts: [] }; }
+  else d = await api('GET', '/feed?' + fdQuery() + '&sort=' + (chatSub === 1 ? 'hot' : 'new'));
+  const posts = d.posts.filter(p => chatSub === 2 || p.comments > 0);
+  if (!posts.length) { list.append(h('p', { class: 'note', text: chatSub === 2 ? tr('Follow a report and its thread appears here, wherever it is.') : tr('No report threads yet. When neighbours comment on a report, the conversation shows here.') })); return; }
+  posts.forEach(p => {
+    const age = Date.now() - p.created_at, rising = p.comments >= 3 && age < 6 * 3600e3, lab = (CATS[p.category] || [0, 'Alert'])[1];
+    const sm = h('small', { class: 'tp' }, ''), el = h('button', { type: 'button', class: 'th', onclick: () => openPinSheet(p, () => { chatView = 'hub'; openFeed('chat'); }) }, emo(p.category, 'wem'),
+      h('div', { class: 'tb' }, h('b', {}, lab, rising ? h('span', { class: 'updb', text: '🔥 ' + tr('rising') }) : ''), sm,
+        p.tc ? h('p', { class: 'tq', text: '“' + p.tc + '”' }) : '', h('div', { class: 'tn' }, h('span', { text: '👍 ' + p.confirms }), h('span', { text: '💬 ' + p.comments }), h('span', { text: agoTxt(p.created_at) }))));
+    list.append(el); try { placeName(p, sm); } catch (_) {}
+  });
+}
 async function drawChat(box) {
+  if (chatView !== 'room') return drawHub(box);
   if (!joined()) { box.replaceChildren(h('div', { class: 'fempty' }, h('p', { class: 'note', text: tr('Join with a made-up name to chat with people near you. You never use your real name.') }), h('button', { type: 'button', class: 'btn', text: tr('Join Siza'), onclick: () => requireJoin(() => { openFeed('chat'); }) }))); $('#chatBar').hidden = true; return; }
   const a = anchor(); if (!a) { box.replaceChildren(h('p', { class: 'note', text: tr('Turn on location, or search a place on the map, to chat with people near it.') })); $('#chatBar').hidden = true; return; }
   chatPt = { lat: a.lat, lng: a.lng }; chatLast = 0;
   $('#fdSum').textContent = tr('Within 5 km of') + ' ' + (a.name || tr('you'));
-  const list = h('div', { class: 'chl' }); box.replaceChildren(list);
+  const list = h('div', { class: 'chl' }); box.replaceChildren(h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => { chatView = 'hub'; renderFeed(); } }), list);
   const add = ms => {
     const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     ms.forEach(x => { chatLast = Math.max(chatLast, x.ts); list.append(h('div', { class: 'cm' + (x.mine ? ' me' : '') }, x.mine ? '' : avEl(x.avatar, 28), h('div', { class: 'cb' }, h('small', {}, x.mine ? tr('You') : x.name, ' · ' + agoTxt(x.ts), x.mine ? '' : h('button', { type: 'button', class: 'cf', 'aria-label': 'Report this message', text: '⚑', onclick: async e => { if (!confirm(tr('Report this message to moderators?'))) return; try { await api('POST', '/chat/' + x.id + '/flag', {}); e.target.closest('.cm').remove(); toast(tr('Thanks. We will look at it.')); } catch (_) { toast(tr('Could not send.')); } } })), h('p', { text: x.text })))); });

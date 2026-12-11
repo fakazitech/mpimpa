@@ -336,10 +336,11 @@ async function feed(request, env, H, me) {
       '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
       '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
       "(SELECT COUNT(*) FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok') AS cc, " +
+    "(SELECT text FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok' ORDER BY ts DESC LIMIT 1) AS tc, " +
       '(SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
       "FROM map_pins p WHERE p.status = 'active' AND p.id IN (" + ids.map(() => '?').join(',') + ') ORDER BY p.created_at DESC'
     ).bind(me.id, ...ids).all();
-    const posts = results.map(p => ({ ...shape(p, me), comments: p.cc || 0, live: p.expires_at > Date.now() }));
+    const posts = results.map(p => ({ ...shape(p, me), comments: p.cc || 0, tc: p.tc ? String(p.tc).slice(0, 110) : null, live: p.expires_at > Date.now() }));
     return H.json({ posts, total: posts.length, now: Date.now() });
   }
   const bx = areaBox(u); if (!bx) return H.fail('bad_area');
@@ -352,11 +353,12 @@ async function feed(request, env, H, me) {
     '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
     '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, ' +
     "(SELECT COUNT(*) FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok') AS cc, " +
+    "(SELECT text FROM map_comments cm WHERE cm.pin_id = p.id AND cm.status = 'ok' ORDER BY ts DESC LIMIT 1) AS tc, " +
     '(SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
     "FROM map_pins p WHERE p.status = 'active' AND p.created_at > ? AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? " + (cat ? 'AND p.category = ? ' : '') +
     'ORDER BY p.created_at DESC LIMIT 300'
   ).bind(...[me.id, since, bx.s, bx.n, bx.w, bx.e].concat(cat ? [cat] : [])).all();
-  let posts = results.filter(p => hav(bx.la, bx.ln, p.lat, p.lng) <= bx.km).map(p => ({ ...shape(p, me), comments: p.cc || 0, live: p.expires_at > Date.now() }));
+  let posts = results.filter(p => hav(bx.la, bx.ln, p.lat, p.lng) <= bx.km).map(p => ({ ...shape(p, me), comments: p.cc || 0, tc: p.tc ? String(p.tc).slice(0, 110) : null, live: p.expires_at > Date.now() }));
   const st = u.searchParams.get('st');
   if (st === 'open') posts = posts.filter(p => p.stage !== 'resolved' && p.expires_at > Date.now());
   else if (STAGES.includes(st)) posts = posts.filter(p => p.stage === st);
