@@ -1117,3 +1117,4 @@ body:not(.map) .fab{display:none!important}
 #moveCard{bottom:calc(var(--sh,150px) + 14px)}
 #tcard .row>div:first-of-type{cursor:pointer}
 .tags[hidden]{display:none}
+.pbk{display:inline-flex;align-items:center;height:36px;padding:0 14px;margin:0 0 6px;border:0;border-radius:18px;background:var(--mist);color:var(--tx);font:700 15px inherit;cursor:pointer}.pbk[hidden]{display:none}

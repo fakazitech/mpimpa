@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=096"></script>
-<link rel="stylesheet" href="ui.css?v=096">
+<script src="theme.js?v=097"></script>
+<link rel="stylesheet" href="ui.css?v=097">
 </head>
 <body class="map">
 <div id="wrap">
@@ -128,6 +128,7 @@
   </div>
   <div class="sheet" id="pinSheet" hidden>
     <button class="sx" id="pinX" type="button" aria-label="Close">×</button>
+    <button class="pbk" id="pinBk" type="button" hidden>‹ Back</button>
     <div id="pinBody"></div>
     <h4 class="pch" >Still there? Discuss</h4>
     <div id="pinCom"></div>
@@ -275,8 +276,8 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=096"></script>
-<script src="ui.js?v=096"></script>
+<script src="i18n.js?v=097"></script>
+<script src="ui.js?v=097"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -406,7 +407,7 @@ function draw() {
     const [em, label] = CATS[p.category] || ['help', p.category];
     L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     const icon = L.divIcon({ className: '', iconSize: [46, 54], iconAnchor: [23, 52], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + ';--d:' + ((parseInt(String(p.id).replace(/\W/g, '').slice(0, 4), 16) || 0) % 3000 / 1000).toFixed(2) + 's"><span>' + eimg(p.category) + '</span></div>' });
-    L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).on('click', () => openPinSheet(p));
+    L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).on('click', () => openPinSheet(p, null));
   });
 }
 function whenStr(ms) {
@@ -920,7 +921,7 @@ function openNear(list, title) {
   const box = $('#nearL'); box.replaceChildren(); $('#nearT').textContent = title;
   $('#nearS').textContent = nearList.length ? tr('Tap one to see where it is on the map.') : tr('Nothing reported here right now.');
   nearList.forEach(p => box.append(alertRow(p, base, false)));
-  box.querySelectorAll('.al').forEach((b, i) => { const old = b.onclick; b.onclick = () => { closeSheets(); showAlertAt(nearList[i]); }; });
+  box.querySelectorAll('.al').forEach((b, i) => { const old = b.onclick; b.onclick = () => { const L0 = nearList, T0 = title; closeSheets(); showAlertAt(L0[i], () => openNear(L0, T0)); }; });
   openSheet('nearSheet');
 }
 $('#nearClose').onclick = closeSheets;
@@ -1015,13 +1016,15 @@ function alertRow(p, base, sample) {
   return row;
 }
 let nearest = null;
-function showAlertAt(p) {
+function showAlertAt(p, back) {
   map.setView([p.lat, p.lng], 17); $('#hs').classList.remove('open');
   const ring = L.circle([p.lat, p.lng], { radius: p.category && FINE_R.includes(p.category) ? 60 : 130, color: '#E03C31', weight: 3, fillOpacity: .12 }).addTo(map);
   setTimeout(() => map.removeLayer(ring), 8000);
-  openPinSheet(p);
+  openPinSheet(p, back || null);
 }
-function openPinSheet(p) { // full detail: what, when, how many agree, vote true / not true, comments
+let pinBack = null;
+function openPinSheet(p, back) {
+  if (back !== undefined) pinBack = back; $('#pinBk').hidden = !pinBack; // full detail: what, when, how many agree, vote true / not true, comments
   const label = (CATS[p.category] || ['help', 'Alert'])[1];
   $('#pinBody').replaceChildren(popup(p, label));
   const cm = $('#pinCom'); cm.replaceChildren();
@@ -1037,7 +1040,8 @@ function focusPin(p) { // ring the report and keep it in the strip of map above 
   setTimeout(() => { const sh = $('#pinSheet'), sz = map.getSize(), vis = Math.max(120, sz.y - (sh.hidden ? 0 : sh.offsetHeight)); map.panBy([0, Math.round(sz.y / 2 - vis / 2)], { animate: false }); load(); }, 120);
 }
 function clearFocusPin() { if (focusMk) { focusMk.remove(); focusMk = null; } }
-$('#pinX').onclick = () => { clearFocusPin(); closeSheets(); };
+$('#pinX').onclick = () => { pinBack = null; clearFocusPin(); closeSheets(); };
+$('#pinBk').onclick = () => { const f = pinBack; pinBack = null; clearFocusPin(); closeSheets(); if (f) f(); };
 const FINE_R = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'hazard'];
 function updateHome() {
   const base = anchor();
@@ -1643,7 +1647,7 @@ function feedCard(p) {
   const cm = h('div', { class: 'fcom', hidden: true });
   const meter = h('span', { class: 'fmeter' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '✓ ' + tr('Confirmed by') + ' ' + p.confirms : (p.confirms ? p.confirms + ' ' + tr('confirm') : tr('Not yet confirmed')) });
   card.append(
-    h('div', { class: 'fhead tapx', role: 'button', tabindex: '0', onclick: () => openPinSheet(p) }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }, p.upd ? h('span', { class: 'updb', text: tr('Updated') }) : ''), h('small', { class: 'fsm', text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('Expired')) })), meter),
+    h('div', { class: 'fhead tapx', role: 'button', tabindex: '0', onclick: () => openPinSheet(p, () => openFeed()) }, emo(p.category, 'wem'), h('div', {}, h('b', { text: lab }, p.upd ? h('span', { class: 'updb', text: tr('Updated') }) : ''), h('small', { class: 'fsm', text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) + (p.live ? '' : '  •  ' + tr('Expired')) })), meter),
     p.note ? h('p', { class: 'fnote', text: p.note }) : '',
     stageBar(p.stage),
     p.tags && p.tags.length ? h('div', { class: 'ftags' }, ...p.tags.map(t => h('span', { text: TAGS[t] || t }))) : '',
