@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=124"></script>
-<link rel="stylesheet" href="ui.css?v=124">
+<script src="theme.js?v=125"></script>
+<link rel="stylesheet" href="ui.css?v=125">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=124"></script>
+<script src="i18n.js?v=125"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=124"></script>
+<script src="ui.js?v=125"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -575,8 +575,8 @@ $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if 
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['meSheet', 'sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'navSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
-function openSheet(id) { SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); if (window.pillVis) pillVis(); }
-function closeSheets() { SHEETS.forEach(s => { $('#' + s).hidden = true; }); if (typeof clearFocusPin === 'function') clearFocusPin(); if (window.pillVis) pillVis(); }
+function openSheet(id) { document.body.classList.toggle('solo', id === 'meSheet' || id === 'feedSheet'); SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); if (window.pillVis) pillVis(); }
+function closeSheets() { document.body.classList.remove('solo'); SHEETS.forEach(s => { $('#' + s).hidden = true; }); if (typeof clearFocusPin === 'function') clearFocusPin(); if (window.pillVis) pillVis(); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
 
 const PROV = [['GP', 'Gauteng', -26.2, 28.1, 9], ['WC', 'Western Cape', -33.5, 20.5, 8], ['EC', 'Eastern Cape', -32.5, 26.5, 8], ['KZN', 'KwaZulu-Natal', -29.0, 30.9, 8],
@@ -990,7 +990,7 @@ function refreshCards() { updateTravel(); updateHome(); }
   window.setHs = setHs; setHs(store.get('mp_hs') === 'min' ? 'min' : 'mid');
   const wrap = $('#wrap'), sync = () => { const t = $('#tcard'), el = !t.hidden ? t : (document.body.classList.contains('travel') || document.body.classList.contains('drive') ? null : hs); wrap.style.setProperty('--sh', (el ? el.offsetHeight : 0) + 'px'); };
   if (window.ResizeObserver) { const ro = new ResizeObserver(sync); ro.observe(hs); ro.observe($('#tcard')); }
-  new MutationObserver(() => { sync(); wrap.classList.toggle('so', hs.classList.contains('open')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); new MutationObserver(() => { wrap.classList.toggle('so', hs.classList.contains('open')); sync(); }).observe(hs, { attributes: true, attributeFilter: ['class', 'hidden'] }); sync();
+  new MutationObserver(() => { sync(); wrap.classList.toggle('so', hs.classList.contains('open')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); new MutationObserver(sync).observe($('#tcard'), { attributes: true, attributeFilter: ['class', 'hidden'] }); new MutationObserver(() => { wrap.classList.toggle('so', hs.classList.contains('open')); sync(); }).observe(hs, { attributes: true, attributeFilter: ['class', 'hidden'] }); sync();
 }
 $('#menuBtn').onclick = () => $('#moreBtn').click();
 $('#sHelp').onclick = () => $('#helpBtn').click();

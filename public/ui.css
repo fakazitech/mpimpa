@@ -738,7 +738,7 @@ html[data-theme="dark"] body.map #homeBtn{background:var(--dk)!important;color:v
 html[data-theme="dark"] .spd{border:0!important;background:var(--dk)!important}
 #spd small{font-size:10.5px;font-weight:700;color:#fff!important;margin:0}
 #spd svg{width:24px;height:24px}
-.fab,html[data-theme="dark"] .fab{bottom:calc(92px + env(safe-area-inset-bottom))!important;right:10px}
+.fab,html[data-theme="dark"] .fab{bottom:calc(var(--sh,0px) + 14px)!important;right:10px}
 /* the one small card */
 .tcard{padding:8px 10px!important;border-radius:22px;max-height:none}
 .tcard .row,.tcard .row.tap{padding:6px 8px;margin:0;gap:10px;background:transparent}
@@ -1261,3 +1261,9 @@ html body .zkey{top:calc(14px + env(safe-area-inset-top));bottom:auto;left:50%;t
 html body .zkey.in{transform:translateX(-50%)}
 html body .zkey .lgr{font:700 12.5px/1 inherit;gap:6px}
 html body .zkey .lgr i{width:15px;height:15px;border-width:2.5px!important}
+/* build 125: Chat, Inbox and Profile are full pages, not a sheet over the map */
+body.solo #map,body.solo .leaflet-container,body.solo #hs>*:not(.sheet),body.solo #tcard,body.solo #tPill,body.solo .fab,body.solo .fb,body.solo .tools,body.solo #searchBtn,body.solo #homeBtn,body.solo #spd,body.solo #pickCard,body.solo #after,body.solo .zkey,body.solo .sgb,body.solo .hint,body.solo .spd,body.solo #locBtn{display:none!important}
+body.solo #wrap{background:var(--bg)}
+body.solo #feedSheet,body.solo #meSheet{position:fixed!important;top:0!important;bottom:auto!important;height:calc(100dvh - 60px - env(safe-area-inset-bottom))!important;max-height:none!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;padding-top:calc(14px + env(safe-area-inset-top))}
+body.solo #feedSheet .grab,body.solo #meSheet .grab{display:none}
+body.solo #hs{display:block!important;background:none!important;box-shadow:none!important;border:0!important;height:0!important;padding:0!important}
