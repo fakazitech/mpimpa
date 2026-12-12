@@ -1276,3 +1276,8 @@ html body .zkey.in{transform:none!important}
 html body .zkey .lgr{font:700 12px/1 inherit;gap:5px}
 html body .zkey .lgr i{width:13px;height:13px}
 html body #spd{bottom:calc(var(--sh,0px) + 134px)!important}
+/* build 129: #hs only wraps the alerts card and sheets; hide its own old content, not the children */
+.hs{display:block!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;height:0!important;max-height:none!important;overflow:visible!important;pointer-events:none}
+.hs>:not(.tcard):not(.sheet){display:none!important}
+.hs>.tcard,.hs>.sheet{pointer-events:auto}
+body.travel .hs,body.drive .hs{display:block!important}
