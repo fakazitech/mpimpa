@@ -1205,3 +1205,7 @@ html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{background:#2F54EB
 #locBtn.fb svg{stroke-width:2.4}
 @keyframes locp{0%{box-shadow:0 0 0 0 #2F54EB88,0 4px 16px #2F54EB66}70%,100%{box-shadow:0 0 0 14px #2F54EB00,0 4px 16px #2F54EB66}}
 @media(prefers-reduced-motion:reduce){html body.map #locBtn.fb{animation:none}}
+/* build 121: Find me sits below the shading key and is bigger */
+html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{width:66px;height:66px;left:4px;top:calc(166px + env(safe-area-inset-top));border-radius:50%}
+html body.map:has(.fb.zkb:not([hidden])) #locBtn.fb{top:calc(224px + env(safe-area-inset-top))}
+html body.map #locBtn.fb svg{width:30px;height:30px}
