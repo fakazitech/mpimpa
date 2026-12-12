@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=117"></script>
-<link rel="stylesheet" href="ui.css?v=117">
+<script src="theme.js?v=118"></script>
+<link rel="stylesheet" href="ui.css?v=118">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -39,6 +39,7 @@
       <p id="homeLine" role="link" tabindex="0"></p>
       <a class="pill" href="#alerts" id="updates"><span data-i="viewUpdates"></span><span data-ico="chev" data-size="16"></span></a>
     </div>
+    <div class="a2hs" id="a2hs" hidden><span class="a2t" id="a2t"></span><button type="button" class="a2b" id="a2b" hidden>Install</button><button type="button" class="a2x" id="a2x" aria-label="Dismiss">&times;</button></div>
     <div class="acts2"><a class="bigrep" href="map.html#post"><span>+</span> <b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help">SOS</button></div>
     <div class="sec-h" id="alerts"><button type="button" class="hlt" id="hlTg" aria-expanded="false" aria-controls="hfWrap"><h2 data-i="latest"></h2></button><a href="map.html" data-i="seeAll"></a></div>
     <div id="hfWrap" hidden>
@@ -195,9 +196,9 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=117"></script>
+<script src="i18n.js?v=118"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=117"></script>
+<script src="ui.js?v=118"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -729,6 +730,17 @@ renderInc();
 route();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* Add to Home Screen hint: slim, dismissible, home page only, never when already installed */
+{ const bar = document.getElementById('a2hs'); let dp = null, gone = 0; try { gone = +localStorage.getItem('mp_a2hs') || 0; } catch (_) {}
+  const inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const show = () => { if (!inApp && Date.now() - gone > 30 * 864e5) bar.hidden = false; };
+  document.getElementById('a2x').onclick = () => { bar.hidden = true; try { localStorage.setItem('mp_a2hs', String(Date.now())); } catch (_) {} };
+  if (ios) { document.getElementById('a2t').innerHTML = 'Keep Siza on your phone: tap <b>Share</b>, then <b>Add to Home Screen</b>.'; show(); }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; document.getElementById('a2t').textContent = 'Keep Siza on your phone like an app.'; const b = document.getElementById('a2b'); b.hidden = false; b.onclick = async () => { dp.prompt(); try { await dp.userChoice; } catch (_) {} bar.hidden = true; }; show(); });
+  window.addEventListener('appinstalled', () => { bar.hidden = true; });
+}
 </script>
 </body>
 </html>
