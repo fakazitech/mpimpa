@@ -1209,3 +1209,50 @@ html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{background:#2F54EB
 html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{width:66px;height:66px;left:4px;top:calc(166px + env(safe-area-inset-top));border-radius:50%}
 html body.map:has(.fb.zkb:not([hidden])) #locBtn.fb{top:calc(224px + env(safe-area-inset-top))}
 html body.map #locBtn.fb svg{width:30px;height:30px}
+/* build 122: pick card, report is the hero */
+#pickCard{padding:16px 16px 14px}
+#pickCard .pcx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#EDEFF2;color:#444;display:grid;place-items:center;padding:0}
+#pickCard b{padding-right:40px}
+html body #pickCard .pcrep{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:16px;background:#007A4D;color:#fff;font:800 17px/1 inherit;box-shadow:0 6px 16px #007A4D55}
+html body #pickCard .pcrep:active{transform:scale(.98)}
+#pickCard .pcsec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#pickCard .pcsec button{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border:1px solid #DDE1E6;border-radius:14px;background:#fff;color:#30363B;font:700 14px/1 inherit;padding:0 8px}
+html body .ask .row2 button.y,html body #moveCard .row2 button.y{background:#007A4D;color:#fff}
+/* build 123 */
+/* nav: coloured active pill */
+.dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:2px}
+.dock>*{border-radius:18px;transition:background .18s,color .18s}
+.dock .on::before{display:none}
+html body .dock [data-pg=home]{--ac:#2FD28A!important}html body .dock [data-pg=map]{--ac:#7C97FF!important}html body .dock [data-pg=feed]{--ac:#FFB612!important}html body .dock [data-pg=report]{--ac:#FF7A6E!important}html body .dock #moreBtn{--ac:#D5DBE2!important}
+html body .dock .on{color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 17%,transparent)!important}
+html body .dock .on svg{stroke-width:2.4}
+html[data-theme="light"] body .dock [data-pg=home]{--ac:#007A4D!important}html[data-theme="light"] body .dock [data-pg=map]{--ac:#2F54EB!important}html[data-theme="light"] body .dock [data-pg=feed]{--ac:#B27F00!important}html[data-theme="light"] body .dock [data-pg=report]{--ac:#D12B20!important}html[data-theme="light"] body .dock #moreBtn{--ac:#30363B!important}
+/* settings sheet */
+#moreSheet .menu{gap:0;margin:2px 0 8px}
+#moreSheet .mh{margin:18px 4px 8px;font:800 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#moreSheet .mcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:0 14px;overflow:hidden}
+#moreSheet .mcard .mrow{min-height:54px;padding:0;font-size:16px}
+#moreSheet .mcard .mrow:last-child{border-bottom:0}
+#moreSheet .mrow.inbox,#moreSheet .mrow.prof{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:0 14px;margin-bottom:10px}
+#moreSheet .mrow.inbox{min-height:68px;border-left:5px solid #FFB612;font-weight:800}
+#moreSheet .mrow.inbox small{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
+#moreSheet .mrow.prof{min-height:56px}
+#moreSheet .mrow .chv{margin-left:auto;color:var(--mut);line-height:0}
+#moreSheet .mrow .mbadge{margin-left:auto}#moreSheet .mrow .mbadge+.chv{margin-left:8px}
+#moreSheet{max-height:86vh;overflow:auto}
+/* install steps */
+.a2t{flex:1;text-align:left;background:none;border:0;font:inherit;color:inherit;padding:0}
+.a2s{margin:6px 0 10px;padding-left:22px;display:grid;gap:10px;font-size:15.5px;line-height:1.4}
+#a2sheet{z-index:1300}
+/* share row lives at the bottom of home */
+.shr.foot{margin:18px 0 4px}
+/* radius steppers */
+.rad .rstep{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:700 22px/1 inherit;display:grid;place-items:center;padding:0}
+.rad .rstep:active{transform:scale(.94)}
+/* shading key: compact strip above the sheet, fades out on its own */
+html body .zkey{position:fixed;left:50%;transform:translateX(-50%) translateY(6px);bottom:calc(var(--sh,150px) + 84px);right:auto;top:auto;z-index:660;display:flex;gap:14px;align-items:center;padding:10px 16px;border-radius:999px;background:var(--s1);box-shadow:0 6px 22px #0003;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100vw - 20px)}
+html body .zkey.in{opacity:1;transform:translateX(-50%)}
+html body .zkey[hidden]{display:none}
+html body .zkey .lgr{display:flex;align-items:center;gap:6px;font:700 13px/1 inherit;margin:0}
+html body .zkey .lgr i{width:18px;height:18px;border-radius:50%;flex:none}
+/* pick card verified build 122 additions already above */
