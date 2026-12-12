@@ -1200,3 +1200,8 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 .a2t{flex:1}.a2b{border:0;background:#007A4D;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700}.a2x{border:0;background:none;font-size:22px;line-height:1;padding:0 4px;color:#6b7280}
 .shr{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:12px 0 0;padding:6px;background:none;border:0;color:var(--mut,#6b7280);font:600 13px/1.2 inherit}.shr svg{opacity:.8}
 .afs{display:block;width:100%;margin-top:6px;background:none;border:0;color:var(--mut,#6b7280);font:600 12.5px/1.2 inherit;padding:6px}
+/* build 120: Find me stands out */
+html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{background:#2F54EB!important;color:#fff;box-shadow:0 4px 16px #2F54EB66;animation:locp 2.8s ease-out infinite}
+#locBtn.fb svg{stroke-width:2.4}
+@keyframes locp{0%{box-shadow:0 0 0 0 #2F54EB88,0 4px 16px #2F54EB66}70%,100%{box-shadow:0 0 0 14px #2F54EB00,0 4px 16px #2F54EB66}}
+@media(prefers-reduced-motion:reduce){html body.map #locBtn.fb{animation:none}}
