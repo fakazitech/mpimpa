@@ -1267,3 +1267,11 @@ body.solo #wrap{background:var(--bg)}
 body.solo #feedSheet,body.solo #meSheet{position:fixed!important;top:0!important;bottom:auto!important;height:calc(100dvh - 60px - env(safe-area-inset-bottom))!important;max-height:none!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;padding-top:calc(14px + env(safe-area-inset-top))}
 body.solo #feedSheet .grab,body.solo #meSheet .grab{display:none}
 body.solo #hs{display:block!important;background:none!important;box-shadow:none!important;border:0!important;height:0!important;padding:0!important}
+body.solo #feedSheet{display:flex!important;flex-direction:column}
+body.solo #feedSheet .fscroll,body.solo #feedSheet #fdBody{flex:1 1 auto;max-height:none!important;min-height:0;overflow:auto}
+body.solo #meSheet{overflow:auto}
+/* shading key: thin strip above Search and Report, always visible */
+html body .zkey{top:auto!important;bottom:calc(var(--sh,0px) + 128px)!important;left:10px!important;right:10px;transform:none!important;display:flex!important;justify-content:space-around;gap:6px;padding:7px 10px;border-radius:12px;max-width:none;width:auto;background:color-mix(in srgb,var(--s1) 92%,transparent)}
+html body .zkey.in{transform:none!important}
+html body .zkey .lgr{font:700 12px/1 inherit;gap:5px}
+html body .zkey .lgr i{width:13px;height:13px}
