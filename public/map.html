@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=123"></script>
-<link rel="stylesheet" href="ui.css?v=123">
+<script src="theme.js?v=124"></script>
+<link rel="stylesheet" href="ui.css?v=124">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=123"></script>
+<script src="i18n.js?v=124"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=123"></script>
+<script src="ui.js?v=124"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1771,10 +1771,9 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
   let zl = L.layerGroup(), key = '', tm = 0, on = store.get('mp_zones') !== '0';
   $('#zonesTg').checked = on;
   const SHORT = ['Crime', 'Traffic', 'Hazards', 'Fire'], zk = h('div', { class: 'zkey', hidden: true, role: 'note' });
-  let zt = 0; const zshow = () => { zk.hidden = false; zk.classList.add('in'); clearTimeout(zt); zt = setTimeout(() => { zk.classList.remove('in'); setTimeout(() => { zk.hidden = true; }, 300); }, 6000); };
-  const zb = h('button', { type: 'button', class: 'fb zkb', hidden: true, 'aria-label': tr('Shading key'), onclick: () => { if (zk.hidden) zshow(); else { clearTimeout(zt); zk.hidden = true; } } }, MP.el('layers', 22));
+  const zb = h('button', { type: 'button', class: 'fb zkb', hidden: true });
   zk.append(...Object.values(ZG).map(([l, c, , bs], i) => h('div', { class: 'lgr' }, h('i', { style: 'background:' + c + 'B0;border:3px ' + bs + ' ' + c }), h('span', { text: tr(SHORT[i] || l) }))));
-  document.body.append(zb, zk); window.zkShow = n => { const was = zb.hidden; zb.hidden = !on || !n; if (zb.hidden) zk.hidden = true; else if (was && !window.__zkd) { window.__zkd = 1; zshow(); } };
+  document.body.append(zb, zk); window.zkShow = n => { zk.hidden = !on || !n; zk.classList.add('in'); };
   async function draw() {
     if (!on) { zl.remove(); return; } if (map.getZoom() < 11) { zl.clearLayers(); return; }
     const c = map.getCenter(), b = map.getBounds(), km = Math.min(60, Math.max(5, Math.round(c.distanceTo(b.getNorthEast()) / 1000))), k = c.lat.toFixed(2) + c.lng.toFixed(2) + km;
