@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Support Siza</title>
 <link rel="icon" href="icon-192.png">
-<script src="theme.js?v=115"></script>
-<link rel="stylesheet" href="ui.css?v=115">
+<script src="theme.js?v=117"></script>
+<link rel="stylesheet" href="ui.css?v=117">
 </head>
 <body>
 <header class="top">
@@ -30,7 +30,7 @@
   <p class="note">Check the account name in your banking app before you confirm. Siza will never ask you for money in the app, by message or by email, and will never ask for your PIN or OTP.</p>
   <p class="ver" data-ver></p>
 </article>
-<script src="ui.js?v=115"></script>
+<script src="ui.js?v=117"></script>
 <script>MP.mountChrome({ page: 'legal', size: true }); MP.fill();
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const t = document.getElementById(b.dataset.c).textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (_) { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.c)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1600); });</script>
 </body>

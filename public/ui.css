@@ -1187,3 +1187,12 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 .ntf{display:flex;flex-direction:column;gap:10px;padding:8px 0}
 .ntf input,.ntf textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;width:100%;box-sizing:border-box}
 .th .wicon{font-size:22px}
+.cp{font-size:12px;color:var(--mut);margin-top:6px}
+/* surge */
+.sgb{position:fixed;z-index:620;top:12px;left:68px;right:12px;max-width:340px;background:#E03C31;color:#fff;border:0;border-radius:999px;padding:10px 14px;font:700 14px/1.2 inherit;box-shadow:0 4px 14px #0004;text-align:left;animation:sgp 2s ease-in-out infinite}
+@keyframes sgp{50%{box-shadow:0 0 0 7px #E03C3133,0 4px 14px #0004}}
+.sgring{animation:sgr 2s ease-in-out infinite}@keyframes sgr{50%{stroke-opacity:.35;fill-opacity:.2}}
+@media(prefers-reduced-motion:reduce){.sgb,.sgring{animation:none}}
+.sgh{display:block;width:100%;margin:0 0 10px;background:#E03C31;color:#fff;border:0;border-radius:14px;padding:12px 14px;font:700 15px/1.2 inherit;text-align:left}
+.newt.wide{display:block;width:100%;margin:0 0 10px;background:#007A4D;color:#fff;border:0;border-radius:14px;padding:12px;font-weight:700;font-size:15px}
+.wxfind{width:100%;box-sizing:border-box;margin:12px 0 8px;padding:12px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;background:#fff}

@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=115"></script>
-<link rel="stylesheet" href="ui.css?v=115">
+<script src="theme.js?v=117"></script>
+<link rel="stylesheet" href="ui.css?v=117">
 </head>
 <body class="map">
 <div id="wrap">
@@ -193,14 +193,14 @@
       <button type="button" data-go="#layBtn"><span data-ico="layers" data-size="22"></span><span><b>Map type and places</b><small>Street, light, dark, satellite. Shops, health, fuel</small></span></button>
       <button type="button" data-go="#fltBtn"><span data-ico="filter" data-size="22"></span><span><b>Filter alerts</b><small>Choose which alerts show</small></span></button>
       <button type="button" data-go="#alertBtn"><span data-ico="bell" data-size="22"></span><span><b>Notifications</b><small>Alerts for areas you care about</small></span></button>
-      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Community feed</b><small>Confirm, comment and see what is happening</small></span></button>
+      <button type="button" data-open="feed"><span data-ico="eye" data-size="22"></span><span><b>Chat</b><small>Talk about what is happening near you</small></span></button>
       <button type="button" data-open="trends"><span data-ico="map" data-size="22"></span><span><b>Trends</b><small>What is being reported, and when</small></span></button>
     </div>
   </div>
 
   <div class="sheet" id="feedSheet" hidden>
-    <h3 id="fdT">Community feed</h3>
-    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Feed</button><button type="button" id="fdTabChat">💬 Chat</button><button type="button" id="fdTabFol">Following</button><button type="button" id="fdTabT">Stats</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
+    <h3 id="fdT">Chat</h3>
+    <div class="fbar"><div class="ftabs"><button type="button" id="fdTabF" class="on">Chat</button><button type="button" id="fdTabFol">Following</button><button type="button" id="fdTabT">Stats</button></div><button type="button" id="fdFiltBtn" class="filtbtn" aria-expanded="false">⚙ <span>Filters</span> <i>⌄</i></button></div>
     <div class="fsum" id="fdSum"></div>
     <div class="fchips col" id="fdChips">
     <div class="frow"><select id="fdScopeSel" aria-label="Area"></select><select id="fdDist" aria-label="Distance from you"></select>
@@ -276,8 +276,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=115"></script>
-<script src="ui.js?v=115"></script>
+<script src="i18n.js?v=117"></script>
+<script src="towns.js"></script>
+<script src="ui.js?v=117"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -567,7 +568,7 @@ function locate(cb, bad) {
   navigator.geolocation.getCurrentPosition(pos => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; cb && cb(here); },
     () => { if (bad) bad(); else toast('Could not get your location. You can still move the map by hand.'); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
 }
-$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = 15; try { rg.value = rg2.value = vOf(15); if ($('#tRadN')) $('#tRadN').value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
+$('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } radiusKm = defRad(); try { rg.value = rg2.value = vOf(radiusKm); if ($('#tRadN')) $('#tRadN').value = 15; $('#radV').textContent = $('#tRadV').textContent = '15 km'; store.set('mp_radius_v2', '15'); } catch (_) {} locate(p => { if (radRing) { map.removeLayer(radRing); radRing = null; } if (radLab) { map.removeLayer(radLab); radLab = null; } radOn = false; map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
 const SHEETS = ['meSheet', 'sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'navSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
@@ -578,106 +579,7 @@ function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets()
 const PROV = [['GP', 'Gauteng', -26.2, 28.1, 9], ['WC', 'Western Cape', -33.5, 20.5, 8], ['EC', 'Eastern Cape', -32.5, 26.5, 8], ['KZN', 'KwaZulu-Natal', -29.0, 30.9, 8],
   ['FS', 'Free State', -28.5, 26.5, 8], ['LP', 'Limpopo', -23.5, 29.5, 8], ['MP', 'Mpumalanga', -25.8, 30.0, 8], ['NW', 'North West', -26.5, 25.5, 8], ['NC', 'Northern Cape', -29.5, 21.5, 7]];
 const PN = Object.fromEntries(PROV.map(p => [p[0], p[1]]));
-const PL = `Johannesburg|GP|-26.2041|28.0473
-Pretoria (Tshwane)|GP|-25.7479|28.2293
-Soweto|GP|-26.2678|27.8585
-Sandton|GP|-26.1076|28.0567
-Centurion|GP|-25.8603|28.1894
-Midrand|GP|-25.9992|28.1263
-Benoni|GP|-26.1885|28.3208
-Boksburg|GP|-26.2125|28.2596
-Germiston|GP|-26.2309|28.1677
-Roodepoort|GP|-26.1625|27.8672
-Randburg|GP|-26.0936|28.0064
-Krugersdorp|GP|-26.1017|27.7733
-Vereeniging|GP|-26.6731|27.9261
-Vanderbijlpark|GP|-26.7114|27.8379
-Alberton|GP|-26.2677|28.1220
-Springs|GP|-26.25|28.45
-Kempton Park|GP|-26.1|28.23
-Tembisa|GP|-25.9964|28.2268
-Alexandra|GP|-26.1028|28.0956
-Mamelodi|GP|-25.7137|28.3585
-Soshanguve|GP|-25.5169|28.1019
-Randfontein|GP|-26.185|27.701
-Cape Town|WC|-33.9249|18.4241
-Stellenbosch|WC|-33.9321|18.8602
-Paarl|WC|-33.7342|18.9621
-George|WC|-33.963|22.4617
-Mossel Bay|WC|-34.1831|22.146
-Knysna|WC|-34.0363|23.0471
-Worcester|WC|-33.6465|19.4485
-Hermanus|WC|-34.4187|19.2345
-Mitchells Plain|WC|-34.05|18.6167
-Khayelitsha|WC|-34.0396|18.6746
-Somerset West|WC|-34.0782|18.8433
-Oudtshoorn|WC|-33.592|22.202
-Bellville|WC|-33.9|18.63
-Malmesbury|WC|-33.4614|18.7283
-Gqeberha (Port Elizabeth)|EC|-33.9608|25.6022
-East London|EC|-33.0153|27.9116
-Mthatha|EC|-31.5889|28.7844
-Makhanda (Grahamstown)|EC|-33.3042|26.5328
-Komani (Queenstown)|EC|-31.8976|26.8753
-Kariega (Uitenhage)|EC|-33.7578|25.397
-Jeffreys Bay|EC|-34.0505|24.9206
-Bhisho|EC|-32.847|27.442
-Butterworth|EC|-32.33|28.15
-Durban|KZN|-29.8587|31.0218
-Pietermaritzburg|KZN|-29.6006|30.3794
-Richards Bay|KZN|-28.783|32.0377
-Ladysmith|KZN|-28.5522|29.7794
-Newcastle|KZN|-27.7577|29.9318
-Umlazi|KZN|-29.9667|30.8833
-Pinetown|KZN|-29.8167|30.8667
-Ballito|KZN|-29.539|31.214
-Port Shepstone|KZN|-30.7414|30.455
-Empangeni|KZN|-28.75|31.9
-Vryheid|KZN|-27.769|30.794
-KwaDukuza (Stanger)|KZN|-29.327|31.29
-Bloemfontein|FS|-29.0852|26.1596
-Welkom|FS|-27.9774|26.7346
-Bethlehem|FS|-28.23|28.307
-Kroonstad|FS|-27.65|27.2333
-Sasolburg|FS|-26.8167|27.8167
-Parys|FS|-26.9|27.46
-Botshabelo|FS|-29.2333|26.7167
-Phuthaditjhaba|FS|-28.5333|28.8167
-Polokwane|LP|-23.9045|29.4689
-Tzaneen|LP|-23.8332|30.1635
-Thohoyandou|LP|-22.9456|30.485
-Musina|LP|-22.353|30.04
-Mokopane|LP|-24.1944|29.0097
-Lephalale|LP|-23.6833|27.7167
-Phalaborwa|LP|-23.943|31.141
-Makhado (Louis Trichardt)|LP|-23.043|29.904
-Mbombela (Nelspruit)|MP|-25.4753|30.9694
-eMalahleni (Witbank)|MP|-25.8713|29.2332
-Secunda|MP|-26.55|29.17
-Middelburg|MP|-25.77|29.465
-Ermelo|MP|-26.533|29.983
-Standerton|MP|-26.933|29.25
-Mashishing (Lydenburg)|MP|-25.097|30.457
-White River|MP|-25.33|31.01
-Barberton|MP|-25.786|31.053
-Hazyview|MP|-25.05|31.13
-Mahikeng|NW|-25.856|25.6403
-Rustenburg|NW|-25.6676|27.2421
-Potchefstroom|NW|-26.7145|27.097
-Klerksdorp|NW|-26.8521|26.6667
-Brits|NW|-25.635|27.78
-Lichtenburg|NW|-26.15|26.16
-Mogwase|NW|-25.25|27.22
-Vryburg|NW|-26.95|24.73
-Kimberley|NC|-28.7282|24.7499
-Upington|NC|-28.4478|21.2561
-Springbok|NC|-29.664|17.886
-Kuruman|NC|-27.4528|23.4325
-De Aar|NC|-30.649|24.012
-Kathu|NC|-27.696|23.048
-Calvinia|NC|-31.47|19.776
-Port Nolloth|NC|-29.25|16.867
-Postmasburg|NC|-28.33|23.067`.split('\n').map(l => { const [n, p, a, b] = l.split('|'); return { n, p, lat: +a, lng: +b }; });
+const PL = window.SA_PL;
 const POP = ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria (Tshwane)', 'Gqeberha (Port Elizabeth)', 'Bloemfontein', 'Polokwane', 'Mbombela (Nelspruit)', 'Kimberley', 'Soweto'];
 
 let geoT = 0, geoQ = '';
@@ -809,10 +711,10 @@ async function launchArea() {
 let dest = null, destMk = null, destLn = null;
 // alerts are only loaded for the screen you are looking at, so fetch the radius around you and the corridor to a destination as well
 // any distance from 1 to 1000 km: slider is logarithmic (fine control near you, wide reach far out), snaps gently to 15/40/90, or type an exact number
-const RADS = [15, 40, 90], RMAX = 1000, radLbl = k => k + ' km', LN = Math.log(300);
+const defRad = () => Math.max(1, Math.min(1000, Math.round(+store.get('mp_radius_v3') || 5))), RADS = [5, 15, 40, 90], RMAX = 1000, radLbl = k => k + ' km', LN = Math.log(300);
 const kmOf = v => { let k = Math.max(1, Math.round(Math.exp(LN * v / 100))); const n = RADS.find(r => Math.abs(r - k) <= Math.max(1, r * 0.06)); return n || k; };
 const vOf = k => Math.max(0, Math.min(100, Math.round(100 * Math.log(Math.max(1, k)) / LN)));
-let extra = new Map(), radiusKm = Math.max(1, Math.min(RMAX, Math.round(+store.get('mp_radius_v2') || 15)));
+let extra = new Map(), radiusKm = Math.max(1, Math.min(RMAX, Math.round(+store.get('mp_radius_v3') || 5))); // 5 km unless the user chose another distance
 let areaCtr = null; // an area the person chose (province, town or a tapped spot). Alerts and the radius are measured from here, not from where the phone is.
 const anchorKnown = () => !!(areaCtr || here || map.getZoom() >= MINZ);
 const anchor = () => { if (areaCtr) return areaCtr; if (here) return here; const c = map.getCenter(); return { lat: c.lat, lng: c.lng }; };
@@ -898,15 +800,15 @@ function showRadius(fit) {
   if (!radRing) radRing = L.circle([c.lat, c.lng], { radius: 1000, color: '#2F54EB', weight: 1.5, dashArray: '6 6', fillColor: '#2F54EB', fillOpacity: .05, interactive: false }).addTo(map);
   radRing.setLatLng([c.lat, c.lng]); radRing.setRadius(radiusKm * 1000);
   if (fit) radOn = true;
-  if (fit && radiusKm <= 15) map.setView([c.lat, c.lng], 14, { animate: false });
+  if (fit && radiusKm <= 2) map.setView([c.lat, c.lng], 14, { animate: false });
   else if (fit) { const zs = map.options.zoomSnap; map.options.zoomSnap = 0; map.fitBounds(dest && here ? radRing.getBounds().extend([here.lat, here.lng]) : radRing.getBounds(), { animate: false, paddingTopLeft: [12, 60], paddingBottomRight: [12, 170] }); map.options.zoomSnap = zs; if (zs >= 1) map.setZoom(Math.floor(map.getZoom()), { animate: false }); }
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
-function setRad(v, keepNum) { radiusKm = Math.max(1, Math.min(RMAX, Math.round(+v) || 15)); rg.value = rg2.value = vOf(radiusKm); if (!keepNum && $('#tRadN')) $('#tRadN').value = radiusKm; const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; store.set('mp_radius_v2', String(radiusKm)); showRadius(true); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
+function setRad(v, keepNum, user) { radiusKm = Math.max(1, Math.min(RMAX, Math.round(+v) || 5)); rg.value = rg2.value = vOf(radiusKm); if (!keepNum && $('#tRadN')) $('#tRadN').value = radiusKm; const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; if (user) store.set('mp_radius_v3', String(radiusKm)); showRadius(true); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
 let radT = 0;
-if ($('#tRadN')) { $('#tRadN').onchange = () => { setRad($('#tRadN').value); aroundKey = ''; loadAround(); }; $('#tRadN').oninput = () => { const v = +$('#tRadN').value; if (v >= 1 && v <= RMAX) { setRad(v, true); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 500); } }; }
-[rg, rg2].forEach(r => { r.oninput = () => { setRad(kmOf(+r.value)); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
+if ($('#tRadN')) { $('#tRadN').onchange = () => { setRad($('#tRadN').value, false, true); aroundKey = ''; loadAround(); }; }
+[rg, rg2].forEach(r => { r.oninput = () => { setRad(kmOf(+r.value), false, true); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
 rg.value = rg2.value = vOf(radiusKm); if ($('#tRadN')) $('#tRadN').value = radiusKm; $('#tRadV').textContent = radLbl(radiusKm); $('#radV').textContent = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = radLbl(radiusKm);
 $('#tDrive').onclick = () => $('#driveBtn').click();
 $('#tGo').onclick = () => {
@@ -1565,8 +1467,8 @@ function openFeed(tab) {
 let fdLoc = false;
 function fdWhereTxt() { return fdScope ? fdScope.name : (areaCtr ? areaCtr.name : tr('Near me')) + ' · ' + radiusKm + ' km'; }
 async function renderFeed() {
-  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); $('#fdTabChat').classList.toggle('on', fdTab === 'chat'); $('#chatBar').hidden = fdTab !== 'chat'; $('#fdNote').textContent = fdTab === 'chat' ? tr('Be kind. No names or accusations. Not for emergencies: call. People within 10 km of you can read this.') : tr('Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.'); stopChat(); $('#fdFiltBtn').hidden = fdTab !== 'feed'; if (fdTab !== 'feed') $('#fdChips').classList.add('col');
-  $('#fdT').textContent = tr('Community feed'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed';
+  $('#fdTabF').classList.toggle('on', fdTab === 'feed'); $('#fdTabT').classList.toggle('on', fdTab === 'trends'); $('#fdTabFol').classList.toggle('on', fdTab === 'fol'); const inTh = chatView === 'thread' && !!chatThread; $('#chatBar').hidden = !inTh; $('#fdNote').textContent = inTh ? tr('Be kind. No names or accusations. Not for emergencies: call. People within 10 km of you can read this.') : tr('Posts are anonymous. Never name or accuse a person. Votes help neighbours judge what is true.'); stopChat(); $('#fdFiltBtn').hidden = fdTab !== 'feed' || inTh; if (fdTab !== 'feed' || inTh) $('#fdChips').classList.add('col');
+  $('#fdT').textContent = tr('Chat'); fdSummary(); $('#fdCat').hidden = $('#fdSortSel').hidden = $('#fdStage').hidden = fdTab !== 'feed' || inTh;
   drawScope();
   const box = $('#fdBody'); box.replaceChildren(h('p', { class: 'note', text: tr('Loading…') }));
   if (!fdScope && !anchorKnown()) { // never read the feed from a zoomed-out map: use where the person is, then their radius
@@ -1574,7 +1476,7 @@ async function renderFeed() {
     if (!fdLoc) { fdLoc = true; locate(() => { fdLoc = false; if (!$('#feedSheet').hidden) renderFeed(); }, () => { fdLoc = false; box.replaceChildren(h('div', { class: 'fempty' }, h('p', { class: 'note', text: tr('Turn on location, or pick an area, to see what is happening near you.') }), h('button', { type: 'button', class: 'btn', text: tr('Pick an area'), onclick: () => { closeSheets(); pickArea(); } }))); }); }
     return;
   }
-  try { fdTab === 'trends' ? await drawTrends(box) : fdTab === 'chat' ? await drawChat(box) : await drawFeed(box); if (fdTab === 'fol') await followThreads(box); }
+  try { inTh ? await drawChat(box) : fdTab === 'trends' ? await drawTrends(box) : await drawFeed(box); if (fdTab === 'fol' && !inTh) await followThreads(box); }
   catch (_) { box.replaceChildren(h('p', { class: 'note', text: tr('Could not load. Check your connection and try again.') })); }
 }
 async function drawFeed(box) {
@@ -1583,14 +1485,19 @@ async function drawFeed(box) {
   if (fol) { const ids = Object.keys(getFollow()); d = ids.length ? await api('GET', '/feed?ids=' + ids.join(',')) : { posts: [] }; $('#fdSum').textContent = d.posts.length + ' ' + tr('followed reports'); }
   else d = await api('GET', '/feed?' + fdQuery() + (cat ? '&cat=' + cat : '') + '&sort=' + ($('#fdSortSel').value === 'near' ? 'new' : $('#fdSortSel').value) + (sg ? '&st=' + sg : ''));
   box.replaceChildren();
+  let tcs = [];
+  if (!fol) {
+    box.append(h('button', { type: 'button', class: 'newt wide', text: '＋ ' + tr('Start a new thread'), onclick: () => requireJoin(() => newThreadForm($('#fdBody'))) }));
+    if (joined() && !cat) { try { const a = anchor(), r = await api('GET', '/threads?lat=' + a.lat.toFixed(3) + '&lng=' + a.lng.toFixed(3) + '&sort=' + ($('#fdSortSel').value === 'hot' ? 'hot' : 'new')); tcs = r.threads.map(t => thCard({ ...t, kind: 't' })); tcs.forEach(c => box.append(c)); } catch (_) {} }
+  }
   if (!fol && $('#fdSortSel').value === 'near') { const b = anchor(); d.posts.sort((a, c) => dist(b.lat, b.lng, a.lat, a.lng) - dist(b.lat, b.lng, c.lat, c.lng)); }
   if (fol) { const f = getFollow(); d.posts.forEach(x => { const o = f[x.id]; x.upd = !!o && (o.s !== x.stage || x.comments > o.c); }); d.posts.sort((a, c) => (c.upd | 0) - (a.upd | 0)); }
   else fdSummary(d.posts.length);
   if (!fol) { try { const o = await offAlerts(); o.forEach(a => box.append(offCard(a))); } catch (_) {} }
-  if (!d.posts.length) {
+  if (!d.posts.length && !tcs.length) {
     const em = h('div', { class: 'fempty' }, h('p', { class: 'note', text: fol ? tr('You are not following any reports yet. Tap 🔔 Follow on a report and it will appear here, wherever it is, with its latest status.') : tr('Nothing reported here in this period. Be the first to warn your neighbours.') }));
     if (!fol) {
-      if (!fdScope && radiusKm < 40) em.append(h('button', { type: 'button', class: 'btn', text: tr('Widen to 40 km'), onclick: () => { setRad(40); aroundKey = ''; loadAround(); drawDist(); renderFeed(); } }));
+      if (!fdScope && radiusKm < 40) em.append(h('button', { type: 'button', class: 'btn', text: tr('Widen to 40 km'), onclick: () => { setRad(40, false, true); aroundKey = ''; loadAround(); drawDist(); renderFeed(); } }));
       if ($('#fdDays').value !== '30') em.append(h('button', { type: 'button', class: 'btn ghost', text: tr('Look back 30 days'), onclick: () => { $('#fdDays').value = '30'; saveFd(); renderFeed(); } }));
       em.append(h('button', { type: 'button', class: 'btn', text: '+ ' + tr('Be the first to report'), onclick: () => { closeSheets(); $('#fab').click(); } }));
     }
@@ -1642,7 +1549,7 @@ function placeName(p, el) { // name the spot from coordinates rounded to ~500 m,
 const FDK = ['fdCat', 'fdSortSel', 'fdStage', 'fdDays'];
 function saveFd() { try { localStorage.setItem('mp_fdf', JSON.stringify(Object.fromEntries(FDK.map(i => [i, $('#' + i).value])))); } catch (_) {} }
 function loadFd() { try { const o = JSON.parse(localStorage.getItem('mp_fdf') || '{}'); FDK.forEach(i => { const e = $('#' + i); if (o[i] != null && [...e.options].some(x => x.value === o[i])) e.value = o[i]; }); } catch (_) {} }
-setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden && fdTab !== 'trends' && fdTab !== 'chat') renderFeed(); }, 60000);
+setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden && fdTab !== 'trends' && chatView !== 'thread') renderFeed(); }, 60000);
 (function () { // pull down at the top of the list to refresh
   const b = $('#fdBody'); let y0 = null;
   b.addEventListener('touchstart', e => { y0 = b.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
@@ -1722,7 +1629,7 @@ function drawDist() { // distance only matters for "Near me"; provinces and town
   [...new Set([2, 5, 10, 15, 25, 40, 90, 150, 300, radiusKm])].sort((a, b) => a - b).forEach(k => d.append(new Option(tr('Within') + ' ' + k + ' km', String(k))));
   d.value = String(radiusKm);
 }
-$('#fdDist').onchange = e => { setRad(+e.target.value); aroundKey = ''; loadAround(); renderFeed(); };
+$('#fdDist').onchange = e => { setRad(+e.target.value, false, true); aroundKey = ''; loadAround(); renderFeed(); };
 $('#fdScopeSel').onchange = e => {
   const v = e.target.value;
   if (v === 'town') { closeSheets(); renderGo(); openSheet('goSheet'); toast('Pick a town or tap the map, then open the feed again.'); return; }
@@ -1732,22 +1639,21 @@ $('#fdScopeSel').onchange = e => {
 };
 $('#fdSortSel').onchange = () => { saveFd(); renderFeed(); };
 $('#fdTabF').onclick = () => { fdTab = 'feed'; renderFeed(); };
-$('#fdTabT').onclick = () => { fdTab = 'trends'; renderFeed(); };
-$('#fdTabFol').onclick = () => { fdTab = 'fol'; renderFeed(); };
-$('#fdTabChat').onclick = () => { fdTab = 'chat'; chatView = 'hub'; renderFeed(); };
+$('#fdTabT').onclick = () => { fdTab = 'trends'; chatView = 'list'; renderFeed(); };
+$('#fdTabFol').onclick = () => { fdTab = 'fol'; chatView = 'list'; renderFeed(); };
 $('#fdDays').onchange = () => { saveFd(); renderFeed(); }; $('#fdCat').onchange = () => { saveFd(); renderFeed(); }; $('#fdStage').onchange = () => { saveFd(); renderFeed(); };
 function runAct() {
   const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat|near)(?::([\w-]+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
-  if (act === 'chat') chatView = 'hub';
-  if (act === 'feed' || act === 'trends' || act === 'chat') setTimeout(() => openFeed(act), 400);
+  if (act === 'feed' || act === 'trends' || act === 'chat') setTimeout(() => openFeed(act === 'chat' ? 'feed' : act), 400);
   if (act === 'post') { postFocus = m[2] || null; goMyArea(); setTimeout(() => $('#fab').click(), 300); }
   if (act === 'pin' && m[2]) (async () => { try { const d = await api('GET', '/feed?ids=' + m[2]); const p = (d.posts || [])[0]; if (!p) { toast('That report is no longer available.'); return launchArea(); } setTimeout(() => openPinSheet(p), 600); } catch (_) { launchArea(); } })();
   if (act === 'me') setTimeout(() => openMe(m[2] === 'inbox' ? 2 : 0), 400);
   if (act === 'drive') setTimeout(() => $('#driveBtn').click(), 300);
   if (act === 'travel') { goMyArea(); setTimeout(() => enterTravel(true), 200); }
+  if (act === 'surge') { goMyArea(true); let n = 0; const t = setInterval(() => { n++; loadSurge().then(() => { if (sgList[0] || n > 12) { clearInterval(t); if (sgList[0]) flySurge(sgList[0]); } }); }, 1000); }
   if (act === 'near') { goMyArea(true); let n = 0; const t = setInterval(() => { n++; if (lastHit.length || n > 20) { clearInterval(t); closeSheets(); if (lastHit.length) openNear(lastHit, $('#hT').textContent); else toast('No alerts near you yet.'); } }, 400); }
   if (act === 'alerts') setTimeout(() => $('#alertBtn').click(), 300);
   if (act === 'places') { goMyArea(); setTimeout(() => { renderLay(); openSheet('laySheet'); }, 600); }
@@ -1861,7 +1767,7 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
     const c = map.getCenter(), b = map.getBounds(), km = Math.min(60, Math.max(5, Math.round(c.distanceTo(b.getNorthEast()) / 1000))), k = c.lat.toFixed(2) + c.lng.toFixed(2) + km;
     if (k === key) return; key = k;
     try {
-      const r = await fetch('/api/map/hotspots?lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3) + '&km=' + km, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
+      const r = await fetch('/api/map/hotspots?lat=' + c.lat.toFixed(2) + '&lng=' + c.lng.toFixed(2) + '&km=' + km, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
       const d = await r.json(); zl.clearLayers();
       d.cells.forEach(x => { const col = ZG[x.g][1]; L.circle([x.s + d.size / 2, x.w + d.size / 2], { radius: 300, stroke: true, weight: 2, dashArray: ZG[x.g][2], color: col, opacity: x.hi ? .9 : .6, fillColor: col, fillOpacity: x.hi ? .34 : .17, interactive: false }).addTo(zl); });
       if (window.zkShow) zkShow(d.cells.length); zl.addTo(map); zl.eachLayer(l => l.bringToBack && l.bringToBack());
@@ -1872,15 +1778,33 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
   setTimeout(draw, 1500);
 })();
 
+// ---- Surge: lots of people reporting the same thing in one place (fire, flood, crime wave). Pulsing ring plus a tap-to-fly banner.
+const SGK = { fire: ['🔥', 'Fire surge'], flood: ['🌊', 'Flood surge'], crime: ['🚨', 'Crime surge'], accident: ['💥', 'Accident surge'], road: ['🚧', 'Roadblock surge'], outage: ['⚡', 'Outage surge'] };
+let sgList = [], sgLay = L.layerGroup().addTo(map);
+const sgBar = h('button', { type: 'button', class: 'sgb', hidden: true }); document.body.append(sgBar);
+function flySurge(x) { map.flyTo([x.lat, x.lng], Math.max(12, 15 - Math.round(Math.log2(x.r + 1))), { duration: .8 }); }
+async function loadSurge() {
+  try {
+    const c = anchor(); if (!c) return;
+    const r = await fetch('/api/map/surge?lat=' + c.lat.toFixed(2) + '&lng=' + c.lng.toFixed(2) + '&km=50', { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
+    sgList = (await r.json()).surges || []; sgLay.clearLayers();
+    sgList.forEach(x => { L.circle([x.lat, x.lng], { radius: x.r * 1000, color: '#E03C31', weight: 2, fillColor: '#E03C31', fillOpacity: .1, className: 'sgring', interactive: false }).addTo(sgLay); });
+    const t = sgList[0]; if (!t) { sgBar.hidden = true; return; }
+    const k = SGK[t.kind] || ['⚠️', 'Surge'];
+    sgBar.textContent = k[0] + ' ' + tr(k[1]) + ' · ' + t.n + ' ' + tr('reports') + ' · ' + (t.d < 1 ? '<1' : Math.round(t.d)) + ' km ›'; sgBar.hidden = false; sgBar.onclick = () => flySurge(t);
+  } catch (_) {}
+}
+setTimeout(loadSurge, 2500); setInterval(() => { if (!document.hidden) loadSurge(); }, 120000);
+
 // ---- Neighbourhood chat: part of the Feed. People within 5 km of the same spot read and post here.
-let chatT = 0, chatLast = 0, chatPt = null, chatView = 'hub', chatSub = 0, chatThread = null;
+let chatT = 0, chatLast = 0, chatPt = null, chatView = 'list', chatSub = 0, chatThread = null;
 function stopChat() { clearInterval(chatT); chatT = 0; }
 const timeMs = t => Date.now() - t;
 function thCard(it) { // one card for a topic thread or a report thread
   const rising = it.kind === 't' ? it.n24 >= 5 : (it.comments >= 3 && Date.now() - it.created_at < 6 * 3600e3);
   const lab = it.kind === 't' ? it.title : (CATS[it.category] || [0, 'Alert'])[1];
   const sm = h('small', { class: 'tp' }, it.kind === 't' ? (it.name || '') : '');
-  const el = h('button', { type: 'button', class: 'th', onclick: () => it.kind === 't' ? openThread(it) : openPinSheet(it, () => { chatView = 'hub'; openFeed('chat'); }) },
+  const el = h('button', { type: 'button', class: 'th', onclick: () => it.kind === 't' ? openThread(it) : openPinSheet(it) },
     it.kind === 't' ? h('span', { class: 'wicon', text: '💬' }) : emo(it.category, 'wem'),
     h('div', { class: 'tb' }, h('b', {}, lab, rising ? h('span', { class: 'updb', text: '🔥 ' + tr('rising') }) : ''), sm,
       it.tc ? h('p', { class: 'tq', text: '“' + it.tc + '”' }) : '',
@@ -1888,7 +1812,7 @@ function thCard(it) { // one card for a topic thread or a report thread
   if (it.kind === 'p') try { placeName(it, sm); } catch (_) {}
   return el;
 }
-function openThread(t) { chatThread = { id: t.id, title: t.title }; chatView = 'thread'; fdTab = 'chat'; openFeed('chat'); }
+function openThread(t) { chatThread = { id: t.id, title: t.title }; chatView = 'thread'; openFeed(fdTab === 'fol' ? 'fol' : 'feed'); }
 function newThreadForm(box) {
   const a = anchor(); if (!a || !anchorKnown()) { toast(tr('Turn on location first.')); return; }
   const ti = h('input', { id: 'ntT', maxlength: '80', placeholder: tr('What do you want to talk about?'), autocomplete: 'off', 'aria-label': tr('Topic') });
@@ -1900,32 +1824,17 @@ function newThreadForm(box) {
   box.replaceChildren(h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => renderFeed() }), h('div', { class: 'ntf' }, h('b', { text: tr('Start a thread') }), h('p', { class: 'note', text: tr('Anyone within 10 km can read it and join in. Keep it kind. No names or accusations.') }), ti, tx, go, no));
   ti.focus();
 }
-async function drawHub(box) { // chat = every conversation near you: report threads and topics people started
-  $('#chatBar').hidden = true;
-  const subs = h('div', { class: 'csub' }, ...['Nearby', 'Trending'].map((l, i) => h('button', { type: 'button', class: i === chatSub ? 'on' : '', text: tr(l), onclick: () => { chatSub = i; renderFeed(); } })),
-    h('button', { type: 'button', class: 'newt', text: '＋ ' + tr('New thread'), onclick: () => requireJoin(() => newThreadForm(box)) }));
-  const list = h('div', { class: 'thl' }); box.replaceChildren(subs, list);
-  $('#fdSum').textContent = tr('Conversations within') + ' ' + radiusKm + ' km';
-  const a = anchor(), jobs = [api('GET', '/feed?' + fdQuery() + '&sort=' + (chatSub === 1 ? 'hot' : 'new')).then(d => d.posts.filter(p => p.comments > 0).map(p => ({ ...p, kind: 'p' })))];
-  if (joined()) jobs.push(api('GET', '/threads?lat=' + a.lat.toFixed(3) + '&lng=' + a.lng.toFixed(3) + '&sort=' + (chatSub === 1 ? 'hot' : 'new')).then(d => d.threads.map(t => ({ ...t, kind: 't' }))).catch(() => []));
-  const items = (await Promise.all(jobs)).flat();
-  items.sort((x, y) => chatSub === 1 ? ((y.n24 || y.comments || 0) - (x.n24 || x.comments || 0)) : ((y.last_ts || y.created_at) - (x.last_ts || x.created_at)));
-  if (!joined()) list.append(h('p', { class: 'note', text: tr('Join with a made-up name to see topic threads and start your own.') }));
-  if (!items.length) { list.append(h('p', { class: 'note', text: tr('Nothing yet. Start a thread, or comment on a report, and the conversation shows here.') })); return; }
-  items.forEach(it => list.append(thCard(it)));
-}
 async function followThreads(box) { // topic threads you follow sit above followed reports
   if (!joined()) return; const ids = Object.keys(getFollow()); if (!ids.length) return;
   try { const d = await api('GET', '/threads?ids=' + ids.join(',')); if (!d.threads.length) return; const wrap = h('div', { class: 'thl' }, ...d.threads.map(t => thCard({ ...t, kind: 't' }))); box.prepend(wrap); } catch (_) {}
 }
 async function drawChat(box) { // inside a topic thread
-  if (chatView !== 'thread' || !chatThread) return drawHub(box);
-  if (!joined()) { chatView = 'hub'; return drawHub(box); }
+  if (!joined()) { chatView = 'list'; return drawFeed(box); }
   const T = chatThread; chatLast = 0; $('#fdSum').textContent = T.title;
   const fol = () => !!getFollow()[T.id], fb = h('button', { type: 'button', class: 'fpill', text: fol() ? '✓ ' + tr('Following') : '+ ' + tr('Follow') });
   fb.onclick = () => { const f = getFollow(); if (f[T.id]) delete f[T.id]; else f[T.id] = { s: 't', c: 0 }; setFollow(f); fb.textContent = fol() ? '✓ ' + tr('Following') : '+ ' + tr('Follow'); };
   const list = h('div', { class: 'chl' });
-  box.replaceChildren(h('div', { class: 'thh' }, h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => { chatView = 'hub'; renderFeed(); } }), fb), h('h3', { class: 'tht', text: T.title }), list);
+  box.replaceChildren(h('div', { class: 'thh' }, h('button', { type: 'button', class: 'pbk', text: '‹ ' + tr('Chats'), onclick: () => { chatView = 'list'; renderFeed(); } }), fb), h('h3', { class: 'tht', text: T.title }), list);
   const add = ms => {
     const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     ms.forEach(x => { chatLast = Math.max(chatLast, x.ts); list.append(h('div', { class: 'cm' + (x.mine ? ' me' : '') }, x.mine ? '' : avEl(x.avatar, 28), h('div', { class: 'cb' }, h('small', {}, x.mine ? tr('You') : x.name, ' · ' + agoTxt(x.ts), x.mine ? '' : h('button', { type: 'button', class: 'cf', 'aria-label': tr('Report'), text: '⚑', onclick: async () => { if (!confirm(tr('Report this message?'))) return; try { await api('POST', '/chat/' + x.id + '/flag', {}); toast(tr('Thanks. We will look.')); } catch (_) {} } })), h('p', { text: x.text })))); });

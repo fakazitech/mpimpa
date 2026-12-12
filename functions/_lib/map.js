@@ -325,6 +325,39 @@ async function hotspots(request, env, H) {
   return H.json({ size: G, cells: rows.slice(0, 400) });
 }
 
+// Surge: many people reporting the same kind of thing close together in the last 3 hours (a veld fire, a flood, a crime wave).
+// Needs 5+ reports from 3+ different people in one ~3 km cell, so one person cannot fake a surge.
+const SURGE_OF = { fire: 'fire', flood: 'flood', break_in: 'crime', hijacking: 'crime', robbery: 'crime', crash: 'accident', roadblock: 'road', outage: 'outage' };
+async function surge(request, env, H) {
+  const u = new URL(request.url), b = areaBox(u); if (!b) return H.fail('bad_area');
+  const since = Date.now() - 3 * HOUR;
+  const { results } = await env.DB.prepare("SELECT category, lat, lng, user_id FROM map_pins WHERE status = 'active' AND expires_at > ?1 AND created_at >= ?2 AND lat BETWEEN ?3 AND ?4 AND lng BETWEEN ?5 AND ?6 LIMIT 5000").bind(Date.now(), since, b.s, b.n, b.w, b.e).all();
+  const by = {}, S = 0.02; // bucket into ~2 km cells; a surge is the busiest 3x3 block of cells (about 6 km across)
+  for (const p of results) { const kind = SURGE_OF[p.category]; if (kind) (by[kind] = by[kind] || []).push(p); }
+  const out = [];
+  for (const [kind, all] of Object.entries(by)) {
+    const cells = new Map();
+    for (const p of all) { const k = Math.floor(p.lat / S) + ':' + Math.floor(p.lng / S); (cells.get(k) || cells.set(k, []).get(k)).push(p); }
+    const used = new Set();
+    for (let round = 0; round < 3; round++) {
+      let best = null;
+      for (const k of cells.keys()) {
+        if (used.has(k)) continue; const [a, c] = k.split(':').map(Number); let pts = [];
+        for (let da = -1; da <= 1; da++) for (let dc = -1; dc <= 1; dc++) { const kk = (a + da) + ':' + (c + dc); if (!used.has(kk) && cells.has(kk)) pts = pts.concat(cells.get(kk)); }
+        if (!best || pts.length > best.pts.length) best = { k, pts };
+      }
+      if (!best || best.pts.length < 5) break;
+      const [a, c] = best.k.split(':').map(Number); for (let da = -1; da <= 1; da++) for (let dc = -1; dc <= 1; dc++) used.add((a + da) + ':' + (c + dc));
+      const pts = best.pts; if (new Set(pts.map(q => q.user_id)).size < 3) continue;
+      const la = pts.reduce((x, q) => x + q.lat, 0) / pts.length, ln = pts.reduce((x, q) => x + q.lng, 0) / pts.length;
+      const r = Math.max(1, ...pts.map(q => hav(la, ln, q.lat, q.lng))), d = hav(b.la, b.ln, la, ln); if (d > b.km) continue;
+      out.push({ kind, n: pts.length, lat: +la.toFixed(3), lng: +ln.toFixed(3), r: +Math.min(r + 0.5, 6).toFixed(1), d: +d.toFixed(1) });
+    }
+  }
+  out.sort((x, y) => y.n - x.n);
+  return H.json({ surges: out.slice(0, 5) });
+}
+
 async function feed(request, env, H, me) {
   await ensureMedia(env); await ensureNote(env); await ensureComments(env);
   const u = new URL(request.url);
@@ -448,6 +481,18 @@ async function commentAct(env, H, me, id, act) {
   return H.json({ ok: true });
 }
 
+// Area summaries are the same for everyone nearby, so compute once a minute per ~1 km cell and serve the rest from the edge cache.
+async function cachedGet(request, wu, run) {
+  const u = new URL(request.url);
+  for (const k of ['lat', 'lng']) { const v = num(u.searchParams.get(k)); if (!isNaN(v)) u.searchParams.set(k, v.toFixed(2)); }
+  const req = new Request(u.toString(), { method: 'GET' }), c = typeof caches !== 'undefined' ? caches.default : null;
+  try { if (c) { const hit = await c.match(req); if (hit) return hit; } } catch (_) {}
+  const res = await run(req); if (!res.ok) return res;
+  const out = new Response(res.body, res); out.headers.set('cache-control', 'public, max-age=60');
+  try { if (c && wu) wu(c.put(req, out.clone())); } catch (_) {}
+  return out;
+}
+
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -456,7 +501,8 @@ export async function handleMap(request, env, path, H, wu) {
   if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
-  if (path === '/hotspots' && m === 'GET') return hotspots(request, env, H);
+  if (path === '/hotspots' && m === 'GET') return cachedGet(request, wu, r => hotspots(r, env, H));
+  if (path === '/surge' && m === 'GET') return cachedGet(request, wu, r => surge(r, env, H));
   if (path === '/pins/status' && m === 'GET') return pinStatus(request, env, H);
   if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
   if (path === '/stats' && m === 'GET') return stats(request, env, H);
