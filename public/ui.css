@@ -1198,3 +1198,5 @@ body:has(.sheet:not([hidden])) .zkb,body:has(.sheet:not([hidden])) .zkey{display
 .wxfind{width:100%;box-sizing:border-box;margin:12px 0 8px;padding:12px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .a2hs{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-left:4px solid #FFB612;border-radius:12px;font-size:14px;line-height:1.35}
 .a2t{flex:1}.a2b{border:0;background:#007A4D;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700}.a2x{border:0;background:none;font-size:22px;line-height:1;padding:0 4px;color:#6b7280}
+.shr{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:12px 0 0;padding:6px;background:none;border:0;color:var(--mut,#6b7280);font:600 13px/1.2 inherit}.shr svg{opacity:.8}
+.afs{display:block;width:100%;margin-top:6px;background:none;border:0;color:var(--mut,#6b7280);font:600 12.5px/1.2 inherit;padding:6px}

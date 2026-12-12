@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=118"></script>
-<link rel="stylesheet" href="ui.css?v=118">
+<script src="theme.js?v=119"></script>
+<link rel="stylesheet" href="ui.css?v=119">
 </head>
 <body class="map">
 <div id="wrap">
@@ -43,6 +43,7 @@
   <div class="ask" id="after" hidden>
     <b id="afterQ"></b>
     <div class="row2"><button class="y" id="afterMore" type="button">Add detail</button><button id="afterUndo" type="button">Undo</button><button id="afterX" type="button">Done</button></div>
+    <button type="button" class="afs" id="afterShare">Tell a neighbour about Siza</button>
   </div>
   <div class="ask" id="pickCard" hidden>
     <b id="pcName">Selected spot</b><small id="pcArea"></small>
@@ -276,9 +277,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=118"></script>
+<script src="i18n.js?v=119"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=118"></script>
+<script src="ui.js?v=119"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1258,7 +1259,7 @@ function showNew(r, k) { // make a fresh report appear at once: un-hide its type
 function afterReport(r, zn, other) {
   const [em, l] = CATS[lastPin.cat];
   $('#afterQ').replaceChildren(MP.el('check', 20), r.merged ? tr('Already reported. Counted as a confirmation.') : l + ' ' + tr('reported') + (zn ? ' · ' + tr('Blurred (privacy zone).') : ''));
-  $('#afterUndo').hidden = !!r.merged; $('#afterMore').hidden = !!r.merged; $('#after').hidden = false;
+  $('#afterShare').hidden = !!r.merged; $('#afterUndo').hidden = !!r.merged; $('#afterMore').hidden = !!r.merged; $('#after').hidden = false;
   clearTimeout(afterT); afterT = setTimeout(() => { $('#after').hidden = true; }, 12000);
   if (other) openDetail();
 }
@@ -1778,6 +1779,7 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
   setTimeout(draw, 1500);
 })();
 
+$('#afterShare').onclick = async () => { const r = await MP.share({ title: 'Siza', text: 'I just warned my area on Siza. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') toast('Link copied.'); };
 // ---- Surge: lots of people reporting the same thing in one place (fire, flood, crime wave). Pulsing ring plus a tap-to-fly banner.
 const SGK = { fire: ['🔥', 'Fire surge'], flood: ['🌊', 'Flood surge'], crime: ['🚨', 'Crime surge'], accident: ['💥', 'Accident surge'], road: ['🚧', 'Roadblock surge'], outage: ['⚡', 'Outage surge'] };
 let sgList = [], sgLay = L.layerGroup().addTo(map);

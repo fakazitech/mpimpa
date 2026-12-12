@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=118"></script>
-<link rel="stylesheet" href="ui.css?v=118">
+<script src="theme.js?v=119"></script>
+<link rel="stylesheet" href="ui.css?v=119">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -41,6 +41,7 @@
     </div>
     <div class="a2hs" id="a2hs" hidden><span class="a2t" id="a2t"></span><button type="button" class="a2b" id="a2b" hidden>Install</button><button type="button" class="a2x" id="a2x" aria-label="Dismiss">&times;</button></div>
     <div class="acts2"><a class="bigrep" href="map.html#post"><span>+</span> <b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help">SOS</button></div>
+    <button type="button" class="shr" id="shr"><span id="shrI"></span><span id="shrT">Know a neighbour? Share Siza</span></button>
     <div class="sec-h" id="alerts"><button type="button" class="hlt" id="hlTg" aria-expanded="false" aria-controls="hfWrap"><h2 data-i="latest"></h2></button><a href="map.html" data-i="seeAll"></a></div>
     <div id="hfWrap" hidden>
     <div class="hfeeds" id="hfTabs"><button type="button" class="on" data-k="0">Near me</button><button type="button" data-k="1">Trending</button><button type="button" data-k="2">Following</button></div>
@@ -196,9 +197,9 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=118"></script>
+<script src="i18n.js?v=119"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=118"></script>
+<script src="ui.js?v=119"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -741,6 +742,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; document.getElementById('a2t').textContent = 'Keep Siza on your phone like an app.'; const b = document.getElementById('a2b'); b.hidden = false; b.onclick = async () => { dp.prompt(); try { await dp.userChoice; } catch (_) {} bar.hidden = true; }; show(); });
   window.addEventListener('appinstalled', () => { bar.hidden = true; });
 }
+
+{ const b = document.getElementById('shr'); document.getElementById('shrI').append(MP.el('share', 16));
+  b.onclick = async () => { const r = await MP.share({ title: 'Siza', text: 'Siza: neighbours warning neighbours. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') { const t = document.getElementById('shrT'); t.textContent = 'Link copied. Paste it in your street group.'; setTimeout(() => { t.textContent = 'Know a neighbour? Share Siza'; }, 2500); } }; }
 </script>
 </body>
 </html>
