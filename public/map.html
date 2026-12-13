@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=133"></script>
-<link rel="stylesheet" href="ui.css?v=133">
+<script src="theme.js?v=134"></script>
+<link rel="stylesheet" href="ui.css?v=134">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=133"></script>
+<script src="i18n.js?v=134"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=133"></script>
+<script src="ui.js?v=134"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -406,11 +406,20 @@ function setHint() {
   const hnt = $('#hint');
   if (map.getZoom() < MINZ && !areaCtr && !radOn) { hnt.textContent = tr('Zoom in or tap the locate button to see pins near you.'); hnt.hidden = false; } else hnt.hidden = true;
 }
+const RSEG = {}; let rsN = 0;
+function roadLine(p, spot, col) {
+  const k = p.lat.toFixed(4) + ',' + p.lng.toFixed(4), put = ln => { if (!ln || !spot._map) return; spot.remove(); L.polyline(ln, { color: col, weight: 8, opacity: .8, lineCap: 'round', interactive: false }).addTo(layer).bringToBack(); };
+  if (k in RSEG) return put(RSEG[k]);
+  if (rsN++ > 40) return;
+  fetch('/api/map/roadseg?lat=' + p.lat.toFixed(4) + '&lng=' + p.lng.toFixed(4), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { RSEG[k] = d && d.line; put(RSEG[k]); }).catch(() => {});
+}
 function draw() {
   layer.clearLayers();
   pins.concat(samplePins()).filter(visible).forEach(p => {
     const [em, label] = CATS[p.category] || ['help', p.category];
-    L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: CATC[p.category] || '#FFB612', weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
+    const col = CATC[p.category] || '#FFB612'; let sp = null;
+    if (isRoad(p.category) && !p.sample) { sp = L.circle([p.lat, p.lng], { radius: 30, color: col, weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer); roadLine(p, sp, col); }
+    else L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: col, weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     const icon = L.divIcon({ className: '', iconSize: [46, 54], iconAnchor: [23, 52], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + ';--d:' + ((parseInt(String(p.id).replace(/\W/g, '').slice(0, 4), 16) || 0) % 3000 / 1000).toFixed(2) + 's"><span>' + eimg(p.category) + '</span></div>' });
     L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(layer).on('click', () => openPinSheet(p, null));
   });

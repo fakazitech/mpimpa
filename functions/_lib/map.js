@@ -493,6 +493,33 @@ async function cachedGet(request, wu, run) {
   return out;
 }
 
+// Road under a report: server-side lookup so phones never contact a third party. Only the rounded
+// incident coordinate (no user identity) goes to Overpass; results are edge-cached for a week.
+async function roadseg(request, wu) {
+  const u = new URL(request.url), lat = num(u.searchParams.get('lat')), lng = num(u.searchParams.get('lng'));
+  if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return new Response('{"line":null}', { status: 400, headers: { 'content-type': 'application/json' } });
+  const la = +lat.toFixed(4), ln = +lng.toFixed(4), key = new Request('https://siza.cache/roadseg/' + la + '/' + ln), c = typeof caches !== 'undefined' ? caches.default : null;
+  try { if (c) { const hit = await c.match(key); if (hit) return hit; } } catch (_) {}
+  let line = null;
+  try {
+    const q = '[out:json][timeout:8];way(around:45,' + la + ',' + ln + ')["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"];out geom;';
+    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'SizaApp/1.0 (road lookup)' } });
+    if (r.ok) {
+      const d = await r.json(), k = Math.cos(la * Math.PI / 180); let best = null;
+      for (const w of d.elements || []) { const g = w.geometry || []; for (let i = 0; i < g.length; i++) { const dy = (g[i].lat - la) * 111320, dx = (g[i].lon - ln) * 111320 * k, dd = dx * dx + dy * dy; if (!best || dd < best.dd) best = { dd, g, i }; } }
+      if (best) {
+        const g = best.g, step = (a, b) => Math.hypot((g[a].lat - g[b].lat) * 111320, (g[a].lon - g[b].lon) * 111320 * k);
+        let a = best.i, b = best.i, len = 0; while (a > 0 && len < 150) { len += step(a, a - 1); a--; } len = 0; while (b < g.length - 1 && len < 150) { len += step(b, b + 1); b++; }
+        line = g.slice(a, b + 1).map(x => [+x.lat.toFixed(5), +x.lon.toFixed(5)]);
+        if (line.length < 2) line = null;
+      }
+    }
+  } catch (_) {}
+  const out = new Response(JSON.stringify({ line }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + (line ? 604800 : 600) } });
+  try { if (c && wu) wu(c.put(key, out.clone())); } catch (_) {}
+  return out;
+}
+
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -502,6 +529,7 @@ export async function handleMap(request, env, path, H, wu) {
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
   if (path === '/hotspots' && m === 'GET') return cachedGet(request, wu, r => hotspots(r, env, H));
+  if (path === '/roadseg' && m === 'GET') return roadseg(request, wu);
   if (path === '/surge' && m === 'GET') return cachedGet(request, wu, r => surge(r, env, H));
   if (path === '/pins/status' && m === 'GET') return pinStatus(request, env, H);
   if (path === '/feed' && m === 'GET' && !guest.banned) return feed(request, env, H, guest);
