@@ -98,6 +98,21 @@ async function ensureNote(env) {
 }
 const cleanNote = v => { const t = scrub(String(v || '').slice(0, 300)).text.slice(0, 140); return t || null; };
 
+// Every report of one legend type around a point from the last 30 days, expired ones included, so shaded areas can be explained.
+async function areaReports(request, env, H, me) {
+  await ensureMedia(env); await ensureNote(env);
+  const u = new URL(request.url), b = areaBox(u), ks = HS_GROUP[u.searchParams.get('g')]; if (!b || !ks) return H.fail('bad_area');
+  const { results } = await env.DB.prepare(
+    'SELECT p.id, p.user_id, p.category, p.lat, p.lng, p.tags, p.note, p.stage, p.stage_ts, p.created_at, p.expires_at, ' +
+    '(SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 1) AS c, (SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = p.id AND v.vote = 0) AS g, ' +
+    '(SELECT COUNT(*) FROM map_media mm WHERE mm.pin_id = p.id) AS mc, (SELECT vote FROM map_votes v WHERE v.pin_id = p.id AND v.user_id = ?) AS my_vote ' +
+    "FROM map_pins p WHERE p.status = 'active' AND p.created_at >= ? AND p.category IN (" + ks.map(() => '?').join(',') + ') AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ? ORDER BY p.created_at DESC LIMIT 400'
+  ).bind(me.id, Date.now() - 30 * 24 * HOUR, ...ks, b.s, b.n, b.w, b.e).all();
+  const rad = x => x * Math.PI / 180;
+  const near = results.filter(p => { const a = Math.sin(rad(p.lat - b.la) / 2) ** 2 + Math.cos(rad(b.la)) * Math.cos(rad(p.lat)) * Math.sin(rad(p.lng - b.ln) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)) <= b.km; }).slice(0, 120);
+  return H.json({ pins: near.map(p => shape(p, me)), now: Date.now() });
+}
+
 async function listPins(request, env, H, me) {
   await ensureMedia(env); await ensureNote(env);
   const u = new URL(request.url);
@@ -571,6 +586,7 @@ export async function handleMap(request, env, path, H, wu) {
   if (path === '/join' && m === 'POST') return join(request, env, H);
   const me = await authUser(request, env, H);
   // Reading the map needs no account: guests see the same coarse pins, just without "mine" or their votes.
+  if (path === '/area-reports' && m === 'GET' && (!me || !me.banned)) return areaReports(request, env, H, me || { id: '', banned: 0 });
   if (path === '/pins' && m === 'GET' && (!me || !me.banned)) return listPins(request, env, H, me || { id: '', banned: 0 });
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
