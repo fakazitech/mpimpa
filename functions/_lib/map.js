@@ -581,6 +581,19 @@ async function weatherWarn(request, wu) {
   return new Response(JSON.stringify({ warnings: hit }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
 }
 
+// Live traffic tiles (TomTom flow). Proxied so the key stays on the server and phones never talk to a third party. Off until TOMTOM_KEY is set.
+async function trafficTile(request, env, wu, z, x, y) {
+  if (!env.TOMTOM_KEY) return new Response('', { status: 404 });
+  z = +z; x = +x; y = +y; if (!(z >= 8 && z <= 18) || x < 0 || y < 0 || x >= 2 ** z || y >= 2 ** z) return new Response('', { status: 400 });
+  const key = new Request('https://siza.cache/traffic/' + z + '/' + x + '/' + y), c = typeof caches !== 'undefined' ? caches.default : null;
+  try { if (c) { const hit = await c.match(key); if (hit) return hit; } } catch (_) {}
+  const r = await fetch('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/' + z + '/' + x + '/' + y + '.png?key=' + encodeURIComponent(env.TOMTOM_KEY) + '&tileSize=256');
+  if (!r.ok) return new Response('', { status: 502 });
+  const out = new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=60' } });
+  try { if (c && wu) wu(c.put(key, out.clone())); } catch (_) {}
+  return out;
+}
+
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -591,6 +604,8 @@ export async function handleMap(request, env, path, H, wu) {
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
   if (path === '/hotspots' && m === 'GET') return cachedGet(request, wu, r => hotspots(r, env, H));
+  { const tm = path.match(/^\/traffic\/(\d+)\/(\d+)\/(\d+)\.png$/); if (tm && m === 'GET') return trafficTile(request, env, wu, tm[1], tm[2], tm[3]); }
+  if (path === '/traffic/status' && m === 'GET') return new Response(JSON.stringify({ on: !!env.TOMTOM_KEY }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
   if (path === '/weather-warnings' && m === 'GET') return weatherWarn(request, wu);
   if (path === '/roadseg' && m === 'GET') return roadseg(request, wu);
   if (path === '/surge' && m === 'GET') return cachedGet(request, wu, r => surge(r, env, H));
