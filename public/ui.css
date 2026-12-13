@@ -1299,3 +1299,6 @@ body.solo #fdBody{padding-bottom:12px}
 html body .zkey,html body .zkey button.lgr{pointer-events:auto!important}
 .zkey button.lgr.on{background:#2F54EB22;border-radius:10px;font-weight:800}
 .mrow[hidden]{display:none!important}
+/* build 148: Settings sheet stops above the bottom tabs so they stay visible and tappable */
+#moreSheet{bottom:calc(62px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 62px - 70px - env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0}
+.dock{z-index:1200!important}
