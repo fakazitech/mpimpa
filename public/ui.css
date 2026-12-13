@@ -1314,3 +1314,7 @@ html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulati
 /* build 150: pin blink keeps the pin rotation and is clearly visible */
 .wpin{animation:wblink2 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
 @keyframes wblink2{0%,68%,100%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));transform:rotate(-45deg) scale(1)}80%{filter:brightness(1.3) drop-shadow(0 0 10px var(--c));transform:rotate(-45deg) scale(1.14)}}
+/* build 151: date and time sit side by side and stay on screen */
+.two{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>input{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
+.two>input::-webkit-date-and-time-value{text-align:center;min-height:1.4em}
