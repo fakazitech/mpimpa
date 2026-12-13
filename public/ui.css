@@ -1293,3 +1293,4 @@ body.solo #fdBody{padding-bottom:12px}
 /* build 140: thread rows are `.th` buttons straight in the list; give them the same gap */
 #fdBody .th,#fdBody .newt{margin-bottom:12px!important}
 #feedSheet .fsum{line-height:1.6!important;min-height:22px;padding-top:2px}
+.sgh.wxw{background:#F2A900;color:#262C33}.sgh.wxw.l3,.sgh.wxw.l4{background:#E03C31;color:#fff}

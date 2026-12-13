@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=140"></script>
-<link rel="stylesheet" href="ui.css?v=140">
+<script src="theme.js?v=141"></script>
+<link rel="stylesheet" href="ui.css?v=141">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=140"></script>
+<script src="i18n.js?v=141"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=140"></script>
+<script src="ui.js?v=141"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1816,7 +1816,7 @@ async function loadSurge() {
     const r = await fetch('/api/map/surge?lat=' + c.lat.toFixed(2) + '&lng=' + c.lng.toFixed(2) + '&km=50', { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return;
     sgList = (await r.json()).surges || []; sgLay.clearLayers();
     sgList.forEach(x => { L.circle([x.lat, x.lng], { radius: x.r * 1000, color: '#E03C31', weight: 2, fillColor: '#E03C31', fillOpacity: .1, className: 'sgring', interactive: false }).addTo(sgLay); });
-    const t = sgList[0]; if (!t) { sgBar.hidden = true; return; }
+    const t = sgList[0]; if (!t) { sgBar.hidden = true; try { const wr = await fetch('/api/map/weather-warnings?lat=' + c.lat.toFixed(3) + '&lng=' + c.lng.toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' }), w = wr.ok && (await wr.json()).warnings[0]; if (w) { sgBar.textContent = '⛈ ' + tr(w.event) + ' · ' + tr('Warning level') + ' ' + w.level + ' · ' + tr('until') + ' ' + new Date(w.expires).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' ›'; sgBar.hidden = false; sgBar.onclick = () => toast(w.event + (w.area ? ' · ' + w.area : '') + '. ' + w.text); } } catch (_) {} return; }
     const k = SGK[t.kind] || ['⚠️', 'Surge'];
     sgBar.textContent = k[0] + ' ' + tr(k[1]) + ' · ' + t.n + ' ' + tr('reports') + ' · ' + (t.d < 1 ? '<1' : Math.round(t.d)) + ' km ›'; sgBar.hidden = false; sgBar.onclick = () => flySurge(t);
   } catch (_) {}

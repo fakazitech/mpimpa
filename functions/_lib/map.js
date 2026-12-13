@@ -142,6 +142,7 @@ async function createPin(request, env, H, me, wu) {
   await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, note, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), cleanNote(b.note), created, created + TTL_H[b.category] * HOUR).run();
   { const job = notifyPin(env, { category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g }).catch(() => {}); wu ? wu(job) : void job; }
+  { const job = forwardPin(env, { id, category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created }).catch(() => {}); wu ? wu(job) : void job; }
   return H.json({ id, merged: false, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created, expires_at: created + TTL_H[b.category] * HOUR });
 }
 
@@ -282,6 +283,7 @@ async function flagPin(env, H, me, id) {
 import { pushRoutes, notifyPin, notifyArea } from './push.js';
 import { credRoutes, notify } from './cred.js';
 import { chatRoutes, chatAdmin } from './chat.js';
+import { forwardPin, partnerAdmin } from './partners.js';
 import { scrub, aliasFor } from './text.js';
 
 /* ---------- build 034: community feed, comments, trends. Every public pin is a feed post; posts carry no names. ---------- */
@@ -520,6 +522,50 @@ async function roadseg(request, wu) {
   return out;
 }
 
+// SAWS severe-weather warnings (CAP). One shared, edge-cached digest of the newest warnings; each request only does a point-in-polygon test.
+const WXLV = { Minor: 1, Moderate: 2, Severe: 3, Extreme: 4 };
+function pip(lat, lng, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[0] > lat) !== (b[0] > lat) && lng < (b[1] - a[1]) * (lat - a[0]) / (b[0] - a[0]) + a[1]) c = !c; } return c; }
+export function parseCap(xml) {
+  const tag = (t, x) => { const m = x.match(new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>')); return m ? m[1].trim() : ''; };
+  const out = [];
+  for (const m of xml.matchAll(/<info>([\s\S]*?)<\/info>/g)) {
+    const inf = m[1], expires = Date.parse(tag('expires', inf)), onset = Date.parse(tag('onset', inf)) || 0;
+    if (isNaN(expires)) continue;
+    const polys = []; let areas = [];
+    for (const a of inf.matchAll(/<area>([\s\S]*?)<\/area>/g)) {
+      areas.push(tag('areaDesc', a[1]));
+      for (const pg of a[1].matchAll(/<polygon>([\s\S]*?)<\/polygon>/g)) { const pts = pg[1].trim().split(/\s+/).map(q => q.split(',').map(Number)).filter(q => q.length === 2 && !isNaN(q[0]) && !isNaN(q[1])); if (pts.length > 2) polys.push(pts); }
+    }
+    const lvl = (tag('parameter', inf).match(/Level\s*(\d)/i) || [])[1];
+    out.push({ event: tag('event', inf), sev: tag('severity', inf), level: lvl ? +lvl : (WXLV[tag('severity', inf)] || 1), onset, expires, text: tag('description', inf).replace(/\s+/g, ' ').slice(0, 220), area: areas.slice(0, 3).join(', '), polys });
+  }
+  return out;
+}
+async function wxDigest(wu) {
+  const key = new Request('https://siza.cache/saws-digest'), c = typeof caches !== 'undefined' ? caches.default : null;
+  try { if (c) { const hit = await c.match(key); if (hit) return await hit.json(); } } catch (_) {}
+  let all = [];
+  try {
+    const feed = await (await fetch('http://caps.weathersa.co.za/Home/RssFeed', { headers: { 'user-agent': 'SizaApp/1.0' } })).text();
+    const seen = new Set(), links = [];
+    for (const m of feed.matchAll(/<item>([\s\S]*?)<\/item>/g)) { const l = (m[1].match(/<link>\s*([^<\s]+)\s*<\/link>/) || [])[1], d = Date.parse((m[1].match(/<pubDate>([^<]+)<\/pubDate>/) || [])[1]); if (!l || seen.has(l) || !(Date.now() - d < 48 * 3600e3)) continue; seen.add(l); links.push(l); if (links.length >= 24) break; }
+    const xs = await Promise.all(links.map(l => fetch(l.replace(/^http:/, 'https:')).then(r => r.ok ? r.text() : fetch(l).then(q => q.text())).catch(() => '')));
+    const keep = new Map();
+    for (const x of xs) { if (!x || /<status>\s*(Test|Exercise)/i.test(x) || /<msgType>\s*Cancel/i.test(x)) continue; for (const w of parseCap(x)) { if (w.expires < Date.now()) continue; keep.set(w.event + '|' + w.area + '|' + w.onset, w); } }
+    all = [...keep.values()];
+  } catch (_) {}
+  const res = new Response(JSON.stringify(all), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + (all.length ? 900 : 300) } });
+  try { if (c && wu) wu(c.put(key, res.clone())); } catch (_) {}
+  return all;
+}
+async function weatherWarn(request, wu) {
+  const u = new URL(request.url), lat = num(u.searchParams.get('lat')), lng = num(u.searchParams.get('lng'));
+  if (isNaN(lat) || isNaN(lng) || lat > -21 || lat < -36 || lng < 14 || lng > 34) return new Response('{"warnings":[]}', { headers: { 'content-type': 'application/json' } });
+  const now = Date.now(), hit = (await wxDigest(wu)).filter(w => w.expires > now && w.polys.some(p => pip(lat, lng, p)))
+    .map(w => ({ event: w.event, level: w.level, sev: w.sev, onset: w.onset, expires: w.expires, area: w.area, text: w.text })).sort((a, b) => b.level - a.level).slice(0, 4);
+  return new Response(JSON.stringify({ warnings: hit }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
+}
+
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -529,6 +575,7 @@ export async function handleMap(request, env, path, H, wu) {
   const guest = me || { id: '', banned: 0 }; let g;
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
   if (path === '/hotspots' && m === 'GET') return cachedGet(request, wu, r => hotspots(r, env, H));
+  if (path === '/weather-warnings' && m === 'GET') return weatherWarn(request, wu);
   if (path === '/roadseg' && m === 'GET') return roadseg(request, wu);
   if (path === '/surge' && m === 'GET') return cachedGet(request, wu, r => surge(r, env, H));
   if (path === '/pins/status' && m === 'GET') return pinStatus(request, env, H);
@@ -560,6 +607,7 @@ export async function handleMap(request, env, path, H, wu) {
 export async function handleMapAdmin(request, env, sub, method, H) {
   let x;
   { const ca = await chatAdmin(env, sub, method, H); if (ca) return ca; }
+  { const pa = await partnerAdmin(request, env, sub, method, H); if (pa) return pa; }
   if (sub === '/comments' && method === 'GET') {
     await ensureComments(env);
     const { results } = await env.DB.prepare("SELECT c.id, c.pin_id, c.user_id, c.text, c.ts, c.status, (SELECT COUNT(*) FROM map_flags f WHERE f.pin_id = c.id) AS flags FROM map_comments c WHERE c.status = 'flagged' OR (c.status = 'ok' AND EXISTS (SELECT 1 FROM map_flags f WHERE f.pin_id = c.id)) ORDER BY c.ts DESC LIMIT 100").all();

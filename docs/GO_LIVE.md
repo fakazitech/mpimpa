@@ -30,3 +30,8 @@ Operator: Siza, a sole proprietorship in South Africa (no company). Updated 12 D
 
 ## PWA or store app?
 Launch as a PWA now. Users open the link and tap Add to Home Screen. Push on iPhone needs iOS 16.4+ and the app added to the home screen. A store app is optional, mainly for discoverability. Apple may reject a thin web wrapper (guideline 4.2), so only go to stores once native push and SOS are done.
+
+## Partners, weather and SOS (build 141)
+- Weather warnings: `GET /api/map/weather-warnings?lat&lng` reads the SAWS CAP feed (http://caps.weathersa.co.za/Home/RssFeed), caches a 15 min digest, tests your point against warning polygons. Shown as an amber/red strip on Home and Map.
+- Partners: admin page, Map moderation, choose "Partners (forwarding)". Add name, https webhook URL, centre lat/lng, radius km, categories. Each matching new report is POSTed as JSON with header `x-siza-signature: sha256=<HMAC of body with the partner secret>`. The secret is shown once when added. Payload: event, id, category, group, lat, lng (4 dp), reported_at. No user data.
+- Live services with SOS: the SOS sheet only dials (10111, 112, 10177 etc). A real live link needs a signed agreement with the service (ADT, Fidelity, Netstar, ER24, Netcare 911, local CPF/neighbourhood watch control rooms): they provide a webhook or API and you add them as a partner.

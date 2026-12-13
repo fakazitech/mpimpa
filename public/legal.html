@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Siza: Legal and privacy</title>
 <link rel="icon" href="icon-192.png">
-<script src="theme.js?v=140"></script>
-<link rel="stylesheet" href="ui.css?v=140">
+<script src="theme.js?v=141"></script>
+<link rel="stylesheet" href="ui.css?v=141">
 </head>
 <body>
 <header class="top">
@@ -85,6 +85,8 @@
     <li><b>Siza ID.</b> Posting or confirming an alert creates a random nickname and a device key stored on your phone. The key is also your backup: anyone who has it can act as you, so keep it private.</li>
     <li><b>Icons.</b> Alert icons are Twemoji graphics, &copy; Twitter, Inc. and other contributors, licensed CC-BY 4.0.</li>
     <li><b>Places nearby.</b> Shops, clinics and similar places come from OpenStreetMap (&copy; OpenStreetMap contributors, ODbL). Our server fetches them for you, so the provider does not see your device. We only receive a rounded map area, never your exact position.</li>
+    <li><b>Weather warnings.</b> Severe-weather warnings come from the South African Weather Service. Our server fetches them and checks whether your approximate area is covered. Your location is not sent to the Weather Service.</li>
+    <li><b>Security partners.</b> Some registered security companies and community groups receive anonymous incident reports for their own area (type, approximate place and time). We never send who reported it, and a report is not verified by us. Partners must not use the data to identify a person.</li>
     <li><b>Affected roads.</b> To highlight the road a traffic or road-hazard report is on, our server asks OpenStreetMap for the road at that spot. Only the rounded incident location is sent, never who reported it or who is viewing.</li>
     <li><b>Destination search.</b> Addresses you type in Safe travel are sent to our server, which asks OpenStreetMap (Nominatim) for matches. We do not store them. Tapping Start navigation opens Google Maps with the destination, which is then governed by Google's terms.</li>
     <li><b>Weather.</b> The home weather card asks Open-Meteo for conditions near your last map area, rounded to about 11 km, through our server.</li>\n    <li><b>Sample alerts.</b> Alerts marked "Sample" are made up to show how the map looks. They are not real reports.</li>
@@ -158,7 +160,7 @@
   <p class="cp">&copy; 2026 Siza. All rights reserved.</p>
 </article>
 
-<script src="ui.js?v=140"></script>
+<script src="ui.js?v=141"></script>
 <script>MP.mountChrome({ page: 'legal', size: true }); MP.fill(); document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });</script>
 </body>
 </html>
