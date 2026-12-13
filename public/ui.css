@@ -1285,3 +1285,4 @@ html body .zkey{left:10px!important;right:10px!important}
 #tcard{bottom:calc(10px + var(--zh,0px))!important}
 html body .fab,html body #spd{bottom:calc(var(--sh,0px) + var(--zh,0px) + 14px)!important}
 .leaflet-bottom{bottom:var(--zh,0px)!important}
+.leaflet-control-scale{margin-left:12px!important;margin-bottom:8px!important}.leaflet-control-scale-line{font-weight:700;font-size:11px;background:#fffc!important;border-color:#2F54EB!important;color:#262C33!important}
