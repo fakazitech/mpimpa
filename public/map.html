@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=134"></script>
-<link rel="stylesheet" href="ui.css?v=134">
+<script src="theme.js?v=135"></script>
+<link rel="stylesheet" href="ui.css?v=135">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=134"></script>
+<script src="i18n.js?v=135"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=134"></script>
+<script src="ui.js?v=135"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1307,7 +1307,7 @@ $('#dangerOk').onclick = () => { $('#danger').hidden = true; sendPin(cat); };
 
 
 /* ---------- touch to close: drag a sheet down, or tap the map behind it ---------- */
-function dismissSheet(el) { if (el.id === 'sheet') closeReport(); else if (el.id === 'danger') { el.hidden = true; closeReport(); } else el.hidden = true; }
+function dismissSheet(el) { if (el.id === 'sheet') closeReport(); else if (el.id === 'danger') { el.hidden = true; closeReport(); } else if (el.id === 'feedSheet' || el.id === 'meSheet') { closeSheets(); if (location.hash) history.replaceState(null, '', location.pathname); } else el.hidden = true; }
 document.querySelectorAll('.sheet').forEach(sh => {
   let y0 = null, dy = 0;
   sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
