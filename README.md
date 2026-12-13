@@ -1,4 +1,4 @@
-# Spotta (repo: mpimpa) build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
+# Spotta (repo: mpimpa; live address and Cloudflare project names stay siza-app, siza, siza-evidence) build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
 
 Tagline: "Speak up. Stay unseen."
 

@@ -1,4 +1,4 @@
-package za.co.siza.app;
+package za.co.spotta.app;
 
 import com.getcapacitor.BridgeActivity;
 

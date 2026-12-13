@@ -1,5 +1,5 @@
 {
-  "appId": "za.co.siza.app",
+  "appId": "za.co.spotta.app",
   "appName": "Spotta",
   "webDir": "www",
   "server": { "url": "https://siza-app.pages.dev/map", "cleartext": false, "allowNavigation": ["siza-app.pages.dev", "*.tile.openstreetmap.org"] },

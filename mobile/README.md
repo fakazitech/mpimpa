@@ -2,7 +2,7 @@
 
 A Capacitor shell that loads the live app (https://siza-app.pages.dev/map). Web changes go live to the apps on the next push, with no store update. Store updates are only needed when native files here change.
 
-App id: `za.co.siza.app`. Name: Spotta.
+App id: `za.co.spotta.app`. Name: Spotta.
 
 ## Build Android (any computer with Android Studio)
     cd mobile && npm install && npx cap sync android && npx cap open android

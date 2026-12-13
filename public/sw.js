@@ -1,4 +1,4 @@
-const V = 'siza-b148';
+const V = 'spotta-b149';
 const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'theme.js', 'ui.js', 'towns.js', 'ui.css', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
 
 // Shell: show the cached copy at once and refresh it in the background (fast start, also offline).
 // Map tiles: cached on the phone (cache first) so panning back and repeat visits are instant. API and admin are never cached.
-const TILES = 'siza-tiles';
+const TILES = 'spotta-tiles';
 async function trim(c, max) { const ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -44,7 +44,7 @@ self.addEventListener('fetch', e => {
 // Background alerts (Web Push). The payload carries only a title and a short line, never a person or an exact spot.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.t || 'Spotta alert', { body: d.b || 'Tap to see it on the map.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'siza-alert', renotify: true, data: { u: d.u || '/map' } }));
+  e.waitUntil(self.registration.showNotification(d.t || 'Spotta alert', { body: d.b || 'Tap to see it on the map.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'spotta-alert', renotify: true, data: { u: d.u || '/map' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
