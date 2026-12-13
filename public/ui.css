@@ -1290,3 +1290,6 @@ html body .fab,html body #spd{bottom:calc(var(--sh,0px) + var(--zh,0px) + 14px)!
 #fdBody .fcard,#fdBody .thl>*,#fdBody .thc{margin-bottom:12px!important}
 #fdBody .thl{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 body.solo #fdBody{padding-bottom:12px}
+/* build 140: thread rows are `.th` buttons straight in the list; give them the same gap */
+#fdBody .th,#fdBody .newt{margin-bottom:12px!important}
+#feedSheet .fsum{line-height:1.6!important;min-height:22px;padding-top:2px}
