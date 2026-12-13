@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.125', BUILD = '152', LEGAL = '2026-12-12';
+  VERSION = '0.18.126', BUILD = '153', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -68,10 +68,9 @@ window.MP = (() => {
     '<path d="M0 0L38 50H100M0 100L38 50" stroke="#007A4D" stroke-width="16" fill="none"/>' +
     '<path d="M0 14L31 50L0 86Z" fill="#FFB612"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>';
 
-  // logo: three people (charcoal, green, red) over a four-colour swoosh. Transparent, so it sits on white or on a white tile.
-  const logo = () => '<svg viewBox="0 0 120 84" width="100%" height="100%" aria-hidden="true">' +
-    '<g fill="none" stroke-linecap="round" stroke-width="8"><path d="M7 66C19 38 46 31 68 40" stroke="#007A4D"/><path d="M26 69C40 47 66 40 92 52" stroke="#FFB612"/><path d="M50 55C68 40 92 39 112 54" stroke="#E03C31"/><path d="M72 70C88 58 104 58 115 67" stroke="#2F54EB"/></g>' +
-    '<circle cx="29" cy="24" r="7.5" fill="#007A4D"/><circle cx="58" cy="11" r="9" fill="#30363B"/><circle cx="89" cy="24" r="8" fill="#E03C31"/></svg>';
+  // logo: a pin inside a four-colour radius ring (Spotta). Transparent, so it sits on white or on a white tile.
+  const logo = () => '<svg viewBox="6 8 88 108" width="100%" height="100%" aria-hidden="true">' +
+    '<g fill="none" stroke-linecap="round" stroke-width="11"><path d="M55.2 48.5A30 30 0 0 1 79.5 72.8" stroke="#FFB612"/><path d="M79.5 83.2A30 30 0 0 1 55.2 107.5" stroke="#E03C31"/><path d="M44.8 107.5A30 30 0 0 1 20.5 83.2" stroke="#2F54EB"/><path d="M20.5 72.8A30 30 0 0 1 44.8 48.5" stroke="#007A4D"/></g><path d="M50 80C50 80 31 59 31 41a19 19 0 0 1 38 0c0 18-19 39-19 39z" fill="#4B545C" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><circle cx="50" cy="41" r="7" fill="#fff"/></svg>';
   // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
   const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
     '<g transform="translate(0 18)"><path d="M0 130V84l28-18 26-6 22-16 22-4 6-6h208l12 8 14 24 16-8 22 4 18 14 10 6v48z" fill="#8497AE" opacity=".6"/>' +

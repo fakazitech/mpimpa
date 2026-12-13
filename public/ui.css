@@ -1318,3 +1318,6 @@ html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulati
 .two{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .two>input{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
 .two>input::-webkit-date-and-time-value{text-align:center;min-height:1.4em}
+/* build 153: new Spotta mark (pin in radius ring) */
+.logo .mark.bare{width:34px;height:38px}
+.mark{border-radius:10px;padding:2px;box-sizing:border-box}
