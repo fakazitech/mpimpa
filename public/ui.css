@@ -1294,3 +1294,6 @@ body.solo #fdBody{padding-bottom:12px}
 #fdBody .th,#fdBody .newt{margin-bottom:12px!important}
 #feedSheet .fsum{line-height:1.6!important;min-height:22px;padding-top:2px}
 .sgh.wxw{background:#F2A900;color:#262C33}.sgh.wxw.l3,.sgh.wxw.l4{background:#E03C31;color:#fff}
+.zkey button.lgr{background:none;border:0;padding:4px 6px;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center}
+.zkey button.lgr:active{opacity:.6}
+html body .zkey,html body .zkey button.lgr{pointer-events:auto!important}
