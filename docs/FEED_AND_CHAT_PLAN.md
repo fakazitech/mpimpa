@@ -1,4 +1,4 @@
-# Siza Pulse (community feed) and Siza Chat: assessment and plan
+# Spotta Pulse (community feed) and Spotta Chat: assessment and plan
 
 Status: proposal for review. No feed or chat code has been written.
 

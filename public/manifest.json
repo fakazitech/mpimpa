@@ -1,6 +1,6 @@
 {
-  "name": "Siza",
-  "short_name": "Siza",
+  "name": "Spotta",
+  "short_name": "Spotta",
   "description": "Live alerts, safer trips and an anonymous hotline. Built in South Africa.",
   "start_url": "map.html?source=pwa",
   "scope": "./",

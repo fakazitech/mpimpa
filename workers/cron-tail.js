@@ -1,5 +1,5 @@
 
-// ---- Siza safety-timer worker: runs every minute (Cloudflare cron). Sends a push when a timer runs out, and one last reminder 10 minutes later.
+// ---- Spotta safety-timer worker: runs every minute (Cloudflare cron). Sends a push when a timer runs out, and one last reminder 10 minutes later.
 // It cannot message a trusted contact (no SMS service is connected): the person's own phone does that when they tap the notification.
 export default {
   async scheduled(event, env, ctx) {
@@ -11,8 +11,8 @@ export default {
       const last = r.state === 'prompted';
       try {
         const st = await sendPush(env, r, last
-          ? { t: 'Siza: no check-in yet', b: 'Tap to check in. If you are in danger, call 10111 or 112.', u: '/map#sos' }
-          : { t: 'Siza safety check-in', b: 'Your timer has run out. Tap to say you are OK or to ask for help.', u: '/map#sos' });
+          ? { t: 'Spotta: no check-in yet', b: 'Tap to check in. If you are in danger, call 10111 or 112.', u: '/map#sos' }
+          : { t: 'Spotta safety check-in', b: 'Your timer has run out. Tap to say you are OK or to ask for help.', u: '/map#sos' });
         if (st === 404 || st === 410) { await env.DB.prepare('DELETE FROM push_checkins WHERE endpoint = ?').bind(r.endpoint).run(); return; }
       } catch (_) { return; }
       if (last) await env.DB.prepare('DELETE FROM push_checkins WHERE endpoint = ?').bind(r.endpoint).run();

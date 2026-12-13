@@ -1,4 +1,4 @@
-// Siza map API (build 003). Pins are snapped to ~165 m grid cells and carry no free text,
+// Spotta map API (build 003). Pins are snapped to ~165 m grid cells and carry no free text,
 // so a pin can describe an incident in an area but never name a person or a house.
 
 const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only
@@ -505,7 +505,7 @@ async function roadseg(request, wu) {
   let line = null;
   try {
     const q = '[out:json][timeout:8];way(around:45,' + la + ',' + ln + ')["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"];out geom;';
-    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'SizaApp/1.0 (road lookup)' } });
+    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'SpottaApp/1.0 (road lookup)' } });
     if (r.ok) {
       const d = await r.json(), k = Math.cos(la * Math.PI / 180); let best = null;
       for (const w of d.elements || []) { const g = w.geometry || []; for (let i = 0; i < g.length; i++) { const dy = (g[i].lat - la) * 111320, dx = (g[i].lon - ln) * 111320 * k, dd = dx * dx + dy * dy; if (!best || dd < best.dd) best = { dd, g, i }; } }
@@ -546,7 +546,7 @@ async function wxDigest(wu) {
   try { if (c) { const hit = await c.match(key); if (hit) return await hit.json(); } } catch (_) {}
   let all = [];
   try {
-    const feed = await (await fetch('http://caps.weathersa.co.za/Home/RssFeed', { headers: { 'user-agent': 'SizaApp/1.0' } })).text();
+    const feed = await (await fetch('http://caps.weathersa.co.za/Home/RssFeed', { headers: { 'user-agent': 'SpottaApp/1.0' } })).text();
     const seen = new Set(), links = [];
     for (const m of feed.matchAll(/<item>([\s\S]*?)<\/item>/g)) { const l = (m[1].match(/<link>\s*([^<\s]+)\s*<\/link>/) || [])[1], d = Date.parse((m[1].match(/<pubDate>([^<]+)<\/pubDate>/) || [])[1]); if (!l || seen.has(l) || !(Date.now() - d < 48 * 3600e3)) continue; seen.add(l); links.push(l); if (links.length >= 24) break; }
     const xs = await Promise.all(links.map(l => fetch(l.replace(/^http:/, 'https:')).then(r => r.ok ? r.text() : fetch(l).then(q => q.text())).catch(() => '')));

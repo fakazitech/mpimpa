@@ -6,22 +6,22 @@
 <meta name="theme-color" content="#30363B">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Siza</title>
+<title>Spotta</title>
 <meta name="description" content="Together for a safer, connected community.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Siza">
+<meta property="og:title" content="Spotta">
 <meta property="og:description" content="Together for a safer, connected community.">
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=144"></script>
-<link rel="stylesheet" href="ui.css?v=144">
+<script src="theme.js?v=145"></script>
+<link rel="stylesheet" href="ui.css?v=145">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
 <body data-view="home" data-step="1">
 <header class="top">
-  <a class="logo" id="hLogo" href="./#home" aria-label="Siza Community home"><span class="mark bare" data-mark></span><span class="wm">Siza<small>Community</small></span></a>
+  <a class="logo" id="hLogo" href="./#home" aria-label="Spotta Community home"><span class="mark bare" data-mark></span><span class="wm">Spotta<small>Community</small></span></a>
   <button class="nb sq" id="hBack" hidden aria-label="Back" data-ico="back"></button>
   <b class="ttl" id="pageName" hidden></b>
   <nav class="nav">
@@ -107,7 +107,7 @@
     <a class="sup" href="https://www.dws.gov.za/Drought/weeklystatus.aspx" target="_blank" rel="noopener noreferrer"><span class="si" data-ico="drop" data-size="24"></span><span><b>Dam levels this week</b><small>Official Department of Water and Sanitation status</small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <a class="sup" href="https://www.dws.gov.za/Hydrology/Weekly/Weekly.pdf" target="_blank" rel="noopener noreferrer"><span class="si" data-ico="doc" data-size="24"></span><span><b>Weekly dam report (PDF)</b><small>Every dam, this week and last year</small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <a class="sup" href="#weather"><span class="si" data-ico="cloud" data-size="24"></span><span><b data-i="supForecast">Weather forecast</b><small data-i="supForecastS">Next 5 days where you are</small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
-    <p class="note" style="font-size:13px;color:#667;margin:8px 4px 0">Numbers can change. Siza is not an emergency service. In danger, call 112 or 10111.</p>
+    <p class="note" style="font-size:13px;color:#667;margin:8px 4px 0">Numbers can change. Spotta is not an emergency service. In danger, call 112 or 10111.</p>
     <details>
       <summary data-i="privTitle"></summary>
       <ul><li data-i="priv1"></li><li data-i="priv2"></li><li data-i="priv3"></li><li data-i="priv4"></li></ul>
@@ -193,16 +193,16 @@
     </div>
   </section>
 
-    <button type="button" class="shr foot" id="shr"><span id="shrI"></span><span id="shrT">Know a neighbour? Share Siza</span></button>
+    <button type="button" class="shr foot" id="shr"><span id="shrI"></span><span id="shrT">Know a neighbour? Share Spotta</span></button>
 
-<div class="sheet" id="a2sheet" hidden><h3>Add Siza to your Home Screen</h3><ol class="a2s" id="a2ol"></ol><p class="note" id="a2n"></p><button class="btn sec" id="a2c" type="button">Close</button></div>
+<div class="sheet" id="a2sheet" hidden><h3>Add Spotta to your Home Screen</h3><ol class="a2s" id="a2ol"></ol><p class="note" id="a2n"></p><button class="btn sec" id="a2c" type="button">Close</button></div>
   <p class="legal"><a href="legal.html#privacy" data-i="lPrivacy"></a><a href="legal.html#terms" data-i="lTerms"></a><a href="legal.html#rules" data-i="lRules"></a><a href="legal.html#law" data-i="lLaw"></a></p>
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=144"></script>
+<script src="i18n.js?v=145"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=144"></script>
+<script src="ui.js?v=145"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -605,7 +605,7 @@ async function otherFeeds() {
   let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
   for (const [id, mode, empty] of [['hfHot', 'hot', 'Nothing trending near you yet.'], ['hfFol', 'fol', 'Tap Follow on a report and it will show here with its latest status.']]) {
     const box = $('#' + id); let L = null; try { L = await richAlerts(c, mode); } catch (_) {}
-    box.replaceChildren(); if (L && L.length) L.forEach(x => box.append(x)); else { const n = document.createElement('p'); n.className = 'note'; n.textContent = L === null && mode !== 'fol' ? MPI.tr('Open the map once so Siza knows your area.') : MPI.tr(empty); box.append(n); }
+    box.replaceChildren(); if (L && L.length) L.forEach(x => box.append(x)); else { const n = document.createElement('p'); n.className = 'note'; n.textContent = L === null && mode !== 'fol' ? MPI.tr('Open the map once so Spotta knows your area.') : MPI.tr(empty); box.append(n); }
   }
 }
 (function () {
@@ -637,7 +637,7 @@ let heroN = null, heroWx = '';
 function heroDraw() {
   let nick = ''; try { nick = localStorage.getItem('mp_nick') || ''; } catch (_) {}
   $('#hi').textContent = nick ? 'Howzit, ' + nick : 'Howzit';
-  $('#homeStat').textContent = heroN == null ? MPI.tr('Welcome to Siza') : heroN === 0 ? MPI.tr('No live alerts near you') : heroN + ' ' + MPI.tr(heroN === 1 ? 'alert near you' : 'alerts near you');
+  $('#homeStat').textContent = heroN == null ? MPI.tr('Welcome to Spotta') : heroN === 0 ? MPI.tr('No live alerts near you') : heroN + ' ' + MPI.tr(heroN === 1 ? 'alert near you' : 'alerts near you');
   $('#homeLine').textContent = heroWx || (heroN == null ? MPI.tr('Open the map once to see alerts near you.') : t('homeSub'));
   $('#tcA').textContent = heroN == null ? '' : heroN === 0 ? MPI.tr('All quiet') : heroN + ' ' + MPI.tr('nearby');
 }
@@ -745,24 +745,24 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const show = () => { if (!inApp && Date.now() - gone > 30 * 864e5) bar.hidden = false; };
   document.getElementById('a2x').onclick = () => { bar.hidden = true; try { localStorage.setItem('mp_a2hs', String(Date.now())); } catch (_) {} };
-  if (ios) { document.getElementById('a2t').innerHTML = 'Keep Siza on your phone like an app. <b>See how ›</b>'; show(); }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; document.getElementById('a2t').textContent = 'Keep Siza on your phone like an app.'; const b = document.getElementById('a2b'); b.hidden = false; b.onclick = async () => { dp.prompt(); try { await dp.userChoice; } catch (_) {} bar.hidden = true; }; show(); });
+  if (ios) { document.getElementById('a2t').innerHTML = 'Keep Spotta on your phone like an app. <b>See how ›</b>'; show(); }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; document.getElementById('a2t').textContent = 'Keep Spotta on your phone like an app.'; const b = document.getElementById('a2b'); b.hidden = false; b.onclick = async () => { dp.prompt(); try { await dp.userChoice; } catch (_) {} bar.hidden = true; }; show(); });
   window.addEventListener('appinstalled', () => { bar.hidden = true; });
 }
 
 { const b = document.getElementById('shr'); document.getElementById('shrI').append(MP.el('share', 16));
-  b.onclick = async () => { const r = await MP.share({ title: 'Siza', text: 'Siza: neighbours warning neighbours. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') { const t = document.getElementById('shrT'); t.textContent = 'Link copied. Paste it in your street group.'; setTimeout(() => { t.textContent = 'Know a neighbour? Share Siza'; }, 2500); } }; }
+  b.onclick = async () => { const r = await MP.share({ title: 'Spotta', text: 'Spotta: neighbours warning neighbours. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') { const t = document.getElementById('shrT'); t.textContent = 'Link copied. Paste it in your street group.'; setTimeout(() => { t.textContent = 'Know a neighbour? Share Spotta'; }, 2500); } }; }
 
 { const sh = document.getElementById('a2sheet'), ol = document.getElementById('a2ol'), nn = document.getElementById('a2n');
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const crios = /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua), android = /Android/.test(ua);
   const S = ios ? (crios
-    ? ['Tap the <b>Share</b> icon (square with an arrow) at the top right of the address bar.', 'Scroll down and tap <b>Add to Home Screen</b>. If you do not see it, tap <b>View More</b> first.', 'Keep the name <b>Siza</b> and tap <b>Add</b>.', 'Open Siza from your Home Screen. It now opens full screen like an app.']
-    : ['Tap the <b>Share</b> icon (square with an arrow) at the bottom of Safari.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Keep the name <b>Siza</b> and tap <b>Add</b> at the top right.', 'Open Siza from your Home Screen. It now opens full screen like an app.'])
-    : android ? ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Tap <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b>.', 'Open Siza from your Home screen.']
+    ? ['Tap the <b>Share</b> icon (square with an arrow) at the top right of the address bar.', 'Scroll down and tap <b>Add to Home Screen</b>. If you do not see it, tap <b>View More</b> first.', 'Keep the name <b>Spotta</b> and tap <b>Add</b>.', 'Open Spotta from your Home Screen. It now opens full screen like an app.']
+    : ['Tap the <b>Share</b> icon (square with an arrow) at the bottom of Safari.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Keep the name <b>Spotta</b> and tap <b>Add</b> at the top right.', 'Open Spotta from your Home Screen. It now opens full screen like an app.'])
+    : android ? ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Tap <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b>.', 'Open Spotta from your Home screen.']
     : ['Open this page on your phone.', 'On iPhone use Safari: Share, then Add to Home Screen.', 'On Android use Chrome: menu, then Install app.'];
   ol.innerHTML = S.map(x => '<li>' + x + '</li>').join('');
-  nn.textContent = ios ? 'On iPhone this only works in Safari or Chrome, not inside another app. Notifications on iPhone need iOS 16.4 or newer and Siza added to the Home Screen.' : 'Once installed, Siza opens full screen and keeps your place.';
+  nn.textContent = ios ? 'On iPhone this only works in Safari or Chrome, not inside another app. Notifications on iPhone need iOS 16.4 or newer and Spotta added to the Home Screen.' : 'Once installed, Spotta opens full screen and keeps your place.';
   document.getElementById('a2t').onclick = () => { sh.hidden = false; };
   document.getElementById('a2c').onclick = () => { sh.hidden = true; };
 }

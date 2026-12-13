@@ -1,4 +1,4 @@
-# Siza load, spike and stress test
+# Spotta load, spike and stress test
 
 Run 12 December 2026 against a local copy of the full app (Cloudflare Pages Functions + D1 under `wrangler pages dev`) on a 2-core machine that also ran the load generator. **This is not Cloudflare production.** It shows how the code behaves and where it breaks first; it does not prove production capacity. Script: `docs/loadtest-script.js`.
 
@@ -7,7 +7,7 @@ Run 12 December 2026 against a local copy of the full app (Cloudflare Pages Func
 | Test | Load | Result |
 |---|---|---|
 | Sign-up (proof-of-work join) | 20,000 users, 100 at once | 20,000 OK, 227/s, p50 0.43 s, p95 0.63 s |
-| **Spike: 20,000 reports at once** | 1,000 connections in flight | 69% OK, 27% HTTP 503, 5% dropped. The 503s came from the local dev server refusing connections, not from Siza code (responses in 5 ms). p50 6 s |
+| **Spike: 20,000 reports at once** | 1,000 connections in flight | 69% OK, 27% HTTP 503, 5% dropped. The 503s came from the local dev server refusing connections, not from Spotta code (responses in 5 ms). p50 6 s |
 | Spike at a sane rate | 2,000 reports, 250 in flight | 100% OK, ~150/s, p95 2.1 s |
 | Read pins on a busy map | ~16,000 pins stored, 200 in flight | 3,000 OK, 121/s, p95 1.8 s |
 | Read chat/feed | 100 in flight | 100% OK, 70/s, p95 1.6 s |

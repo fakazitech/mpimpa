@@ -1,4 +1,4 @@
--- Siza build 012 migration: allow road-hazard pin categories.
+-- Spotta build 012 migration: allow road-hazard pin categories.
 -- Run ONCE in Cloudflare D1 console (Workers & Pages > D1 > siza > Console) BEFORE or right after deploying build 012.
 -- Keeps existing pins, votes and flags.
 CREATE TABLE tmp_votes AS SELECT * FROM map_votes;

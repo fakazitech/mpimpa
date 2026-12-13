@@ -1,4 +1,4 @@
-# Siza (repo: mpimpa) build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
+# Spotta (repo: mpimpa) build 003: tip-off + neighbourhood map (Cloudflare Pages + D1 + R2)
 
 Tagline: "Speak up. Stay unseen."
 
@@ -66,14 +66,14 @@ Build 008, version 0.7.1 (set in `public/ui.js`; bump VERSION/BUILD there and th
 Tiles are proxied through `/api/tiles/{z}/{x}/{y}.png` so the provider never sees user IPs. Only tiles touching South Africa are served.
 Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/{x}/{y}` (key included), e.g. an AfriGIS or MapTiler URL. Unset = OpenStreetMap (development only; not allowed for production traffic).
 
-## Build 015 (v0.12.1): Siza
-- Renamed to Siza. D1 `siza`, R2 `siza-evidence`, Pages project `siza-app` (siza-app.pages.dev). Bindings `DB` and `EVIDENCE`; secrets CODE_PEPPER, SESSION_SECRET, SETUP_TOKEN.
+## Build 015 (v0.12.1): Spotta
+- Renamed to Spotta. D1 `siza`, R2 `siza-evidence`, Pages project `siza-app` (siza-app.pages.dev). Bindings `DB` and `EVIDENCE`; secrets CODE_PEPPER, SESSION_SECRET, SETUP_TOKEN.
 - No manual SQL needed after deploy: the server upgrades the map table on the first new-category pin.
 - Guests can browse the map; joining happens on first post/confirm. Places come from `/api/poi` (OpenStreetMap via our proxy).
 - Admin > More: Load/Remove demo data.
 
 ## Build 016 (v0.13.0): reference look
-- Home rebuilt to the Siza Community reference: white header, skyline hero, 3x2 tiles, Latest alerts. Bottom bar: Home, Map, Report, Support, More.
+- Home rebuilt to the Spotta Community reference: white header, skyline hero, 3x2 tiles, Latest alerts. Bottom bar: Home, Map, Report, Support, More.
 - Report an incident grid (Crime, Suspicious, Accident, Fire, Weather, Other) then place on map. Safe travel: destination search (`/api/geo`, optional env NOMINATIM_URL), alerts on the way, Start navigation opens Google Maps, Drive mode for in-app hazard warnings.
 
 ## Build 018 (v0.14.0): map is the landing page
@@ -126,7 +126,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Waze-style icons: filled, colour-coded teardrop pins with a clear picture for each alert type (map pins, the report grid, alert lists and the drive-mode quick bar).
 
 ## Build 029 (v0.18.2)
-- Back never leaves the app: a Back button on the map and the phone's back gesture close the open sheet, route or card first, then go to the Siza home page. In Chat, Back goes from a room to the room list.
+- Back never leaves the app: a Back button on the map and the phone's back gesture close the open sheet, route or card first, then go to the Spotta home page. In Chat, Back goes from a room to the room list.
 - The map opens at neighbourhood level (zoom 15) instead of street level, so it no longer looks zoomed in.
 
 ## Build 030 (v0.18.3)

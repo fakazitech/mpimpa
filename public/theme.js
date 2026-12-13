@@ -1,4 +1,4 @@
-/* Siza theme: Auto (a blend of light and dark), Light or Dark. Runs before first paint. */
+/* Spotta theme: Auto (a blend of light and dark), Light or Dark. Runs before first paint. */
 (function () {
   var k = 'mp_theme', d = document.documentElement, mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
   function get() { try { return localStorage.getItem(k) || 'auto'; } catch (e) { return 'auto'; } }

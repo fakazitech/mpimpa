@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#30363B">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Siza</title>
+<title>Spotta</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=144"></script>
-<link rel="stylesheet" href="ui.css?v=144">
+<script src="theme.js?v=145"></script>
+<link rel="stylesheet" href="ui.css?v=145">
 </head>
 <body class="map">
 <div id="wrap">
@@ -23,7 +23,7 @@
   <span id="who" hidden></span><span id="mtitle" hidden></span>
   <button class="fb" id="backBtn" type="button" aria-label="Back" data-ico="back"></button>
   <button class="fb" id="menuBtn" type="button" aria-label="Menu" data-ico="menu"></button>
-  <button class="fb" id="homeBtn" type="button" aria-label="Back to Siza home" data-ico="house"></button>
+  <button class="fb" id="homeBtn" type="button" aria-label="Back to Spotta home" data-ico="house"></button>
   <button class="fb" id="searchBtn" type="button" aria-label="Search a place or route" data-ico="search"></button>
   <button class="fb" id="locBtn" type="button" aria-label="Find me" data-ico="locate"></button>
   <div class="fcol" id="tools">
@@ -43,7 +43,7 @@
   <div class="ask" id="after" hidden>
     <b id="afterQ"></b>
     <div class="row2"><button class="y" id="afterMore" type="button">Add detail</button><button id="afterUndo" type="button">Undo</button><button id="afterX" type="button">Done</button></div>
-    <button type="button" class="afs" id="afterShare">Tell a neighbour about Siza</button>
+    <button type="button" class="afs" id="afterShare">Tell a neighbour about Spotta</button>
   </div>
   <div class="ask" id="pickCard" hidden>
     <button id="pcX" class="pcx" type="button" aria-label="Cancel"><span data-ico="close" data-size="18"></span></button>
@@ -87,22 +87,22 @@
     <p class="note" id="tNote">Navigation opens the app you choose. Drive mode keeps warning you about hazards ahead.</p>
   </div>
 
-    <p class="note">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
+    <p class="note">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>
     <div id="acct" hidden>
-      <p class="note">Your Siza ID lives on this phone. Keep a backup key so you can restore it on a new phone. Anyone with the key can act as you, so keep it private.</p>
+      <p class="note">Your Spotta ID lives on this phone. Keep a backup key so you can restore it on a new phone. Anyone with the key can act as you, so keep it private.</p>
       <button class="btn sec" id="bkCopy" type="button">Copy backup key</button>
       <button class="btn sec" id="signOut" type="button">Sign out of this phone</button>
     </div>
     <button class="btn sec" id="bkRestore" type="button">Restore with a backup key</button>
-    <button class="btn sec" id="shareApp">Share Siza</button>
+    <button class="btn sec" id="shareApp">Share Spotta</button>
     <a class="btn sec" href="legal.html">Legal and privacy</a>
     <button class="btn sec" id="helpClose">Close</button>
     <p class="ver" data-ver></p>
   </div>
 
   <div class="sheet" id="welcome" hidden>
-    <h3>Join Siza in one tap</h3>
-    <p style="margin:0 0 6px">To post or confirm an alert you need a Siza ID. No name, no phone, no email: you get a random nickname.</p>
+    <h3>Join Spotta in one tap</h3>
+    <p style="margin:0 0 6px">To post or confirm an alert you need a Spotta ID. No name, no phone, no email: you get a random nickname.</p>
     <p class="note">Alerts show an <b>area</b> (about 150 m, road reports about 50 m), never a house. An optional short note is screened for names and phone numbers. Your location stays on your phone. Never name or accuse a person here. To report a dealer or corrupt official, use the Hotline.</p>
     <label class="cb"><input type="checkbox" id="wok"><span>I am 18 or older. I accept the <a href="legal.html#terms">Terms</a>, <a href="legal.html#rules">Community rules</a> and <a href="legal.html#privacy">Privacy notice</a>.</span></label>
     <div class="err" id="werr" hidden></div>
@@ -168,7 +168,7 @@
   <div class="chkov" id="chkOv" hidden><div><h2>Are you safe?</h2><p>Your check-in time is up. Tap if you are fine. If not, we get a message with your location ready for your trusted contact.</p><button type="button" class="ok" id="chkOv1">I'm safe</button><button type="button" class="bad" id="chkOv2">Send my location now</button><small id="chkOvT"></small></div></div>
   <div class="sheet" id="sosSheet" hidden>
     <h3>Emergency</h3>
-    <p class="note">In danger? Call now. Your phone asks you to confirm each call. Nothing here is sent to Siza.</p>
+    <p class="note">In danger? Call now. Your phone asks you to confirm each call. Nothing here is sent to Spotta.</p>
     <a class="sosbig" href="tel:10111"><b>Police (SAPS)</b><span>10111</span></a>
     <a class="sosbig alt" href="tel:112"><b>Any emergency, from a cell phone</b><span>112</span></a>
     <div class="sosgrid">
@@ -180,7 +180,7 @@
       <a id="sosSec" href="#" hidden><b>My security</b><span></span></a>
     </div>
     <button class="btn" id="sosLoc" type="button">Send my location to a trusted contact</button>
-    <div class="chk" id="chk"><b>Safe check-in</b><small id="chkSub">Going somewhere alone? Set a timer. If you do not tap "I'm safe" in time, Siza reminds you and gets a message to your trusted contact ready.</small>
+    <div class="chk" id="chk"><b>Safe check-in</b><small id="chkSub">Going somewhere alone? Set a timer. If you do not tap "I'm safe" in time, Spotta reminds you and gets a message to your trusted contact ready.</small>
       <div class="chkset" id="chkSet"><button type="button" data-m="15">15 min</button><button type="button" data-m="30">30 min</button><button type="button" data-m="60">1 hour</button><button type="button" data-m="120">2 hours</button></div>
       <div class="chkrun" id="chkRun" hidden><span id="chkT">00:00</span><button type="button" class="ok" id="chkOk">I'm safe</button><button type="button" id="chkPlus">+15 min</button></div></div>
     <p class="note" id="sosMsg"></p>
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=144"></script>
+<script src="i18n.js?v=145"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=144"></script>
+<script src="ui.js?v=145"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -445,7 +445,7 @@ function mediaBox(p) {
   wrap.append(btn); return wrap;
 }
 function popup(p, label) {
-  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Siza looks. Real alerts come from your neighbours.' }));
+  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Spotta looks. Real alerts come from your neighbours.' }));
   const [ic] = CATS[p.category] || ['help'];
   const ref = MP.refOf('MAP', p.id);
   const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
@@ -457,7 +457,7 @@ function popup(p, label) {
   else if (p.media) box.append(h('div', { class: 'm', text: '📎 Has photos or a voice note. Join to view.' }));
   const shareBtn = h('button', { text: 'Share thread', onclick: async () => {
     const url = p.id && !p.sample ? location.origin + '/map.html#pin:' + p.id : location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
-    const r = await MP.share({ title: 'Siza thread', text: label + ' reported nearby (' + ref + '). Join the thread:', url });
+    const r = await MP.share({ title: 'Spotta thread', text: label + ' reported nearby (' + ref + '). Join the thread:', url });
     if (r === 'copied') toast('Link copied.');
   } });
   const comBtn = h('button', { text: '💬 ' + tr('Comment'), onclick: () => { map.closePopup(); openPinSheet(p); setTimeout(() => { const i = document.querySelector('#pinCom input'); if (i) i.focus(); }, 300); } });
@@ -817,7 +817,7 @@ function showRadius(fit) {
   const lp = [c.lat + radiusKm / 111, c.lng], ic = L.divIcon({ className: 'radlab', html: '<span>' + radiusKm + ' km</span>', iconSize: [60, 22], iconAnchor: [30, 11] });
   if (!radLab) radLab = L.marker(lp, { icon: ic, interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map); else radLab.setLatLng(lp).setIcon(ic);
 }
-function setRad(v, keepNum, user) { radiusKm = Math.max(1, Math.min(RMAX, Math.round(+v) || 5)); rg.value = rg2.value = vOf(radiusKm); if ($('#tRadN') && document.activeElement !== $('#tRadN')) $('#tRadN').value = radiusKm; const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; if (user) store.set('mp_radius_v3', String(radiusKm)); showRadius(true); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
+function setRad(v, keepNum, user) { radiusKm = Math.max(1, Math.min(RMAX, Math.round(+v) || 5)); rg.value = rg2.value = vOf(radiusKm); if ($('#tRadN') && document.activeElement !== $('#tRadN')) $('#tRadN').value = radiusKm; const t = radLbl(radiusKm); if ($('#tRadChip')) $('#tRadChip').textContent = t; $('#radV').textContent = $('#tRadV').textContent = t; if (user) store.set('mp_radius_v3', String(radiusKm)); radOn = true; showRadius(false); requestAnimationFrame(() => { updateHome(); updateTravel(); }); }
 let radT = 0;
 if ($('#tRadN')) { $('#tRadN').onchange = () => { setRad($('#tRadN').value, false, true); aroundKey = ''; loadAround(); }; }
 [rg, rg2].forEach(r => { r.oninput = () => { setRad(kmOf(+r.value), false, true); clearTimeout(radT); radT = setTimeout(() => { aroundKey = ''; loadAround(); }, 350); }; r.onchange = () => { aroundKey = ''; loadAround(); }; });
@@ -1263,7 +1263,7 @@ async function sendPin(k, other) {
     lastPin = { id: r.id, merged: r.merged, cat: k }; closeReport(); showNew(r, k); load(); afterReport(r, zn, other);
     if (elseNote && !r.merged) { const nt = elseNote; api('PATCH', '/pins/' + r.id, { tags: [], note: nt }).then(() => load()).catch(() => {}); } elseNote = '';
   } catch (e) {
-    showErr('#serr', e.code === 'out_of_area' ? 'Siza Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
+    showErr('#serr', e.code === 'out_of_area' ? 'Spotta Map covers South Africa only.' : e.code === 'rate_limited' ? 'You have placed several pins this hour. Please wait a bit.' : 'Could not place the pin. Try again.');
     $('#sheet').hidden = false; $('#danger').hidden = true;
   }
 }
@@ -1362,7 +1362,7 @@ map.on('click', e => {
   document.body.classList.add('travel'); $('#tcard').hidden = false; updateTravel();
 })();
 
-/* ---------- Back: closes what is open first, then goes to the Siza home page. Never leaves the app. ---------- */
+/* ---------- Back: closes what is open first, then goes to the Spotta home page. Never leaves the app. ---------- */
 const hasOverlay = () => [...document.querySelectorAll('.sheet')].some(x => !x.hidden && x.id !== 'welcome') || !$('#pickCard').hidden || !$('#after').hidden || document.body.classList.contains('travel') || !$('#hs').hidden && $('#hs').classList.contains('open');
 function closeTop() {
   const open = [...document.querySelectorAll('.sheet')].filter(x => !x.hidden && x.id !== 'welcome').pop();
@@ -1405,7 +1405,7 @@ async function alertPoll() {
         if (!seeded) return;
         const msg = (CATS[x.category] || [])[1] + ' reported near you';
         toast(msg);
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Siza Map', { body: msg }); } catch (_) {}
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Spotta Map', { body: msg }); } catch (_) {}
       });
       seeded = true;
     } catch (_) {}
@@ -1436,7 +1436,7 @@ async function pushOn() {
   return 'ok';
 }
 async function pushOff() { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await api('POST', '/push/unsub', { endpoint: sub.endpoint }); await sub.unsubscribe(); } } catch (_) {} }
-const PUSHMSG = { ok: ' Background alerts are on too.', ios_install: ' To get alerts when Siza is closed, add it to your Home Screen first.', denied: ' Notifications are blocked for Siza in your phone settings.', unsupported: ' This browser cannot send background alerts.', off: '', nolocation: ' Turn on location to get background alerts.' };
+const PUSHMSG = { ok: ' Background alerts are on too.', ios_install: ' To get alerts when Spotta is closed, add it to your Home Screen first.', denied: ' Notifications are blocked for Spotta in your phone settings.', unsupported: ' This browser cannot send background alerts.', off: '', nolocation: ' Turn on location to get background alerts.' };
 $('#alertBtn').onclick = () => toggleSheet('alertSheet', renderAlert);
 $('#alertClose').onclick = () => { $('#alertSheet').hidden = true; };
 $('#alertToggle').onclick = async () => {
@@ -1450,7 +1450,7 @@ $('#alertToggle').onclick = async () => {
 function acctShow() { $('#acct').hidden = !token; $('#bkRestore').hidden = !!token; }
 $('#helpBtn').onclick = () => { acctShow(); $('#helpSheet').hidden = false; };
 $('#bkCopy').onclick = async () => { try { await navigator.clipboard.writeText(token); toast('Backup key copied. Store it somewhere safe.'); } catch (_) { prompt('Your backup key', token); } };
-$('#signOut').onclick = () => { if (!confirm('Sign out of this phone? You need your backup key to get this Siza ID back.')) return; token = null; nick = null; store.set('mp_token', ''); store.set('mp_nick', ''); store.set('mp_terms', ''); $('#who').textContent = 'Around you'; acctShow(); $('#helpSheet').hidden = true; load(); };
+$('#signOut').onclick = () => { if (!confirm('Sign out of this phone? You need your backup key to get this Spotta ID back.')) return; token = null; nick = null; store.set('mp_token', ''); store.set('mp_nick', ''); store.set('mp_terms', ''); $('#who').textContent = 'Around you'; acctShow(); $('#helpSheet').hidden = true; load(); };
 $('#bkRestore').onclick = async () => {
   const k = (prompt('Paste your backup key') || '').trim(); if (!k) return;
   const old = token; token = k;
@@ -1698,7 +1698,7 @@ $('#sosLoc').onclick = () => {
   navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude), () => { if (here) go(here.lat, here.lng); else msg.textContent = 'Could not get your location. Turn on location and try again.'; }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }) : (here ? go(here.lat, here.lng) : (msg.textContent = 'Location is not available on this phone.'));
 };
 
-// ---- Safe check-in: a timer on this phone. Nothing is sent to Siza. Works while Siza is open or the phone is awake; a phone that sleeps can delay it.
+// ---- Safe check-in: a timer on this phone. Nothing is sent to Spotta. Works while Spotta is open or the phone is awake; a phone that sleeps can delay it.
 (function () {
   const K = 'mp_chk', GRACE = 120000; let tk = 0;
   const get = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (_) { return null; } };
@@ -1713,7 +1713,7 @@ $('#sosLoc').onclick = () => {
     const c = get(); if (!c) return draw(); const left = c.end - Date.now();
     if (left > 0) { $('#chkT').textContent = fmt(left); return; }
     $('#chkT').textContent = '00:00';
-    if (!c.fired) { c.fired = Date.now(); put(c); try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (_) {} try { if ('Notification' in window && Notification.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('Are you safe?', { body: 'Your Siza check-in is up. Tap to confirm.', tag: 'chk', requireInteraction: true, vibrate: [300, 150, 300] })); } catch (_) {} }
+    if (!c.fired) { c.fired = Date.now(); put(c); try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (_) {} try { if ('Notification' in window && Notification.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('Are you safe?', { body: 'Your Spotta check-in is up. Tap to confirm.', tag: 'chk', requireInteraction: true, vibrate: [300, 150, 300] })); } catch (_) {} }
     const over = Date.now() - c.fired; $('#chkOv').hidden = false;
     $('#chkOvT').textContent = over < GRACE ? 'Opening a message to your contact in ' + Math.ceil((GRACE - over) / 1000) + ' s' : '';
     if (over >= GRACE && !c.sent) { c.sent = 1; put(c); sendNow(); }
@@ -1819,7 +1819,7 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
   setTimeout(draw, 1500);
 })();
 
-$('#afterShare').onclick = async () => { const r = await MP.share({ title: 'Siza', text: 'I just warned my area on Siza. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') toast('Link copied.'); };
+$('#afterShare').onclick = async () => { const r = await MP.share({ title: 'Spotta', text: 'I just warned my area on Spotta. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') toast('Link copied.'); };
 // ---- Surge: lots of people reporting the same thing in one place (fire, flood, crime wave). Pulsing ring plus a tap-to-fly banner.
 const SGK = { fire: ['🔥', 'Fire surge'], flood: ['🌊', 'Flood surge'], crime: ['🚨', 'Crime surge'], accident: ['💥', 'Accident surge'], road: ['🚧', 'Roadblock surge'], outage: ['⚡', 'Outage surge'] };
 let sgList = [], sgLay = L.layerGroup().addTo(map);

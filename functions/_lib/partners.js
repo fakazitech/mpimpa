@@ -20,7 +20,7 @@ export async function forwardPin(env, pin) {
   await Promise.all((results || []).filter(p => JSON.parse(p.cats || '[]').includes(g) && km(pin.lat, pin.lng, p.lat, p.lng) <= p.km).map(async p => {
     let st = 'error';
     try {
-      const r = await fetch(p.url, { method: 'POST', body, headers: { 'content-type': 'application/json', 'x-siza-signature': 'sha256=' + await sign(p.secret, body), 'user-agent': 'SizaApp/1.0' }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+      const r = await fetch(p.url, { method: 'POST', body, headers: { 'content-type': 'application/json', 'x-spotta-signature': 'sha256=' + await sign(p.secret, body), 'user-agent': 'SpottaApp/1.0' }, signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
       st = String(r.status);
     } catch (_) {}
     try { await env.DB.prepare('UPDATE map_partners SET sent = sent + 1, last_status = ? WHERE id = ?').bind(st, p.id).run(); } catch (_) {}

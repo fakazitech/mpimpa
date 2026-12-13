@@ -1,6 +1,6 @@
-/* Siza shared UI: icons, brand mark, version. One place to bump the build. */
+/* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.117', BUILD = '144', LEGAL = '2026-12-12';
+  VERSION = '0.18.118', BUILD = '145', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -111,7 +111,7 @@ window.MP = (() => {
         pg('feed', 'map.html#feed', 'chat', 'dChat', 'Chat') + pg('report', './#report', 'shield', 'dReport', 'Report') +
         `<button id="moreBtn" type="button" aria-label="Settings"><span>${ico('gear', 24)}</span><span>Settings</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
-        '<p class="note" data-i="helpNote">Siza is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
+        '<p class="note" data-i="helpNote">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
       '<div class="sheet" id="moreSheet" hidden><h3>Settings</h3><div class="menu">' +
         `<a class="mrow inbox" href="map.html#me:inbox"><span class="mi">${ico('bell', 24)}</span><span>Inbox<small>Replies and alerts for you</small></span><b class="mbadge" id="mUnread" hidden></b><span class="chv">${ico('chev', 18)}</span></a>` +
@@ -122,8 +122,8 @@ window.MP = (() => {
         `<div class="mrow"><span class="mi">${ico('sun', 22)}</span><span data-i="thTheme">Appearance</span><span class="seg" id="thSeg"><button type="button" data-th="auto" data-i="thAuto">Auto</button><button type="button" data-th="light" data-i="thLight">Light</button><button type="button" data-th="dark" data-i="thDark">Dark</button></span></div>` +
         '</div><h4 class="mh">Community</h4><div class="mcard">' +
         `<a class="mrow" href="map.html#trends"><span class="mi">${ico('map', 22)}</span><span>Stats</span><span class="chv">${ico('chev', 18)}</span></a>` +
-        `<a class="mrow" href="support.html"><span class="mi">${ico('heart', 22)}</span><span>Support Siza</span><span class="chv">${ico('chev', 18)}</span></a>` +
-        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Siza</span></button>` +
+        `<a class="mrow" href="support.html"><span class="mi">${ico('heart', 22)}</span><span>Support Spotta</span><span class="chv">${ico('chev', 18)}</span></a>` +
+        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Spotta</span></button>` +
         '</div><h4 class="mh">Help and legal</h4><div class="mcard">' +
         `<a class="mrow" href="./#support"><span class="mi">${ico('headset', 22)}</span><span data-i="dSupport">Support</span><span class="chv">${ico('chev', 18)}</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span><span class="chv">${ico('chev', 18)}</span></a>` +
@@ -138,7 +138,7 @@ window.MP = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     document.addEventListener('pointerdown', e => { const m = $('#moreSheet'), hp = $('#helpSheet'); if ((m.hidden && hp.hidden) || e.target.closest('.sheet,#moreBtn,#helpBtn,.dock')) return; shut(); }, true);
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Siza', text: 'Together for a safer, connected community.', url: location.origin + '/' });
+      const r = await share({ title: 'Spotta', text: 'Together for a safer, connected community.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     const th = () => { const m = window.MPTheme ? MPTheme.get() : 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === m)); };
@@ -158,7 +158,7 @@ window.MP = (() => {
     (root || document).querySelectorAll('[data-sky]').forEach(e => { e.innerHTML = skyline(); });
     (root || document).querySelectorAll('[data-swoosh]').forEach(e => { e.innerHTML = swoosh(); });
     (root || document).querySelectorAll('[data-band]').forEach(e => { e.innerHTML = flag('0 30 100 40', 'xMinYMid slice'); });
-    (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD + ' · © 2026 Siza. All rights reserved.'; });
+    (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD + ' · © 2026 Spotta. All rights reserved.'; });
   }
   return { VERSION, BUILD, LEGAL, ico, el, flag, logo, skyline, refOf, share, fill, mountChrome, setActive };
 })();

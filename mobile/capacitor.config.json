@@ -1,6 +1,6 @@
 {
   "appId": "za.co.siza.app",
-  "appName": "Siza",
+  "appName": "Spotta",
   "webDir": "www",
   "server": { "url": "https://siza-app.pages.dev/map", "cleartext": false, "allowNavigation": ["siza-app.pages.dev", "*.tile.openstreetmap.org"] },
   "ios": { "contentInset": "never", "backgroundColor": "#262b33" },
