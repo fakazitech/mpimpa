@@ -1302,3 +1302,15 @@ html body .zkey,html body .zkey button.lgr{pointer-events:auto!important}
 /* build 148: Settings sheet stops above the bottom tabs so they stay visible and tappable */
 #moreSheet{bottom:calc(62px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 62px - 70px - env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0}
 .dock{z-index:1200!important}
+/* build 150: no accidental zoom on fast taps; Private tip stands out; nearby card not grey-pressed */
+html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulation}
+#map,.leaflet-container{touch-action:pan-x pan-y pinch-zoom}
+.seg2>.tip{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;box-shadow:inset 0 0 0 2px #1F7A4D;color:#14633C;background:#EAF6EF;line-height:1.1}
+.seg2>.tip em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#1F7A4D;color:#fff;border-radius:99px;padding:2px 7px}
+.seg2>.tip.on{background:#1F7A4D;color:#fff;box-shadow:none}
+.seg2>.tip.on em{background:#fff;color:#14633C}
+.tcard .near{background:#fff;box-shadow:inset 0 0 0 1.5px #D9DDE2;-webkit-tap-highlight-color:transparent}
+.tcard .near:active{background:var(--mist)}
+/* build 150: pin blink keeps the pin rotation and is clearly visible */
+.wpin{animation:wblink2 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes wblink2{0%,68%,100%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));transform:rotate(-45deg) scale(1)}80%{filter:brightness(1.3) drop-shadow(0 0 10px var(--c));transform:rotate(-45deg) scale(1.14)}}
