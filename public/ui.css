@@ -1297,3 +1297,4 @@ body.solo #fdBody{padding-bottom:12px}
 .zkey button.lgr{background:none;border:0;padding:4px 6px;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center}
 .zkey button.lgr:active{opacity:.6}
 html body .zkey,html body .zkey button.lgr{pointer-events:auto!important}
+.zkey button.lgr.on{background:#2F54EB22;border-radius:10px;font-weight:800}
