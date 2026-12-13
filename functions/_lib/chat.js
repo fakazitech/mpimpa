@@ -54,6 +54,7 @@ async function threads(request, env, H, me, path, m) {
     const text = scrub(b.text.slice(0, 600)).text.slice(0, 280).trim(); if (text.length < 1) return H.fail('too_short');
     const last = await env.DB.prepare('SELECT ts FROM map_thread_msgs WHERE user_id = ? ORDER BY ts DESC LIMIT 1').bind(me.id).first(); if (last && Date.now() - last.ts < 3000) return H.fail('rate_limited', 429);
     const k = await env.DB.prepare('SELECT COUNT(*) AS n FROM map_thread_msgs WHERE user_id = ? AND ts > ?').bind(me.id, Date.now() - HOUR).first(); if (k.n >= 40) return H.fail('rate_limited', 429);
+    const dup = await env.DB.prepare('SELECT id FROM map_thread_msgs WHERE thread_id = ? AND user_id = ? AND text = ? AND ts > ?').bind(x[1], me.id, text, Date.now() - 30000).first(); if (dup) return H.json({ id: dup.id });
     const id = crypto.randomUUID(), now = Date.now();
     await env.DB.prepare('INSERT INTO map_thread_msgs (id, thread_id, user_id, text, ts) VALUES (?, ?, ?, ?, ?)').bind(id, x[1], me.id, text, now).run();
     await env.DB.prepare('UPDATE map_threads SET last_ts = ? WHERE id = ?').bind(now, x[1]).run();

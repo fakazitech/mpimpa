@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=135"></script>
-<link rel="stylesheet" href="ui.css?v=135">
+<script src="theme.js?v=136"></script>
+<link rel="stylesheet" href="ui.css?v=136">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=135"></script>
+<script src="i18n.js?v=136"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=135"></script>
+<script src="ui.js?v=136"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1871,11 +1871,12 @@ async function drawChat(box) { // inside a topic thread
   const poll = async first => { try { const r = await api('GET', '/threads/' + T.id + (chatLast ? '?after=' + chatLast : '')); if (first && !r.msgs.length) list.append(h('p', { class: 'note', text: tr('No messages yet. Be the first to reply.') })); else if (r.msgs.length) { list.querySelector('.note')?.remove(); add(r.msgs); } } catch (e) { if (first) list.append(h('p', { class: 'note', text: tr('This thread is gone.') })); } };
   await poll(true); box.scrollTop = box.scrollHeight; $('#chatBar').hidden = false; $('#chatIn').placeholder = tr('Reply to this thread');
   chatT = setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden) poll(false); }, 6000);
+  let sending = false;
   $('#chatBar').onsubmit = async e => {
-    e.preventDefault(); const i = $('#chatIn'), t = i.value.trim(); if (!t) return; $('#chatSend').disabled = true;
-    try { await api('POST', '/threads/' + T.id + '/msgs', { text: t }); i.value = ''; await poll(false); box.scrollTop = box.scrollHeight; }
-    catch (er) { toast(er.code === 'rate_limited' ? tr('Slow down a little.') : tr('Could not send.')); }
-    $('#chatSend').disabled = false;
+    e.preventDefault(); const i = $('#chatIn'), t = i.value.trim(); if (!t || sending) return; sending = true; $('#chatSend').disabled = true; i.value = '';
+    try { await api('POST', '/threads/' + T.id + '/msgs', { text: t }); await poll(false); box.scrollTop = box.scrollHeight; }
+    catch (er) { i.value = t; toast(er.code === 'rate_limited' ? tr('Slow down a little.') : tr('Could not send.')); }
+    sending = false; $('#chatSend').disabled = false;
   };
 }
 document.querySelector('.dock [data-pg=feed]')?.addEventListener('click', e => { e.preventDefault(); closeSheets(); openFeed('feed'); });
