@@ -1343,3 +1343,5 @@ html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulati
 .seg2>.tip{flex-direction:column;gap:2px}
 .seg2>.tip em{padding:1px 7px;font-size:9.5px}
 .seg2>.tip [data-ico]{display:none}
+/* build 157: collapsed alerts pill sits at the top centre, clear of the legend, search and Report */
+#tPill{left:50%!important;right:auto!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;transform:translateX(-50%);max-width:calc(100% - 150px)!important;min-height:42px!important}
