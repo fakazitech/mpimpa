@@ -594,6 +594,32 @@ async function trafficTile(request, env, wu, z, x, y) {
   return out;
 }
 
+// Live jams near a point (TomTom incidents, jams only). Cached per ~5 km cell for 2 minutes so many phones share one upstream call. Off until TOMTOM_KEY is set.
+async function trafficJams(request, env, wu) {
+  if (!env.TOMTOM_KEY) return new Response(JSON.stringify({ on: false, jams: [] }), { headers: { 'content-type': 'application/json' } });
+  const u = new URL(request.url), lat = +u.searchParams.get('lat'), lng = +u.searchParams.get('lng');
+  if (!(lat > -36 && lat < -21 && lng > 15 && lng < 34)) return new Response('{"on":true,"jams":[]}', { status: 400, headers: { 'content-type': 'application/json' } });
+  const la = Math.round(lat * 20) / 20, ln = Math.round(lng * 20) / 20;
+  const key = new Request('https://siza.cache/jams/' + la + '/' + ln), c = typeof caches !== 'undefined' ? caches.default : null;
+  try { if (c) { const hit = await c.match(key); if (hit) return hit; } } catch (_) {}
+  const d = 0.2, bbox = [ln - d, la - d, ln + d, la + d].map(v => v.toFixed(4)).join(',');
+  const q = 'https://api.tomtom.com/traffic/services/5/incidentDetails?key=' + encodeURIComponent(env.TOMTOM_KEY) + '&bbox=' + bbox
+    + '&fields=' + encodeURIComponent('{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,delay,length,from,to,roadNumbers}}}')
+    + '&language=en-GB&categoryFilter=6&timeValidityFilter=present';
+  let r; try { r = await fetch(q); } catch (_) { return new Response('{"on":true,"jams":[]}', { status: 502, headers: { 'content-type': 'application/json' } }); }
+  if (!r.ok) return new Response('{"on":true,"jams":[]}', { status: 502, headers: { 'content-type': 'application/json' } });
+  const j = await r.json().catch(() => ({})), jams = [];
+  for (const it of (j.incidents || []).slice(0, 60)) {
+    const p = it.properties || {}, g = it.geometry || {}; let co = g.type === 'Point' ? [g.coordinates] : g.coordinates || [];
+    if (co.length > 40) { const s = Math.ceil(co.length / 40); co = co.filter((_, i) => i % s === 0 || i === co.length - 1); }
+    if (!co.length || (p.magnitudeOfDelay || 0) < 2) continue;
+    jams.push({ id: String(p.id || '').slice(0, 40), road: (p.roadNumbers && p.roadNumbers[0]) || p.from || '', from: p.from || '', to: p.to || '', mag: p.magnitudeOfDelay || 0, delay: Math.round((p.delay || 0) / 60), len: p.length || 0, pts: co.map(x => [+x[1].toFixed(5), +x[0].toFixed(5)]) });
+  }
+  const out = new Response(JSON.stringify({ on: true, jams }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=120' } });
+  try { if (c && wu) wu(c.put(key, out.clone())); } catch (_) {}
+  return out;
+}
+
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -605,6 +631,7 @@ export async function handleMap(request, env, path, H, wu) {
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
   if (path === '/hotspots' && m === 'GET') return cachedGet(request, wu, r => hotspots(r, env, H));
   { const tm = path.match(/^\/traffic\/(\d+)\/(\d+)\/(\d+)\.png$/); if (tm && m === 'GET') return trafficTile(request, env, wu, tm[1], tm[2], tm[3]); }
+  if (path === '/traffic/jams' && m === 'GET') return trafficJams(request, env, wu);
   if (path === '/traffic/status' && m === 'GET') return new Response(JSON.stringify({ on: !!env.TOMTOM_KEY }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
   if (path === '/weather-warnings' && m === 'GET') return weatherWarn(request, wu);
   if (path === '/roadseg' && m === 'GET') return roadseg(request, wu);
