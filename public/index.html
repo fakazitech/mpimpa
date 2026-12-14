@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=162"></script>
-<link rel="stylesheet" href="ui.css?v=162">
+<script src="theme.js?v=163"></script>
+<link rel="stylesheet" href="ui.css?v=163">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -193,16 +193,16 @@
     </div>
   </section>
 
-    <button type="button" class="shr foot" id="shr"><span id="shrI"></span><span id="shrT">Know a neighbour? Share Spotta</span></button>
+    <button type="button" class="shr foot" id="shr"><span class="shrb"><b>Safer streets need neighbours</b><small>Every person you invite makes your area better covered.</small></span><span class="shrgo"><span id="shrI"></span><span id="shrT">Share Spotta</span></span></button>
 
 <div class="sheet" id="a2sheet" hidden><h3>Add Spotta to your Home Screen</h3><ol class="a2s" id="a2ol"></ol><p class="note" id="a2n"></p><button class="btn sec" id="a2c" type="button">Close</button></div>
   <p class="legal"><a href="legal.html#privacy" data-i="lPrivacy"></a><a href="legal.html#terms" data-i="lTerms"></a><a href="legal.html#rules" data-i="lRules"></a><a href="legal.html#law" data-i="lLaw"></a></p>
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=162"></script>
+<script src="i18n.js?v=163"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=162"></script>
+<script src="ui.js?v=163"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -751,7 +751,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 }
 
 { const b = document.getElementById('shr'); document.getElementById('shrI').append(MP.el('share', 16));
-  b.onclick = async () => { const r = await MP.share({ title: 'Spotta', text: 'Spotta: neighbours warning neighbours. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') { const t = document.getElementById('shrT'); t.textContent = 'Link copied. Paste it in your street group.'; setTimeout(() => { t.textContent = 'Know a neighbour? Share Spotta'; }, 2500); } }; }
+  b.onclick = async () => { const r = await MP.share({ title: 'Spotta', text: 'Spotta: neighbours warning neighbours. Free, anonymous, South African.', url: location.origin + '/' }); if (r === 'copied') { const t = document.getElementById('shrT'); t.textContent = 'Link copied'; setTimeout(() => { t.textContent = 'Share Spotta'; }, 2500); } }; }
 
 { const sh = document.getElementById('a2sheet'), ol = document.getElementById('a2ol'), nn = document.getElementById('a2n');
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
