@@ -2,7 +2,7 @@
 import { handleMap, handleMapAdmin } from '../_lib/map.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
 
-const CATS = ['drugs','trafficking','fake_docs','corrupt_police','corrupt_govt','building_hijack','violent_crime','gbv_sexual','child_protection','cover_up','illegal_trading','other'];
+const CATS = ['drugs','trafficking','fake_docs','corrupt_police','corrupt_govt','building_hijack','extortion','land_grab','violent_crime','gbv_sexual','child_protection','cover_up','illegal_trading','other'];
 /* Specific report types (conduct only). Stored with the tip so screeners can route it to the right official line. */
 const SUBS = {
   drugs: ['dealer','near_school','lab','protected'],
@@ -11,6 +11,8 @@ const SUBS = {
   corrupt_police: ['protects_dealers','bribe','refuses_case','criminal_links'],
   corrupt_govt: ['home_affairs_official','municipal_official','licensing_official','tender_fraud'],
   building_hijack: ['hijack','illegal_eviction','rent_collected'],
+  extortion: ['protection','site_shutdown','threats_money'],
+  land_grab: ['illegal_occupation','fake_sale','intimidation'],
   violent_crime: ['carjacking','robbery','cash_in_transit'],
   gbv_sexual: ['gbv','sexual_offence'],
   child_protection: ['abuse','school_staff','harassing_learners','case_settled'],

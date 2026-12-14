@@ -47,8 +47,8 @@ const SQL = 'CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, p2
 let ready = false;
 async function ensure(env) { if (!ready) { await env.DB.prepare(SQL).run(); ready = true; } }
 const hav = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(c - a), dn = r(d - b); const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-const LBL = { break_in: 'Break-in', hijacking: 'Hijacking', robbery: 'Robbery', fire: 'Fire', gbv_response: 'Abuse response', suspicious: 'Suspicious activity', crash: 'Crash', roadblock: 'Road block' };
-export const PUSH_CATS = new Set(['break_in', 'hijacking', 'robbery', 'fire', 'gbv_response', 'suspicious', 'crash', 'roadblock']);
+const LBL = { break_in: 'Break-in', hijacking: 'Hijacking', robbery: 'Robbery', fire: 'Fire', gbv_response: 'Abuse response', suspicious: 'Suspicious activity', crash: 'Crash', stoning: 'Stones thrown / blockade', roadblock: 'Road block' };
+export const PUSH_CATS = new Set(['break_in', 'hijacking', 'robbery', 'fire', 'gbv_response', 'suspicious', 'crash', 'roadblock', 'stoning']);
 export async function pushRoutes(request, env, path, H) {
   const m = request.method;
   if (path === '/push/key' && m === 'GET') return H.json({ key: env.VAPID_PUBLIC || null });

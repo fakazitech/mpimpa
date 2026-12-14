@@ -11,7 +11,7 @@ async function sign(secret, body) {
 }
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.hypot(x, y) * 6371; };
 // group of a pin category, matching the app's legend
-const GROUP = c => /crime|robb|theft|hijack|break|assault|suspicious|vandal|gbv/i.test(c) ? 'crime' : /accident|crash|traffic|collision|roadblock|breakdown|stalled/i.test(c) ? 'accident' : /fire|outage|lights_out|power|blackout/i.test(c) ? 'emergency' : 'hazard';
+const GROUP = c => /crime|robb|theft|hijack|break|assault|suspicious|vandal|gbv/i.test(c) ? 'crime' : /accident|crash|traffic|collision|roadblock|stoning|blockade|breakdown|stalled/i.test(c) ? 'accident' : /fire|outage|lights_out|power|blackout/i.test(c) ? 'emergency' : 'hazard';
 
 export async function forwardPin(env, pin) {
   try { await ensure(env); } catch (_) { return; }

@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=163"></script>
-<link rel="stylesheet" href="ui.css?v=163">
+<script src="theme.js?v=164"></script>
+<link rel="stylesheet" href="ui.css?v=164">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -165,11 +165,13 @@
     <h1 class="ptitle" data-i="doneTitle"></h1>
     <p data-i="doneBody"></p>
     <div class="code" id="codeOut"></div>
-    <button class="btn sec" id="copy" data-i="copy"></button>
+    <div class="two2"><button class="btn sec" id="copy" data-i="copy"></button><button class="btn sec" id="keepTip" type="button">Save on this phone</button></div>
+    <p class="note" id="keepNote">Replies from our screeners never come to an inbox, because you are anonymous. Save the code here, then open Check my tip to see replies.</p>
     <h2 data-i="refTitle"></h2>
     <div class="ref"><span data-i="refLbl"></span><b id="refOut"></b></div>
     <p class="note" data-i="refNote"></p>
     <button class="btn" id="again" data-i="newTip"></button>
+    <button class="btn sec" id="toCheck" type="button">Check my tip</button>
   </section>
 
   <section class="view" id="v-check" hidden>
@@ -177,6 +179,7 @@
     <input type="text" id="codeIn" data-ph="codePh" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
     <button class="btn" id="checkBtn" data-i="check"></button>
     <div class="err" id="cerr" hidden></div>
+    <div id="saved" hidden><p class="note">Saved on this phone</p><div id="savedL"></div></div>
     <div id="tipbox" hidden>
       <div class="box">
         <div class="note" id="tipRef"></div>
@@ -200,14 +203,14 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=163"></script>
+<script src="i18n.js?v=164"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=163"></script>
+<script src="ui.js?v=164"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
   ['drugs','pill'],['trafficking','link'],['fake_docs','doc'],['corrupt_police','shield'],
-  ['corrupt_govt','landmark'],['building_hijack','building'],['violent_crime','car'],['gbv_sexual','alert8'],
+  ['corrupt_govt','landmark'],['building_hijack','building'],['extortion','alert8'],['land_grab','map'],['violent_crime','car'],['gbv_sexual','alert8'],
   ['child_protection','book'],['cover_up','eyeoff'],['illegal_trading','bag'],['other','help']
 ];
 
@@ -261,6 +264,8 @@ const SUBL = {
   corrupt_police: { protects_dealers: 'Officer protecting dealers', bribe: 'Bribe asked or taken', refuses_case: 'Refuses to open a case', criminal_links: 'Officer linked to criminals' },
   corrupt_govt: { home_affairs_official: 'Home Affairs official', municipal_official: 'Municipal official', licensing_official: 'Licensing or testing official', tender_fraud: 'Tender fraud' },
   building_hijack: { hijack: 'Building hijack', illegal_eviction: 'Illegal eviction', rent_collected: 'Rent collected by hijackers' },
+  extortion: { protection: 'Pay or be attacked (protection money)', site_shutdown: 'Business or building site shut down until paid', threats_money: 'Threats unless money is paid' },
+  land_grab: { illegal_occupation: 'Land or property illegally occupied', fake_sale: 'Someone selling land they do not own', intimidation: 'Owner or occupiers being forced out' },
   violent_crime: { carjacking: 'Carjacking', robbery: 'Robbery', cash_in_transit: 'Cash in transit' },
   gbv_sexual: { gbv: 'Gender-based violence', sexual_offence: 'Sexual offence' },
   child_protection: { abuse: 'Child abuse', school_staff: 'School staff involved', harassing_learners: 'Harassing school learners', case_settled: 'Case settled privately' },
@@ -331,6 +336,7 @@ function view(name) {
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
   MP.setActive(name === 'home' ? 'home' : (name === 'incident' || name === 'report') ? 'report' : name === 'weather' ? 'weather' : 'support');
   if (name === 'weather') forecast();
+  if (name === 'check') renderMine();
   setName();
   window.scrollTo(0, 0);
   if (name === 'home') { latestAlerts(); weatherCard(); heroMe(); }
@@ -427,7 +433,7 @@ async function send() {
     const res = await api('tips', fd);
     const code = res && res.code;
     if (typeof code !== 'string') throw new Error('bad');
-    lastCode = code;
+    lastCode = code; $('#keepTip').textContent = 'Save on this phone'; $('#keepTip').disabled = false;
     $('#codeOut').textContent = code;
     $('#refOut').textContent = (res && res.ref) || '';
     resetForm();
@@ -454,11 +460,30 @@ function resetForm() {
   photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
   renderChips();
 }
-$('#again').onclick = () => { lastCode = ''; $('#codeOut').textContent = ''; go('report'); };
+$('#again').onclick = () => { $('#keepTip').textContent = 'Save on this phone'; $('#keepTip').disabled = false; lastCode = ''; $('#codeOut').textContent = ''; go('report'); };
 $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(lastCode); $('#copy').textContent = t('copied'); setTimeout(() => { $('#copy').textContent = t('copy'); }, 1800); } catch (_) {}
 };
 
+/* ---------- tips saved on this phone (opt-in, never sent anywhere) ---------- */
+const mine = () => { try { return JSON.parse(localStorage.getItem('mp_tips') || '[]'); } catch (_) { return []; } };
+function renderMine() {
+  const l = mine(), box = $('#saved'), w = $('#savedL'); w.replaceChildren(); box.hidden = !l.length;
+  l.forEach(x => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mytip';
+    const a = document.createElement('b'); a.textContent = x.r || 'Tip'; const s = document.createElement('small'); s.textContent = new Date(x.t).toLocaleDateString();
+    const rm = document.createElement('i'); rm.textContent = '×'; rm.setAttribute('aria-label', 'Remove');
+    rm.onclick = ev => { ev.stopPropagation(); try { localStorage.setItem('mp_tips', JSON.stringify(mine().filter(y => y.c !== x.c))); } catch (_) {} renderMine(); };
+    b.onclick = () => { $('#codeIn').value = x.c; loadTip(); };
+    b.append(a, s, rm); w.append(b);
+  });
+}
+$('#keepTip').onclick = () => {
+  if (!lastCode) return;
+  const l = mine().filter(y => y.c !== lastCode); l.unshift({ c: lastCode, r: $('#refOut').textContent, t: Date.now() });
+  try { localStorage.setItem('mp_tips', JSON.stringify(l.slice(0, 20))); $('#keepTip').textContent = 'Saved'; $('#keepTip').disabled = true; } catch (_) {}
+};
+$('#toCheck').onclick = () => go('check');
 /* ---------- check a tip ---------- */
 let lastData = null;
 function showTip(d) {
@@ -532,7 +557,7 @@ applyLang();
 addEventListener('hashchange', route);
 
 /* ---------- home: latest alerts near the last area you looked at ---------- */
-const AC = { break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
+const AC = { break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], stoning: ['burst', 'Stones thrown / blockade'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
 const kmBetween = (a, b, c, d) => { const r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function alertRow(p, c, sample) {
