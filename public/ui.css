@@ -1375,3 +1375,6 @@ sup.tm{font-size:.38em;font-weight:600;letter-spacing:0;vertical-align:top;posit
 .mytip small{color:var(--mut,#6b7280)}
 .mytip i{font-style:normal;font-size:22px;line-height:1;padding:2px 8px;color:#999}
 body[data-view]:not([data-view="home"]) .shr.foot{display:none}
+.quiet{padding:16px 18px;border-radius:18px;background:#EAF6EF;color:#14633C;margin:0 0 8px}
+.quiet b{display:block;font-size:17px;font-weight:800}
+.quiet small{display:block;margin-top:3px;font-size:14px;color:#2f6b50}

@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=166"></script>
-<link rel="stylesheet" href="ui.css?v=166">
+<script src="theme.js?v=167"></script>
+<link rel="stylesheet" href="ui.css?v=167">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -203,9 +203,9 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=166"></script>
+<script src="i18n.js?v=167"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=166"></script>
+<script src="ui.js?v=167"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -621,6 +621,19 @@ async function latestAlerts() {
   box.replaceChildren();
   if (list.length) { heroN = list.length; heroDraw(); let rich = null; try { rich = await richAlerts(c, 'new'); } catch (_) {} if (rich && rich.length) rich.forEach(x => box.append(x)); else list.forEach(p => box.append(alertRow(p, c, false))); return; }
   heroN = c ? 0 : null; heroDraw();
+  if (c) {
+    let far = [];
+    try {
+      const dd = 1.0, g = 0.02, f = v => +v.toFixed(2);
+      const r = await fetch('/api/map/pins?south=' + f(Math.floor((c.lat - dd) / g) * g) + '&west=' + f(Math.floor((c.lng - dd) / g) * g) + '&north=' + f(Math.ceil((c.lat + dd) / g) * g) + '&east=' + f(Math.ceil((c.lng + dd) / g) * g), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (r.ok) far = ((await r.json()).pins || []).sort((a, b) => b.created_at - a.created_at).slice(0, 3);
+    } catch (_) {}
+    const q = document.createElement('div'); q.className = 'quiet';
+    const qb = document.createElement('b'); qb.textContent = 'All quiet near you'; const qs = document.createElement('small'); qs.textContent = far.length ? 'Nothing reported nearby. The latest further away:' : 'Nothing reported in your area. Be the first to warn your neighbours.';
+    q.append(qb, qs); box.append(q);
+    far.forEach(x => box.append(alertRow(x, c, false)));
+    return;
+  }
   const now = Date.now(), c0 = c || { lat: -26.2041, lng: 28.0473 };
   const demo = [['crash', 0.012, 0.008, 10], ['hazard', -0.006, 0.014, 42], ['roadworks', 0.02, -0.01, 180]].map(([k, dy, dx, m]) => ({ category: k, lat: c0.lat + dy, lng: c0.lng + dx, created_at: now - m * 60000 }));
   demo.forEach(p => box.append(alertRow(p, c, true)));
