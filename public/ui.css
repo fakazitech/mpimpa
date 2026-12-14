@@ -1347,3 +1347,4 @@ html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulati
 #tPill{left:50%!important;right:auto!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;transform:translateX(-50%);max-width:calc(100% - 150px)!important;min-height:42px!important}
 /* build 161: name only, no logo mark */
 [data-mark],.logo .mark{display:none!important}
+sup.tm{font-size:.38em;font-weight:600;letter-spacing:0;vertical-align:top;position:relative;top:.15em;margin-left:2px;opacity:.75}
