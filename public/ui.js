@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.126', BUILD = '153', LEGAL = '2026-12-12';
+  VERSION = '0.18.127', BUILD = '154', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -70,16 +70,18 @@ window.MP = (() => {
 
   // logo: a pin inside a four-colour radius ring (Spotta). Transparent, so it sits on white or on a white tile.
   const logo = () => '<svg viewBox="6 8 88 108" width="100%" height="100%" aria-hidden="true">' +
-    '<g fill="none" stroke-linecap="round" stroke-width="11"><path d="M55.2 48.5A30 30 0 0 1 79.5 72.8" stroke="#FFB612"/><path d="M79.5 83.2A30 30 0 0 1 55.2 107.5" stroke="#E03C31"/><path d="M44.8 107.5A30 30 0 0 1 20.5 83.2" stroke="#2F54EB"/><path d="M20.5 72.8A30 30 0 0 1 44.8 48.5" stroke="#007A4D"/></g><path d="M50 80C50 80 31 59 31 41a19 19 0 0 1 38 0c0 18-19 39-19 39z" fill="#4B545C" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><circle cx="50" cy="41" r="7" fill="#fff"/></svg>';
+    '<g fill="none" stroke-linecap="round"><path d="M53.1 48.2A30 30 0 0 1 73.6 59.5" stroke="#000000" stroke-width="11"/><path d="M77.4 65.8A30 30 0 0 1 77.8 89.2" stroke="#FFB612" stroke-width="11"/><path d="M74.3 95.6A30 30 0 0 1 54.2 107.7" stroke="#007A4D" stroke-width="11"/><path d="M46.9 107.8A30 30 0 0 1 26.4 96.5" stroke="#B4BBC1" stroke-width="12.5"/><path d="M46.9 107.8A30 30 0 0 1 26.4 96.5" stroke="#fff" stroke-width="9"/><path d="M22.6 90.2A30 30 0 0 1 22.2 66.8" stroke="#E03C31" stroke-width="11"/><path d="M25.7 60.4A30 30 0 0 1 45.8 48.3" stroke="#002395" stroke-width="11"/></g><path d="M50 80C50 80 31 59 31 41a19 19 0 0 1 38 0c0 18-19 39-19 39z" fill="#4B545C" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><circle cx="50" cy="41" r="7" fill="#fff"/></svg>';
   // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
   const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
-    '<g transform="translate(0 18)"><path d="M0 130V84l28-18 26-6 22-16 22-4 6-6h208l12 8 14 24 16-8 22 4 18 14 10 6v48z" fill="#8497AE" opacity=".6"/>' +
-    '<path d="M0 130V96l30-14 26-18 24-14 12-6 10-6h196l10 6 14 24 12 20 14-6 18 2 16 12 18 10v50z" fill="#566A80"/>' +
-    '<path d="M92 36c14-8 28 0 40-4s26 2 38-2 26 4 38 0 28 2 40-2 22 2 34 0l6 8c-10 4-18 0-30 4s-24-2-36 2-26-2-38 2-24-2-36 2-26-2-40 2l-10-4z" fill="#fff" opacity=".6"/>' +
-    '<path d="M70 62c6-4 12 0 18-2 0 5-6 7-12 6zM292 52c8-4 14 0 18 4-6 4-12 0-18-4z" fill="#fff" opacity=".4"/>' +
-    '<path d="M0 130V104l40-8 36-6 40 8 50 2 52-4 60 6 50-2 44 6 28 2v22z" fill="#3D4B5B"/>' +
-    '<g fill="#2B3743"><rect x="132" y="104" width="12" height="20"/><rect x="146" y="98" width="14" height="26"/><rect x="162" y="106" width="12" height="18"/><rect x="176" y="94" width="16" height="30"/><rect x="194" y="102" width="12" height="22"/><rect x="208" y="96" width="14" height="28"/><rect x="224" y="106" width="16" height="18"/><rect x="242" y="100" width="12" height="24"/><rect x="256" y="108" width="14" height="16"/></g>' +
-    '</g><path d="M0 124c50-6 100 2 160 0s150-6 240 2v6H0z" fill="#2B3743"/></svg>';
+    '<defs><linearGradient id="tmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA3BC"/><stop offset="1" stop-color="#5E7590"/></linearGradient><linearGradient id="tmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52687F"/><stop offset="1" stop-color="#34465A"/></linearGradient><linearGradient id="tmC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient></defs>' +
+    '<path d="M0 130V100C22 94 44 76 60 58L70 46 80 56 98 52 112 46H294L306 52 314 70C324 62 334 56 346 56 358 56 368 70 380 80L400 90V130Z" fill="url(#tmA)"/>' +
+    '<path d="M112 46H294L300 50 296 56H108z" fill="#fff" opacity=".12"/>' +
+    '<path d="M100 48C118 34 140 42 158 37 176 32 196 42 214 37 232 32 254 42 272 37 286 34 298 41 308 52 300 60 290 55 280 62 270 68 258 60 246 66 232 72 222 64 208 68 194 72 182 64 168 68 152 72 140 64 126 64 114 64 106 58 100 48Z" fill="url(#tmC)"/>' +
+    '<path d="M288 54C300 62 308 76 316 90 304 84 294 76 286 64Z" fill="#fff" opacity=".55"/>' +
+    '<path d="M0 130V112C40 102 90 100 140 103S230 106 280 99 360 96 400 106V130Z" fill="url(#tmB)"/>' +
+    '<g fill="#26323F"><rect x="150" y="108" width="9" height="16"/><rect x="161" y="102" width="11" height="22"/><rect x="174" y="110" width="9" height="14"/><rect x="185" y="98" width="13" height="26"/><rect x="200" y="106" width="9" height="18"/><rect x="211" y="100" width="11" height="24"/><rect x="224" y="108" width="12" height="16"/><rect x="238" y="104" width="9" height="20"/></g>' +
+    '<g fill="#FFD27A" opacity=".8"><rect x="188" y="104" width="2" height="2"/><rect x="193" y="110" width="2" height="2"/><rect x="164" y="108" width="2" height="2"/><rect x="214" y="106" width="2" height="2"/><rect x="228" y="112" width="2" height="2"/></g>' +
+    '<path d="M0 124C60 118 130 124 200 122S340 116 400 124V130H0z" fill="#1E2833"/></svg>';
   const swoosh = () => '<svg viewBox="0 0 200 64" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M200 6C160 6 130 22 96 54" stroke="#007A4D"/><path d="M200 18C170 18 146 30 120 58" stroke="#FFB612"/><path d="M200 30C182 30 168 38 152 60" stroke="#E03C31"/><path d="M200 42C192 42 186 46 178 60" stroke="#2F54EB"/></g></svg>';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere

@@ -1321,3 +1321,25 @@ html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulati
 /* build 153: new Spotta mark (pin in radius ring) */
 .logo .mark.bare{width:34px;height:38px}
 .mark{border-radius:10px;padding:2px;box-sizing:border-box}
+/* build 154: calmer, stable and less flat */
+.hero2 .pill{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.5);box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:8px 14px!important;font-weight:600!important}
+.hero2 .pill:active{background:rgba(255,255,255,.3)!important}
+.hero2 .sky{height:70%}
+/* map: alerts card sits clear of the scale and attribution line */
+.tcard{bottom:calc(32px + var(--zh))!important;box-shadow:0 14px 40px #30363B38,0 2px 6px #30363B1F!important}
+.leaflet-bottom{bottom:var(--zh)!important}
+.leaflet-control-attribution{font-size:10px!important;padding:1px 6px!important;background:#ffffffcc!important;border-radius:8px 0 0 0}
+.leaflet-control-scale-line{font-size:10px!important;padding:0 5px!important;border-width:0 0 2px!important}
+.tcard .row b{font-size:16px}
+/* report: category tiles with depth */
+.tile{background:#fff;border:1px solid #E3E7EB;box-shadow:0 8px 22px #30363B14,0 1px 2px #30363B14;min-height:112px}
+.tile .disc{width:48px;height:48px;border-radius:16px;background:var(--dc,#E6F3EC);color:var(--dk,#14633C)}
+.tile:nth-child(4n+1){--dc:#E4F3EB;--dk:#0E6B42}.tile:nth-child(4n+2){--dc:#FFF3D6;--dk:#8A5A00}.tile:nth-child(4n+3){--dc:#FBE3E0;--dk:#B3261E}.tile:nth-child(4n){--dc:#E3E9FB;--dk:#2342B4}
+.tile.on{border-color:#1F7A4D;box-shadow:0 0 0 2px #1F7A4D,0 8px 22px #1F7A4D30}
+.tile.on .disc{background:#1F7A4D;color:#fff}
+/* Map alert / Private tip toggle: equal height, badge under the label, clear of the status bar */
+#v-report{padding-top:calc(env(safe-area-inset-top) + 4px)}
+.seg2>*{min-height:54px}
+.seg2>.tip{flex-direction:column;gap:2px}
+.seg2>.tip em{padding:1px 7px;font-size:9.5px}
+.seg2>.tip [data-ico]{display:none}
