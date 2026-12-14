@@ -73,7 +73,7 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 - Admin > More: Load/Remove demo data.
 
 ## Build 016 (v0.13.0): reference look
-- Home rebuilt to the Spotta Community reference: white header, skyline hero, 3x2 tiles, Latest alerts. Bottom bar: Home, Map, Report, Support, More.
+- Home rebuilt to the Spotta reference: white header, skyline hero, 3x2 tiles, Latest alerts. Bottom bar: Home, Map, Report, Support, More.
 - Report an incident grid (Crime, Suspicious, Accident, Fire, Weather, Other) then place on map. Safe travel: destination search (`/api/geo`, optional env NOMINATIM_URL), alerts on the way, Start navigation opens Google Maps, Drive mode for in-app hazard warnings.
 
 ## Build 018 (v0.14.0): map is the landing page
