@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=170"></script>
-<link rel="stylesheet" href="ui.css?v=170">
+<script src="theme.js?v=171"></script>
+<link rel="stylesheet" href="ui.css?v=171">
 </head>
 <body class="map">
 <div id="wrap">
@@ -278,9 +278,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=170"></script>
+<script src="i18n.js?v=171"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=170"></script>
+<script src="ui.js?v=171"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -510,7 +510,11 @@ setInterval(() => { if (!document.hidden) load(); }, 60000);
 const SC = [[-26.2041, 28.0473], [-26.1076, 28.0567], [-25.7479, 28.2293], [-33.9249, 18.4241], [-33.9321, 18.8602], [-29.8587, 31.0218], [-29.9, 30.95], [-33.9608, 25.6022], [-33.0153, 27.9116], [-29.1, 26.2], [-23.9, 29.45], [-25.47, 30.98], [-28.74, 24.77], [-26.18, 27.9]];
 const SKEYS = ['crash', 'traffic', 'pothole', 'hazard', 'roadworks', 'lights_out', 'stalled', 'animals', 'flood'];
 let sampleOn = store.get('mp_sample') !== '0';
+const demoOn = () => { try { return store.get('mp_demo') === '1'; } catch (_) { return false; } };
+const DEMO = [['crash', -33.965, 18.59, 12], ['stoning', -33.956, 18.565, 8], ['stoning', -33.925, 18.70, 20], ['roadblock', -33.978, 18.562, 35], ['fire', -33.95, 18.378, 25], ['robbery', -33.963, 18.403, 90], ['hazard', -34.072, 18.356, 60], ['flood', -33.915, 18.386, 45], ['break_in', -34.05, 18.62, 300], ['break_in', -34.052, 18.624, 180], ['break_in', -34.048, 18.617, 100], ['lights_out', -33.90, 18.63, 50], ['lights_out', -33.925, 18.424, 15], ['suspicious', -34.0, 18.58, 70]];
+const demoPins = () => DEMO.map(([k, la, ln, m], i) => ({ id: 'demo' + i, category: k, lat: la, lng: ln, tags: [], note: null, created_at: Date.now() - m * 60000, expires_at: Date.now() + 36e5, media: 0, confirms: 0, gone: 0, confirmed: false, mine: false, my_vote: null, sample: true }));
 function samplePins() {
+  if (demoOn()) return demoPins();
   if (!sampleOn || map.getZoom() < MINZ || pins.length >= 4) return [];
   const b = map.getBounds().pad(0.2), out = [], DX = 0.012, DY = 0.010; // one possible sample per ~1 km cell, anywhere in South Africa
   const sw = b.getSouthWest(), ne = b.getNorthEast();
@@ -760,15 +764,35 @@ function segKm(p, a, b) { // distance from point p to segment a-b, in km, flat-e
   const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
+let routeL = null, routes = [], routeSel = null;
+const polyKm = (p, pts) => { let m = 1e9; for (let i = 1; i < pts.length; i++) { const d = segKm(p, { lat: pts[i - 1][0], lng: pts[i - 1][1] }, { lat: pts[i][0], lng: pts[i][1] }); if (d < m) m = d; } return m; };
+async function loadRoute() {
+  routes = []; routeSel = null; if (routeL) { map.removeLayer(routeL); routeL = null; }
+  if (!dest) return; const base = anchor(), d0 = dest;
+  try {
+    const r = await fetch('/api/map/route?la=' + base.lat.toFixed(3) + '&ln=' + base.lng.toFixed(3) + '&la2=' + d0.lat.toFixed(3) + '&ln2=' + d0.lng.toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok || dest !== d0) return; routes = (await r.json()).routes || [];
+  } catch (_) {}
+  if (!routes.length || dest !== d0) return;
+  await loadAround();
+  const real = allPins().filter(p => !p.sample && visible(p));
+  routes.forEach(x => { x.hit = real.filter(p => polyKm(p, x.pts) <= 0.2); x.bad = x.hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length * 3 + x.hit.length; });
+  routeSel = routes.slice().sort((a, b) => a.bad - b.bad || a.min - b.min)[0];
+  routeL = L.layerGroup().addTo(map);
+  routes.filter(x => x !== routeSel).forEach(x => L.polyline(x.pts, { color: '#9AA3AF', weight: 5, opacity: .7, interactive: false }).addTo(routeL));
+  L.polyline(routeSel.pts, { color: routeSel.hit.length ? '#E03C31' : '#1F7A4D', weight: 7, opacity: .9, lineCap: 'round', interactive: false }).addTo(routeL);
+  if (destLn) { map.removeLayer(destLn); destLn = null; }
+  map.fitBounds(L.latLngBounds(routeSel.pts).pad(0.15), { maxZoom: 15 }); updateTravel();
+}
 function setDest(d) {
-  dest = d; if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn);
+  dest = d; routes = []; routeSel = null; if (routeL) { map.removeLayer(routeL); routeL = null; } if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn);
   destMk = L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>🏁</i></div>' }) }).addTo(map);
   const base = here || map.getCenter();
   destLn = L.polyline([[base.lat, base.lng], [d.lat, d.lng]], { color: '#2F54EB', weight: 4, dashArray: '2 10', lineCap: 'round' }).addTo(map);
   enterTravel(true);
   map.fitBounds(L.latLngBounds([[base.lat, base.lng], [d.lat, d.lng]]).pad(0.25), { maxZoom: 15 });
   $('#searchTxt').textContent = d.name.split(',')[0];
-  setTimeout(updateTravel, 900); aroundKey = ''; loadAround();
+  setTimeout(updateTravel, 900); aroundKey = ''; loadAround(); loadRoute();
 }
 function enterTravel(keep) {
   document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = 'Safe travel';
@@ -777,7 +801,7 @@ function enterTravel(keep) {
 }
 function leaveTravel() {
   document.body.classList.add('travel'); $('#tcard').hidden = false; $('#mtitle').textContent = tr('Live map'); $('#searchTxt').textContent = tr('Where to?');
-  if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); destMk = destLn = null; dest = null; areaCtr = null; aroundKey = ''; updateHome(); updateTravel();
+  if (destMk) map.removeLayer(destMk); if (destLn) map.removeLayer(destLn); if (routeL) map.removeLayer(routeL); routeL = null; routes = []; routeSel = null; destMk = destLn = null; dest = null; areaCtr = null; aroundKey = ''; updateHome(); updateTravel();
 }
 function updateTravel() {
   $('#tX').hidden = !(dest || areaCtr); $('#tNav').hidden = !dest;
@@ -785,12 +809,12 @@ function updateTravel() {
   const base = anchor();
   const real = allPins().filter(p => !p.sample && visible(p));
   let hit, ok;
-  if (dest) hit = real.filter(p => segKm(p, base, dest) <= 0.8); else hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm);
+  if (dest) hit = routeSel ? real.filter(p => polyKm(p, routeSel.pts) <= 0.2) : real.filter(p => segKm(p, base, dest) <= 0.8); else hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm);
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
   ok = hit.length === 0; lastHit = hit; const nm = areaCtr && !dest ? areaCtr.name : null;
   $('#tOk').className = 'ok' + (ok ? '' : ' bad'); $('#tOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
   $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (nm ? (ok ? tr('No alerts in') + ' ' + nm : hit.length + ' ' + tr(hit.length === 1 ? 'alert in' : 'alerts in') + ' ' + nm) : (ok ? (window.hsNear && window.hsNear.a ? 'No live alerts near you' : tr('No alerts near you')) : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you')));
-  $('#tS').textContent = ok && !dest && !nm && window.hsNear && window.hsNear.a ? window.hsNear.a + (window.hsNear.a === 1 ? ' busy area' : ' busy areas') + ' (' + window.hsNear.r + ' reports, last 30 days) within ' + radiusKm + ' km. Colours below show where.' : ok ? (dest ? tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0] : tr('No major incidents within') + ' ' + radiusKm + ' km') : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#tS').textContent = ok && !dest && !nm && window.hsNear && window.hsNear.a ? window.hsNear.a + (window.hsNear.a === 1 ? ' busy area' : ' busy areas') + ' (' + window.hsNear.r + ' reports, last 30 days) within ' + radiusKm + ' km. Colours below show where.' : ok ? (dest ? (routeSel ? 'Nothing reported on the ' + (routes.length > 1 ? 'best of ' + routes.length + ' routes' : 'route') + ' · ' + routeSel.min + ' min, ' + routeSel.km + ' km' + (routeSel.delay > 2 ? ' (+' + routeSel.delay + ' min traffic)' : '') + '. Quiet is not the same as safe.' : tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0]) : tr('No major incidents within') + ' ' + radiusKm + ' km') : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   let best = null;
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = true;
@@ -1025,6 +1049,9 @@ $('#sPlaces').onclick = () => { $('#hs').classList.remove('open'); renderLay(); 
     const huRow = h('button', { class: 'mrow', type: 'button' }, h('span', { class: 'mi' }, MP.el('bell', 22)), h('span', { text: tr('Heads-up alerts') }), h('span', { class: 'chv', id: 'huSt', text: headsUp() ? tr('On') : tr('Off') }));
     huRow.onclick = () => { const on = !headsUp(); try { store.set('mp_headsup', on ? '1' : '0'); } catch (_) {} $('#huSt').textContent = on ? tr('On') : tr('Off'); toast(on ? 'Heads-up alerts on: traffic, hazards and crime reports ahead.' : 'Heads-up alerts off. Reports still show on the map.'); };
     card.append(huRow);
+    const dmRow = h('button', { class: 'mrow', type: 'button' }, h('span', { class: 'mi' }, MP.el('map', 22)), h('span', { text: 'Demo: Cape Town scenarios' }), h('span', { class: 'chv', id: 'dmSt', text: demoOn() ? 'On' : 'Off' }));
+    dmRow.onclick = () => { const on = !demoOn(); try { store.set('mp_demo', on ? '1' : '0'); } catch (_) {} $('#dmSt').textContent = on ? 'On' : 'Off'; if (on) { closeSheets(); map.setView([-33.96, 18.52], 11); toast('Demo on: made-up sample alerts, only on this phone. Turn it off in the same menu.'); } else toast('Demo off.'); draw(); };
+    card.append(dmRow);
     fetch('/api/map/traffic/status', { credentials: 'omit' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.on) { trRow.hidden = false; trSet(store.get('mp_traffic') === '1'); } }).catch(() => {});
     pr.after(h('h4', { class: 'mh', text: 'Map' }), card);
   }

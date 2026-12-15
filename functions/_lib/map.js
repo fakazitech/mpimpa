@@ -621,6 +621,30 @@ async function trafficJams(request, env, wu) {
   return out;
 }
 
+// Real driving routes (TomTom with traffic when a key is set, otherwise the public OSRM router). Only rounded start and end points are sent upstream; nothing is stored.
+async function routeCheck(request, env, wu) {
+  const u = new URL(request.url), P = n => +(+u.searchParams.get(n)).toFixed(3), a = [P('la'), P('ln')], b = [P('la2'), P('ln2')];
+  const ok = v => v[0] > -36 && v[0] < -21 && v[1] > 15 && v[1] < 34, J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
+  if (!ok(a) || !ok(b)) return J({ routes: [] }, 400);
+  const key = new Request('https://siza.cache/route/' + a + '/' + b), c = typeof caches !== 'undefined' ? caches.default : null;
+  try { if (c) { const hit = await c.match(key); if (hit) return hit; } } catch (_) {}
+  const thin = pts => { const s = Math.max(1, Math.ceil(pts.length / 160)); return pts.filter((_, i) => i % s === 0 || i === pts.length - 1).map(x => [+x[0].toFixed(5), +x[1].toFixed(5)]); };
+  let routes = [];
+  try {
+    if (env.TOMTOM_KEY) {
+      const r = await fetch('https://api.tomtom.com/routing/1/calculateRoute/' + a + ':' + b + '/json?key=' + encodeURIComponent(env.TOMTOM_KEY) + '&maxAlternatives=2&traffic=true&travelMode=car');
+      if (r.ok) routes = ((await r.json()).routes || []).map(x => ({ min: Math.round(x.summary.travelTimeInSeconds / 60), km: +(x.summary.lengthInMeters / 1000).toFixed(1), delay: Math.round((x.summary.trafficDelayInSeconds || 0) / 60), pts: thin([].concat(...x.legs.map(l => l.points.map(p => [p.latitude, p.longitude])))) }));
+    }
+    if (!routes.length) {
+      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=full&geometries=geojson&alternatives=true');
+      if (r.ok) routes = ((await r.json()).routes || []).slice(0, 3).map(x => ({ min: Math.round(x.duration / 60), km: +(x.distance / 1000).toFixed(1), delay: 0, pts: thin(x.geometry.coordinates.map(p => [p[1], p[0]])) }));
+    }
+  } catch (_) {}
+  const out = J({ routes });
+  try { if (c && wu && routes.length) wu(c.put(key, out.clone())); } catch (_) {}
+  return out;
+}
+
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
   if (path === '/join' && m === 'POST') return join(request, env, H);
@@ -632,6 +656,7 @@ export async function handleMap(request, env, path, H, wu) {
   if (path === '/alerts' && m === 'GET') return listAlerts(request, env, H);
   if (path === '/hotspots' && m === 'GET') return cachedGet(request, wu, r => hotspots(r, env, H));
   { const tm = path.match(/^\/traffic\/(\d+)\/(\d+)\/(\d+)\.png$/); if (tm && m === 'GET') return trafficTile(request, env, wu, tm[1], tm[2], tm[3]); }
+  if (path === '/route' && m === 'GET') return routeCheck(request, env, wu);
   if (path === '/traffic/jams' && m === 'GET') return trafficJams(request, env, wu);
   if (path === '/traffic/status' && m === 'GET') return new Response(JSON.stringify({ on: !!env.TOMTOM_KEY }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
   if (path === '/weather-warnings' && m === 'GET') return weatherWarn(request, wu);
