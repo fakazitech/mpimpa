@@ -183,7 +183,7 @@ async function movePin(request, env, H, me, id) { // the reporter can nudge thei
   const p = await env.DB.prepare("SELECT category, lat, lng FROM map_pins WHERE id = ? AND user_id = ? AND status = 'active' AND created_at > ?").bind(id, me.id, Date.now() - 30 * 60000).first();
   if (!p) return H.fail('not_found', 404);
   const rad = x => x * Math.PI / 180, a = Math.sin(rad(lat - p.lat) / 2) ** 2 + Math.cos(rad(p.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - p.lng) / 2) ** 2;
-  if (12742 * Math.asin(Math.sqrt(a)) > 0.6) return H.fail('too_far');
+  if (12742 * Math.asin(Math.sqrt(a)) > 3) return H.fail('too_far');
   const g = FINE.includes(p.category) ? G_ROAD : G, ci = Math.floor(lat / g), cj = Math.floor(lng / g), la = (ci + 0.5) * g, ln = (cj + 0.5) * g;
   await env.DB.prepare('UPDATE map_pins SET lat = ?, lng = ?, ci = ?, cj = ? WHERE id = ?').bind(la, ln, ci, cj, id).run();
   return H.json({ ok: true, lat: la, lng: ln });

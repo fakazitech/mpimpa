@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=172"></script>
-<link rel="stylesheet" href="ui.css?v=172">
+<script src="theme.js?v=173"></script>
+<link rel="stylesheet" href="ui.css?v=173">
 </head>
 <body class="map">
 <div id="wrap">
@@ -113,7 +113,7 @@
   <div class="sheet" id="sheet" hidden>
     <h3>Report</h3>
     <div class="seg2"><button type="button" class="on" aria-pressed="true">Map alert</button><a href="./#report" class="tip"><span data-ico="lock" data-size="16"></span>Private tip<em>Anonymous</em></a></div>
-    <div class="where"><span class="wicon">📍</span><div class="wl"><small id="whereK">Reporting at</small><b id="whereT">Finding your location…</b></div><button type="button" id="whereBtn">Somewhere else</button></div>
+    <div class="where" data-mode="here"><span class="wicon"></span><div class="wl"><small id="whereK">Reporting at</small><b id="whereT">Finding your location…</b></div><button type="button" id="whereBtn">Not where it happened? Choose a place</button></div>
     <div id="pickBox" hidden>
       <input type="search" id="rq" placeholder="Search a street or place, or move the map" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
       <div class="scroll" id="rqList" hidden></div>
@@ -278,9 +278,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=172"></script>
+<script src="i18n.js?v=173"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=172"></script>
+<script src="ui.js?v=173"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -910,15 +910,16 @@ function openNav(d) { // pick the app you already use; the way there is drawn by
   openSheet('navSheet');
 }
 $('#navX').onclick = closeSheets;
-function movePinMode(p) { // drag your own report to the right spot (30 minutes, up to 600 m)
+function movePinMode(p) { // drag your own report to the right spot (30 minutes, up to 3 km)
   closeSheets(); clearFocusPin(); setHs('min');
   const mk = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: 3000, icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 34], html: '<div class="dest"><i>📍</i></div>' }) }).addTo(map);
   map.setView([p.lat, p.lng], Math.max(map.getZoom(), 17), { animate: false }); $('#moveCard').hidden = false;
-  const end = () => { mk.remove(); $('#moveCard').hidden = true; };
+  document.body.classList.add('moving');
+  const end = () => { mk.remove(); $('#moveCard').hidden = true; document.body.classList.remove('moving'); };
   $('#mvX').onclick = end;
   $('#mvSave').onclick = async () => { const d = mk.getLatLng();
     try { await api('POST', '/pins/' + p.id + '/move', { lat: d.lat, lng: d.lng }); end(); toast('Moved.'); await load(); const q = pins.find(x => x.id === p.id); if (q) openPinSheet(q); }
-    catch (e) { toast(e && e.code === 'too_far' ? 'Keep it within 600 m of where you pinned it.' : 'Could not move it.'); } };
+    catch (e) { toast(e && e.code === 'too_far' ? 'Keep it within 3 km of where you pinned it.' : e && e.code === 'not_found' ? 'You can only move a report for 30 minutes after posting it.' : 'Could not move it.'); } };
 }
 $('#pcX').onclick = clearPick;
 $('#pcReport').onclick = gate(() => { const d = pickMk && pickMk.getLatLng(); clearPick(); if (!d) return; postFocus = null; openReport(null); map.setView(d, 17, { animate: false }); setPick(true); toast('Reporting at the spot you pinned.'); });
@@ -1222,7 +1223,7 @@ function updWhere() {
   if (!$('#sheet') || $('#sheet').hidden) return;
   clearTimeout(whereT);
   const el = $('#whereT'), at = (!pickMode && here) ? { lat: here.lat, lng: here.lng } : (pickMode ? spot() : null);
-  $('#whereK').textContent = tr(pickMode ? 'Reporting at the circle' : 'Reporting at');
+  $('#whereK').textContent = tr(pickMode ? 'Reporting at the spot you chose' : 'Your current location'); { const w = $('.where'); w.dataset.mode = pickMode ? 'pick' : 'here'; w.querySelector('.wicon').textContent = pickMode ? '📍' : ''; }
   if (!at) { el.textContent = tr('Finding your location…'); return; }
   el.textContent = tr('Finding address…'); el.classList.add('dim');
   const my = ++whereSeq;
@@ -1235,7 +1236,7 @@ function updWhere() {
 }
 function setPick(on) {
   pickMode = on; $('#pickBox').hidden = !on; $('#cross').style.display = on ? 'block' : 'none';
-  $('#whereBtn').textContent = tr(on ? 'Use my location' : 'Somewhere else');
+  $('#whereBtn').textContent = tr(on ? 'Use my current location' : 'Not where it happened? Choose a place');
   if (on) { if (map.getZoom() < 16) map.setZoom(16); } else if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 16));
   updWhere();
   if (on) { $('#sheet').scrollTop = 0; setTimeout(() => $('#rq').focus({ preventScroll: true }), 200); }
