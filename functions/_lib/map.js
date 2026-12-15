@@ -50,7 +50,7 @@ async function ensureSchema(env) {
       q('INSERT OR IGNORE INTO map_votes SELECT * FROM tmp_votes'), q('INSERT OR IGNORE INTO map_flags SELECT * FROM tmp_flags'),
       q('DROP TABLE tmp_votes'), q('DROP TABLE tmp_flags')
     ]);
-    schemaOk = true;
+    schemaOk = true; noteOk = false; // the rebuild drops note/stage columns, so every warm isolate must add them back
   } catch (e) { console.error('schema_upgrade_failed', e && e.message); }
 }
 
@@ -154,8 +154,9 @@ async function createPin(request, env, H, me, wu) {
   }
   const id = crypto.randomUUID();
   const created = minute();
-  await env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, note, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+  const ins = () => env.DB.prepare('INSERT INTO map_pins (id, user_id, category, ci, cj, lat, lng, tags, note, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, me.id, b.category, ci, cj, (ci + 0.5) * g, (cj + 0.5) * g, JSON.stringify(tags), cleanNote(b.note), created, created + TTL_H[b.category] * HOUR).run();
+  try { await ins(); } catch (e) { if (!/no such column|has no column/i.test(String(e && e.message))) throw e; noteOk = false; await ensureNote(env); await ins(); }
   { const job = notifyPin(env, { category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g }).catch(() => {}); wu ? wu(job) : void job; }
   { const job = forwardPin(env, { id, category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created }).catch(() => {}); wu ? wu(job) : void job; }
   return H.json({ id, merged: false, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created, expires_at: created + TTL_H[b.category] * HOUR });
