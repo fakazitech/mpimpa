@@ -1,3 +1,7 @@
+@font-face{font-family:Fredoka;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/fredoka-400.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/fredoka-500.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format("woff2")}
 /* Spotta design system. Charcoal leads, white and mist carry the surfaces, silver draws the lines.
    South African green, gold, red and blue appear only as small details: the brand trim, nav indicators, pins. */
 :root{
@@ -8,7 +12,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Fredoka,-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
@@ -1388,3 +1392,6 @@ body[data-view]:not([data-view="home"]) .shr.foot{display:none}
 .where #whereBtn{flex:1 1 100%!important;width:100%;min-height:46px!important;border:1.5px solid #2F54EB!important;background:#fff!important;color:#2F54EB!important;font-weight:700!important;font-size:15px!important;border-radius:14px!important}
 .where[data-mode="pick"] #whereBtn{border-color:#1F7A4D!important;color:#1F7A4D!important}
 body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.moving .zkey{display:none!important}
+
+/* build 176: Fredoka everywhere; wordmark heavier */
+.logo,.wm{font-family:Fredoka,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
