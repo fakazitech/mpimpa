@@ -14,8 +14,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=176"></script>
-<link rel="stylesheet" href="ui.css?v=176">
+<script src="theme.js?v=177"></script>
+<link rel="stylesheet" href="ui.css?v=177">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -203,9 +203,9 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=176"></script>
+<script src="i18n.js?v=177"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=176"></script>
+<script src="ui.js?v=177"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -557,7 +557,7 @@ applyLang();
 addEventListener('hashchange', route);
 
 /* ---------- home: latest alerts near the last area you looked at ---------- */
-const AC = { break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], stoning: ['burst', 'Stones thrown / blockade'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
+const AC = { riot: ['alert8', 'Riot / unrest', 1], storm: ['cloud', 'Storm / hail'], break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], stoning: ['burst', 'Stones thrown / blockade'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
 const kmBetween = (a, b, c, d) => { const r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function alertRow(p, c, sample) {

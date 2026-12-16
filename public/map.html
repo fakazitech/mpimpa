@@ -11,8 +11,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script src="theme.js?v=176"></script>
-<link rel="stylesheet" href="ui.css?v=176">
+<script>try{if(!document.referrer&&!location.hash&&!/act=|post=|pin=|ids=/.test(location.search)&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
+<script src="theme.js?v=177"></script>
+<link rel="stylesheet" href="ui.css?v=177">
 </head>
 <body class="map">
 <div id="wrap">
@@ -278,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=176"></script>
+<script src="i18n.js?v=177"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=176"></script>
+<script src="ui.js?v=177"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -288,18 +289,18 @@ document.addEventListener('mp:lang', () => location.reload());</script>
 const tr = MPI.tr;
 const CATS = {
   break_in:['house','Break-in'], hijacking:['car','Hijacking'], robbery:['siren','Robbery'], suspicious:['eye','Suspicious activity'],
-  gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], stoning:['burst','Stones thrown / blockade'], fire:['flame','Fire'],
+  gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], stoning:['burst','Stones thrown / blockade'], riot:['alert8','Riot / unrest'], storm:['cloud','Storm / hail'], fire:['flame','Fire'],
   crash:['burst','Crash'], traffic:['car','Traffic'], pothole:['pothole','Pothole'], stalled:['wrench','Breakdown'], animals:['paw','Animals'],
   flood:['drop','Flooding'], roadworks:['cone','Roadworks'], lights_out:['signal','Traffic lights out']
 };
 const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called', lane_blocked:'Road blocked', all_lanes:'All lanes blocked', shoulder:'On the shoulder' };
-const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
+const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'riot', 'storm', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
   safe: ['Safety', ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'], ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called']] };
 Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
 Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
 GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
-const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', stoning: '#E03C31', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#92400E', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB' };
-const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', stoning: '🪨', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦' };
+const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', stoning: '#E03C31', riot: '#B91C1C', storm: '#6366F1', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#92400E', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB' };
+const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', stoning: '🪨', riot: '📢', storm: '⛈️', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦' };
 const eimg = k => '<img src="vendor/emoji/' + (EMO[k] ? k : 'other') + '.svg" alt="" width="24" height="24" draggable="false">';
 const emo = (k, cls) => { const e = h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612') }); e.innerHTML = eimg(k); return e; };
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
@@ -449,7 +450,7 @@ function mediaBox(p) {
   wrap.append(btn); return wrap;
 }
 function popup(p, label) {
-  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: 'Sample alert. It shows how Spotta looks. Real alerts come from your neighbours.' }));
+  if (p.sample) return h('div', { class: 'pop' }, h('b', {}, MP.el((CATS[p.category] || ['help'])[0], 18), label), h('div', { class: 'm', text: p.testData ? 'Test data on this phone only. It is not a real report.' : 'Sample alert. It shows how Spotta looks. Real alerts come from your neighbours.' }));
   const [ic] = CATS[p.category] || ['help'];
   const ref = MP.refOf('MAP', p.id);
   const box = h('div', { class: 'pop' }, h('b', {}, MP.el(ic, 18), label),
@@ -511,8 +512,26 @@ const SC = [[-26.2041, 28.0473], [-26.1076, 28.0567], [-25.7479, 28.2293], [-33.
 const SKEYS = ['crash', 'traffic', 'pothole', 'hazard', 'roadworks', 'lights_out', 'stalled', 'animals', 'flood'];
 let sampleOn = store.get('mp_sample') !== '0';
 const demoOn = () => { try { return store.get('mp_demo') === '1'; } catch (_) { return false; } };
-const DEMO = [['crash', -33.965, 18.59, 12], ['stoning', -33.956, 18.565, 8], ['stoning', -33.925, 18.70, 20], ['roadblock', -33.978, 18.562, 35], ['fire', -33.95, 18.378, 25], ['robbery', -33.963, 18.403, 90], ['hazard', -34.072, 18.356, 60], ['flood', -33.915, 18.386, 45], ['break_in', -34.05, 18.62, 300], ['break_in', -34.052, 18.624, 180], ['break_in', -34.048, 18.617, 100], ['lights_out', -33.90, 18.63, 50], ['lights_out', -33.925, 18.424, 15], ['suspicious', -34.0, 18.58, 70]];
-const demoPins = () => DEMO.map(([k, la, ln, m], i) => ({ id: 'demo' + i, category: k, lat: la, lng: ln, tags: [], note: null, created_at: Date.now() - m * 60000, expires_at: Date.now() + 36e5, media: 0, confirms: 0, gone: 0, confirmed: false, mine: false, my_vote: null, sample: true }));
+const DEMO = [['crash', -33.965, 18.59, 12], ['stoning', -33.956, 18.565, 8], ['stoning', -33.925, 18.70, 20], ['roadblock', -33.978, 18.562, 35], ['fire', -33.95, 18.378, 25], ['robbery', -33.963, 18.403, 90], ['hazard', -34.072, 18.356, 60], ['flood', -33.915, 18.386, 45], ['break_in', -34.05, 18.62, 300], ['break_in', -34.052, 18.624, 180], ['break_in', -34.048, 18.617, 100], ['lights_out', -33.90, 18.63, 50], ['lights_out', -33.925, 18.424, 15], ['suspicious', -34.0, 18.58, 70],
+  ['riot', -34.03, 18.64, 25], ['riot', -34.034, 18.646, 40], ['riot', -33.99, 18.50, 15], ['storm', -33.92, 18.44, 30], ['storm', -33.96, 18.68, 55], ['storm', -34.1, 18.47, 20], ['flood', -33.99, 18.53, 35], ['flood', -33.994, 18.536, 50]];
+const TEST_W = ['break_in', 'break_in', 'break_in', 'robbery', 'robbery', 'hijacking', 'suspicious', 'suspicious', 'suspicious', 'crash', 'crash', 'traffic', 'traffic', 'traffic', 'pothole', 'pothole', 'stalled', 'stalled', 'animals', 'hazard', 'hazard', 'roadworks', 'lights_out', 'lights_out', 'outage', 'outage', 'fire', 'flood', 'stoning', 'roadblock', 'gbv_response', 'riot', 'storm', 'storm'];
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function testCloud(la, ln, rkm, n, seed) {
+  const r = rng(seed), out = [], cl = [];
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.2832, d = Math.sqrt(r()) * rkm, k = TEST_W[Math.floor(r() * TEST_W.length)];
+    let y = la + d * Math.sin(a) / 111, x = ln + d * Math.cos(a) / (111 * Math.cos(la * Math.PI / 180));
+    if (cl.length && r() < 0.28) { const c = cl[Math.floor(r() * cl.length)]; y = c[0] + (r() - .5) * 0.006; x = c[1] + (r() - .5) * 0.006; } else cl.push([y, x]);
+    out.push([k, +y.toFixed(5), +x.toFixed(5), Math.round(2 + r() * r() * 420)]);
+  }
+  return out;
+}
+const demoPins = () => {
+  const c = (here && isFinite(here.lat)) ? here : map.getCenter(), key = Math.round(c.lat * 20) + 'x' + Math.round((c.lng) * 20);
+  if (demoPins.k !== key) { demoPins.k = key; demoPins.rows = DEMO.concat(testCloud(c.lat, c.lng, 9, 70, Math.round(c.lat * 2000) ^ Math.round(c.lng * 2000)), testCloud(-33.93, 18.55, 32, 90, 7)); }
+  const now = Date.now();
+  return demoPins.rows.map(([k, la, ln, m], i) => ({ id: 'test' + i, category: k, lat: la, lng: ln, tags: i % 5 === 0 ? ['ongoing'] : [], note: null, created_at: now - m * 60000, expires_at: now + 36e5, media: 0, confirms: i % 7 === 0 ? 2 : 0, gone: 0, confirmed: i % 7 === 0, mine: false, my_vote: null, sample: true, testData: true }));
+};
 function samplePins() {
   if (demoOn()) return demoPins();
   if (!sampleOn || map.getZoom() < MINZ || pins.length >= 4) return [];
@@ -707,12 +726,13 @@ function showHere(p, hd) {
 function pickArea(msg) { toast(msg); $('#placeQ').value = ''; renderGo(); openSheet('goSheet'); }
 function goMyArea(quiet) {
   if (!quiet) toast('Finding your area…');
-  const bad = msg => quiet ? (quiet === 'first' && toast('Could not find you. Use the search bar to pick an area.')) : pickArea(msg);
+  const bad = msg => quiet ? ((quiet === 'first' || quiet === 'launch') && toast('Could not find you. Use the search bar to pick an area.')) : pickArea(msg);
   locate(p => {
     if (p.lat > -21.5 || p.lat < -35.5 || p.lng < 16 || p.lng > 33.5) return bad('You seem to be outside South Africa. Pick an area.');
     showHere(p); $('#toast').hidden = true;
     if (areaCtr) return;
     here = p; aroundKey = ''; showRadius(true); loadAround(); // frame the chosen radius around you
+    if (quiet === 'launch') map.setView([p.lat, p.lng], 16);
   }, () => bad('Could not find you. Pick your area instead.'));
 }
 // Opening the map never forces the search sheet. It brings back the view you left, or finds you on the first visit.
@@ -720,14 +740,16 @@ let savedView = null; try { savedView = JSON.parse(store.get('mp_view') || 'null
 let svT = null;
 map.on('moveend', () => { clearTimeout(svT); svT = setTimeout(() => { const c = map.getCenter(); if (map.getZoom() >= 11) store.set('mp_view', JSON.stringify({ lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5), z: map.getZoom() })); }, 600); });
 async function launchArea() {
-  if (savedView && (savedView.z || 15) < 11) savedView = null; // a country-wide view is never a useful place to start
+  // Always open on the user's own spot, close in. A saved view is only the fallback when location is unavailable.
+  let denied = false;
+  try { const st = await navigator.permissions.query({ name: 'geolocation' }); denied = st.state === 'denied'; } catch (_) {}
+  if (!denied) { goMyArea('launch'); if (!(savedView && savedView.z >= 11)) return; }
+  if (savedView && (savedView.z || 15) < 11) savedView = null;
   if (savedView && isFinite(savedView.lat) && isFinite(savedView.lng) && savedView.lat < -21.5 && savedView.lat > -35.5 && savedView.lng > 16 && savedView.lng < 33.5) {
-    map.setView([savedView.lat, savedView.lng], Math.min(16, Math.max(6, savedView.z || 15)));
-    try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'granted') goMyArea('keep'); } catch (_) {}
+    if (denied) map.setView([savedView.lat, savedView.lng], Math.min(16, Math.max(6, savedView.z || 15)));
     return;
   }
-  try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'denied') return toast('Location is off. Use the search bar to pick an area.'); } catch (_) {}
-  goMyArea('first');
+  if (denied) toast('Location is off. Use the search bar to pick an area.');
 }
 
 /* ---------- safe travel: pick a destination, see alerts on the way, open turn-by-turn in Google Maps ---------- */
@@ -963,7 +985,7 @@ function alertRow(p, base, sample) {
   const [ic, label] = CATS[p.category] || ['alert8', 'Alert'], hot = HOTK.includes(p.category);
   const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => showAlertAt(p) },
     emo(p.category, 'ai wai'),
-    h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
+    h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: demoOn() ? 'Test' : 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
   return row;
 }
 let nearest = null;
@@ -1051,8 +1073,8 @@ $('#sPlaces').onclick = () => { $('#hs').classList.remove('open'); renderLay(); 
     const huRow = h('button', { class: 'mrow', type: 'button' }, h('span', { class: 'mi' }, MP.el('bell', 22)), h('span', { text: tr('Heads-up alerts') }), h('span', { class: 'chv', id: 'huSt', text: headsUp() ? tr('On') : tr('Off') }));
     huRow.onclick = () => { const on = !headsUp(); try { store.set('mp_headsup', on ? '1' : '0'); } catch (_) {} $('#huSt').textContent = on ? tr('On') : tr('Off'); toast(on ? 'Heads-up alerts on: traffic, hazards and crime reports ahead.' : 'Heads-up alerts off. Reports still show on the map.'); };
     card.append(huRow);
-    const dmRow = h('button', { class: 'mrow', type: 'button' }, h('span', { class: 'mi' }, MP.el('map', 22)), h('span', { text: 'Demo: Cape Town scenarios' }), h('span', { class: 'chv', id: 'dmSt', text: demoOn() ? 'On' : 'Off' }));
-    dmRow.onclick = () => { const on = !demoOn(); try { store.set('mp_demo', on ? '1' : '0'); } catch (_) {} $('#dmSt').textContent = on ? 'On' : 'Off'; if (on) { closeSheets(); map.setView([-33.96, 18.52], 11); toast('Demo on: made-up sample alerts, only on this phone. Turn it off in the same menu.'); } else toast('Demo off.'); draw(); };
+    const dmRow = h('button', { class: 'mrow', type: 'button' }, h('span', { class: 'mi' }, MP.el('map', 22)), h('span', { text: 'Test data' }), h('span', { class: 'chv', id: 'dmSt', text: demoOn() ? 'On' : 'Off' }));
+    dmRow.onclick = () => { const on = !demoOn(); try { store.set('mp_demo', on ? '1' : '0'); } catch (_) {} $('#dmSt').textContent = on ? 'On' : 'Off'; if (on) { closeSheets(); toast('Test data on: about 190 made-up reports around you and across Cape Town. Only on this phone.'); } else toast('Test data off.'); draw(); };
     card.append(dmRow);
     fetch('/api/map/traffic/status', { credentials: 'omit' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.on) { trRow.hidden = false; trSet(store.get('mp_traffic') === '1'); } }).catch(() => {});
     pr.after(h('h4', { class: 'mh', text: 'Map' }), card);
@@ -1199,11 +1221,11 @@ function askAbout(x) {
 
 /* ---------- report flow: one tap on a big icon, detail is optional afterwards ---------- */
 const MAIN = ['suspicious', 'break_in', 'robbery', 'hijacking', 'crash', 'hazard', 'pothole', 'fire', 'outage', 'flood'];
-const MORE = ['stoning', 'traffic', 'gbv_response', 'roadblock', 'roadworks', 'lights_out', 'stalled', 'animals'];
+const MORE = ['riot', 'storm', 'stoning', 'traffic', 'gbv_response', 'roadblock', 'roadworks', 'lights_out', 'stalled', 'animals'];
 let elseMode = false, elseNote = '';
-const ELSE = [['🔫', 'Gunshots or loud bangs', 'suspicious'], ['🗑️', 'Illegal dumping', 'hazard'], ['🌳', 'Fallen tree or debris', 'hazard'], ['🚱', 'No water', 'outage'], ['🟤', 'Dirty or smelly water', 'outage'], ['💧', 'Burst pipe or water leak', 'outage'], ['🕳️', 'Sinkhole', 'hazard'], ['✊', 'Protest or unrest', 'roadblock'], ['🚗', 'Drunk or reckless driver', 'hazard'], ['🚦', 'Traffic lights out', 'lights_out'], ['🐕', 'Lost or found pet', 'animals'], ['🔧', 'Vandalism or cable theft', 'break_in'], ['⛽', 'Gas leak or smell', 'hazard'], ['✏️', 'Something different', 'hazard']];
+const ELSE = [['🔫', 'Gunshots or loud bangs', 'suspicious'], ['🗑️', 'Illegal dumping', 'hazard'], ['🌳', 'Fallen tree or debris', 'hazard'], ['🚱', 'No water', 'outage'], ['🟤', 'Dirty or smelly water', 'outage'], ['💧', 'Burst pipe or water leak', 'outage'], ['🕳️', 'Sinkhole', 'hazard'], ['✊', 'Protest or unrest', 'riot'], ['🚗', 'Drunk or reckless driver', 'hazard'], ['🚦', 'Traffic lights out', 'lights_out'], ['🐕', 'Lost or found pet', 'animals'], ['🔧', 'Vandalism or cable theft', 'break_in'], ['⛽', 'Gas leak or smell', 'hazard'], ['✏️', 'Something different', 'hazard']];
 let cat = null, tagSel = new Set(), focus = null, pickMode = false, showMore = false, lastPin = null, afterT = null, pending = null;
-const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], suspicious: ['suspicious', 'break_in', 'robbery', 'hijacking', 'gbv_response'], accident: ['crash', 'stalled', 'traffic', 'hazard'], fire: ['fire'], weather: ['flood', 'outage'], other: ['hazard', 'pothole', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'animals'] };
+const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], suspicious: ['suspicious', 'break_in', 'robbery', 'hijacking', 'gbv_response'], accident: ['crash', 'stalled', 'traffic', 'hazard'], fire: ['fire'], weather: ['storm', 'flood', 'outage'], other: ['hazard', 'pothole', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'riot', 'animals'] };
 function renderChips() {
   const c = $('#chips'); c.replaceChildren();
   if (elseMode) {
@@ -1365,7 +1387,7 @@ function afterReport(r, zn, other) {
   clearTimeout(afterT); afterT = setTimeout(() => { $('#after').hidden = true; }, 12000);
   if (other) openDetail();
 }
-const TAGUI = { crash: ['injuries', 'lane_blocked'], stalled: ['lane_blocked'], traffic: ['lane_blocked'], flood: ['lane_blocked'], roadblock: ['lane_blocked'], stoning: ['ongoing', 'lane_blocked', 'all_lanes'], roadworks: ['lane_blocked'], break_in: ['ongoing', 'police_called'], hijacking: ['ongoing', 'injuries', 'police_called'], robbery: ['ongoing', 'injuries', 'police_called'], fire: ['ongoing', 'injuries'], gbv_response: ['ongoing'], suspicious: ['ongoing'] };
+const TAGUI = { crash: ['injuries', 'lane_blocked'], stalled: ['lane_blocked'], traffic: ['lane_blocked'], flood: ['lane_blocked'], roadblock: ['lane_blocked'], stoning: ['ongoing', 'lane_blocked', 'all_lanes'], riot: ['ongoing', 'armed', 'injuries', 'police_called'], storm: ['lane_blocked'], roadworks: ['lane_blocked'], break_in: ['ongoing', 'police_called'], hijacking: ['ongoing', 'injuries', 'police_called'], robbery: ['ongoing', 'injuries', 'police_called'], fire: ['ongoing', 'injuries'], gbv_response: ['ongoing'], suspicious: ['ongoing'] };
 function openDetail(pin) {
   if (!lastPin) return; $('#after').hidden = true; tagSel = new Set(pin && pin.tags ? pin.tags.slice(0, 3) : []); $('#note').value = pin && pin.note ? pin.note : '';
   const road = isRoad(lastPin.cat), tk = TAGUI[lastPin.cat] || [], t = $('#tags'); t.replaceChildren(); t.hidden = !tk.length;

@@ -1,7 +1,7 @@
 @font-face{font-family:Fredoka;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/fredoka-400.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/fredoka-500.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/fredoka-400.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/fredoka-500.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
 /* Spotta design system. Charcoal leads, white and mist carry the surfaces, silver draws the lines.
    South African green, gold, red and blue appear only as small details: the brand trim, nav indicators, pins. */
 :root{
@@ -307,7 +307,7 @@ body[data-view=home] .nb.help{background:var(--mist);color:var(--tx)}
 .card{min-height:104px;align-items:center;justify-content:center;text-align:center;padding:14px 6px 12px;gap:9px;border:0;box-shadow:0 2px 12px #30363B14;border-radius:20px}
 .card::after{display:none}
 .card .ci{width:auto;height:auto;background:none;border-radius:0;color:var(--tx)}
-.card b{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.card b{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
 .card small{display:none}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 10px}
 .sec-h h2{margin:0}
@@ -1395,3 +1395,5 @@ body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.mov
 
 /* build 176: Fredoka everywhere; wordmark heavier */
 .logo,.wm{font-family:Fredoka,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+@font-face{font-family:Fredoka;font-weight:800;font-style:normal;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:900;font-style:normal;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
