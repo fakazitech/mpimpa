@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=181"></script>
-<link rel="stylesheet" href="ui.css?v=181">
+<script src="theme.js?v=182"></script>
+<link rel="stylesheet" href="ui.css?v=182">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -204,9 +204,10 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=181"></script>
+<script src="i18n.js?v=182"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=181"></script>
+<script src="testdata.js?v=182"></script>
+<script src="ui.js?v=182"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -566,7 +567,7 @@ function alertRow(p, c, sample) {
   const a = document.createElement('a'); a.className = 'al' + (hot ? ' hot' : ''); a.href = 'map.html';
   const i = document.createElement('span'); i.className = 'ai'; i.innerHTML = MP.ico(ic, 20);
   const w = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
-  b.textContent = label; if (sample) { const m = document.createElement('span'); m.className = 'smp'; m.textContent = 'Sample'; b.append(m); }
+  b.textContent = label; if (sample) { const m = document.createElement('span'); m.className = 'smp'; m.textContent = (() => { try { return localStorage.getItem('mp_demo') === '1' ? 'Test' : 'Sample'; } catch (_) { return 'Sample'; } })(); b.append(m); }
   s.textContent = (c ? kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' : '') + agoTxt(p.created_at);
   w.append(b, s);
   const ch = document.createElement('span'); ch.className = 'chev'; ch.innerHTML = MP.ico('chev', 18);
@@ -608,6 +609,7 @@ async function richAlerts(c, mode) { // same card as the community feed: what, w
     return a;
   });
 }
+let testN = 0;
 async function latestAlerts() {
   otherFeeds(); const box = $('#alertList'); let c = null;
   try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
@@ -618,9 +620,10 @@ async function latestAlerts() {
       const r = await fetch('/api/map/pins?south=' + f(Math.floor((c.lat - dd) / g) * g) + '&west=' + f(Math.floor((c.lng - dd) / g) * g) + '&north=' + f(Math.ceil((c.lat + dd) / g) * g) + '&east=' + f(Math.ceil((c.lng + dd) / g) * g), { credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (r.ok) list = ((await r.json()).pins || []).sort((a, b) => b.created_at - a.created_at).slice(0, 3);
     } catch (_) {}
+    try { if (localStorage.getItem('mp_demo') === '1' && window.MPT) { const km = Math.max(1, +localStorage.getItem('mp_radius_v3') || 10), tp = MPT.pins(c.lat, c.lng).filter(p => Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * Math.cos(c.lat * Math.PI / 180)) <= km).sort((a, b) => b.created_at - a.created_at); testN = tp.length; list = list.concat(tp).sort((a, b) => b.created_at - a.created_at).slice(0, 3); } } catch (_) {}
   }
   box.replaceChildren();
-  if (list.length) { heroN = list.length; heroDraw(); let rich = null; try { rich = await richAlerts(c, 'new'); } catch (_) {} if (rich && rich.length) rich.forEach(x => box.append(x)); else list.forEach(p => box.append(alertRow(p, c, false))); return; }
+  if (list.length) { heroN = Math.max(list.length, testN); heroDraw(); let rich = null; try { rich = await richAlerts(c, 'new'); } catch (_) {} if (rich && rich.length) rich.forEach(x => box.append(x)); else list.forEach(p => box.append(alertRow(p, c, !!p.testData))); return; }
   heroN = c ? 0 : null; heroDraw();
   if (c) {
     let far = [];

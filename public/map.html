@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=181"></script>
-<link rel="stylesheet" href="ui.css?v=181">
+<script src="theme.js?v=182"></script>
+<link rel="stylesheet" href="ui.css?v=182">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=181"></script>
+<script src="i18n.js?v=182"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=181"></script>
+<script src="ui.js?v=182"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -836,7 +836,7 @@ let extra = new Map(), radiusKm = Math.max(1, Math.min(RMAX, Math.round(+store.g
 let areaCtr = null; // an area the person chose (province, town or a tapped spot). Alerts and the radius are measured from here, not from where the phone is.
 const anchorKnown = () => !!(areaCtr || here || map.getZoom() >= MINZ);
 const anchor = () => { if (areaCtr) return areaCtr; if (here) return here; const c = map.getCenter(); return { lat: c.lat, lng: c.lng }; };
-const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); return [...m.values()]; };
+const allPins = () => { const m = new Map(); extra.forEach((v, k) => m.set(k, v)); pins.forEach(p => m.set(p.id, p)); try { if (demoOn()) demoPins().forEach(p => m.set(p.id, p)); } catch (_) {} return [...m.values()]; };
 async function loadBox(lat, lng, hs, ws) {
   const q = qbox({ lat, lng }, hs, ws);
   try { const r = await api('GET', '/pins?south=' + q.s + '&west=' + q.w + '&north=' + q.n + '&east=' + q.e); r.pins.forEach(p => extra.set(p.id, p)); } catch (_) {}
@@ -871,7 +871,7 @@ async function loadRoute() {
   } catch (_) {}
   if (!routes.length || dest !== d0) return;
   await loadAround();
-  const real = allPins().filter(p => !p.sample && visible(p));
+  const real = allPins().filter(p => (!p.sample || p.testData) && visible(p));
   routes.forEach(x => { x.hit = real.filter(p => polyKm(p, x.pts) <= 0.2); x.bad = x.hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length * 3 + x.hit.length; });
   routeSel = routes.slice().sort((a, b) => a.bad - b.bad || a.min - b.min)[0];
   routeL = L.layerGroup().addTo(map);
@@ -903,7 +903,7 @@ function updateTravel() {
   $('#tX').hidden = !(dest || areaCtr); $('#tNav').hidden = !dest;
   if (!document.body.classList.contains('travel')) return;
   const base = anchor();
-  const real = allPins().filter(p => !p.sample && visible(p));
+  const real = allPins().filter(p => (!p.sample || p.testData) && visible(p));
   let hit, ok;
   if (dest) hit = routeSel ? real.filter(p => polyKm(p, routeSel.pts) <= 0.2) : real.filter(p => segKm(p, base, dest) <= 0.8); else hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm);
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
@@ -1091,7 +1091,7 @@ $('#pinBk').onclick = () => { const f = pinBack; pinBack = null; clearFocusPin()
 const FINE_R = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'hazard'];
 function updateHome() {
   const base = anchor();
-  const real = allPins().filter(p => !p.sample && visible(p));
+  const real = allPins().filter(p => (!p.sample || p.testData) && visible(p));
   const hit = real.filter(p => dist(base.lat, base.lng, p.lat, p.lng) <= radiusKm), ok = !hit.length, hot = hit.filter(p => HOTK.includes(p.category)).length;
   lastHit = hit; nearest = hit.slice().sort((a, b) => dist(base.lat, base.lng, a.lat, a.lng) - dist(base.lat, base.lng, b.lat, b.lng))[0] || null;
   $('#hOk').className = 'ok' + (ok ? '' : ' bad'); $('#hOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
@@ -1167,7 +1167,7 @@ async function keepAwake() { try { if (driving && navigator.wakeLock && !wake) {
 let zoneTold = new Map();
 function zoneCheck(p) {
   if (!headsUp()) return;
-  const near = allPins().filter(x => !x.sample && !x.mine && visible(x) && URGENT.includes(x.category) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.6);
+  const near = allPins().filter(x => (!x.sample || x.testData) && !x.mine && visible(x) && URGENT.includes(x.category) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.6);
   if (near.length < 2) return;
   const k = (p.lat).toFixed(2) + ',' + (p.lng).toFixed(2), t = zoneTold.get(k) || 0;
   if (Date.now() - t < 3 * 3600e3) return; zoneTold.set(k, Date.now());
@@ -1212,7 +1212,7 @@ function onFix(pos) {
   if ($('#ask').hidden) { const a = pins.find(x => isRoad(x.category) && !x.mine && x.my_vote == null && !asked.has(x.id) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.12); if (a) askAbout(a); }
   const onRoute = x => dest && segKm(x, p, dest) <= 0.5 && dist(p.lat, p.lng, x.lat, x.lng) <= 25;
   const atDest = x => dest && dist(dest.lat, dest.lng, x.lat, x.lng) <= 2 && dist(p.lat, p.lng, dest.lat, dest.lng) <= 5;
-  if (headsUp()) allPins().filter(x => !x.sample && !x.mine && visible(x) && !told.has(x.id) && (GROUPS.road[1].includes(x.category) || onRoute(x) || atDest(x))).forEach(x => {
+  if (headsUp()) allPins().filter(x => (!x.sample || x.testData) && !x.mine && visible(x) && !told.has(x.id) && (GROUPS.road[1].includes(x.category) || onRoute(x) || atDest(x))).forEach(x => {
     const d = dist(p.lat, p.lng, x.lat, x.lng);
     if (d > (onRoute(x) ? 8 : 0.8)) return;
     if (d > 0.8) { told.add(x.id); toast(CATS[x.category][1] + ' on your route, ' + Math.round(d) + ' km ahead'); return; }
