@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#30363B">
+<meta name="theme-color" content="#0A8A55">
 <meta name="referrer" content="no-referrer">
 <script>try{sessionStorage.setItem("mp_boot","1")}catch(_){}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=187"></script>
-<link rel="stylesheet" href="ui.css?v=187">
+<script src="theme.js?v=188"></script>
+<link rel="stylesheet" href="ui.css?v=188">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -204,11 +204,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=187"></script>
+<script src="i18n.js?v=188"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=187"></script>
-<script src="ui.js?v=187"></script>
+<script src="testdata.js?v=188"></script>
+<script src="ui.js?v=188"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -659,7 +659,7 @@ async function otherFeeds() {
 /* weather and air quality for the last area you looked at */
 const WX0 = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Thunderstorm'];
 const WX = c => { const r = WX0(c); return [r[0], MPI.tr(r[1])]; };
-const AQB = [[20, 'Good', '#007A4D', 'Air is clean. Enjoy being outside.'], [40, 'Fair', '#6FA82B', 'Fine for most people. Very sensitive people may notice it.'], [60, 'Moderate', '#FFB612', 'Sensitive people (asthma, heart or lung conditions, children, older adults) should go easy outdoors.'], [80, 'Poor', '#F07F2B', 'Cut back on hard exercise outside. Sensitive people should stay indoors where possible.'], [100, 'Very poor', '#E03C31', 'Avoid outdoor exercise. Keep windows closed and sensitive people indoors.'], [1e9, 'Extremely poor', '#8E1B3E', 'Stay indoors if you can and avoid any outdoor effort. Seek medical help if breathing is hard.']];
+const AQB = [[20, 'Good', '#0A8A55', 'Air is clean. Enjoy being outside.'], [40, 'Fair', '#6FA82B', 'Fine for most people. Very sensitive people may notice it.'], [60, 'Moderate', '#FFB612', 'Sensitive people (asthma, heart or lung conditions, children, older adults) should go easy outdoors.'], [80, 'Poor', '#F07F2B', 'Cut back on hard exercise outside. Sensitive people should stay indoors where possible.'], [100, 'Very poor', '#E03C31', 'Avoid outdoor exercise. Keep windows closed and sensitive people indoors.'], [1e9, 'Extremely poor', '#8E1B3E', 'Stay indoors if you can and avoid any outdoor effort. Seek medical help if breathing is hard.']];
 const aqBand = v => AQB.find(b => v <= b[0]);
 const AQE = ['🍃', '🌿', '🟡', '🟠', '🔴', '🟣'];
 const AQ = v => v == null ? '' : (AQE[AQB.indexOf(aqBand(v))] || '🍃') + ' ' + MPI.tr('Air quality') + ': ' + MPI.tr(aqBand(v)[1]);
@@ -669,8 +669,8 @@ const E = (tag, a, ...k) => { const e = document.createElement(tag); for (const 
 function drawAir(d) {
   const box = $('#wxAir'); box.replaceChildren(); if (d.aqi == null) { box.hidden = true; return; }
   const b = aqBand(d.aqi), pct = Math.min(100, d.aqi);
-  const rows = POL.filter(p => d.pol && d.pol[p[0]] != null).map(p => { const v = d.pol[p[0]], r = v / p[2]; return E('div', { class: 'pol' }, E('b', { text: p[1] }), E('small', { text: MPI.tr(p[3]) }), E('span', { text: v + ' µg/m³', style: 'color:' + (r <= 1 ? '#007A4D' : r <= 2 ? '#C77A00' : '#E03C31') })); });
-  const uv = d.pol && d.pol.uv_index; if (uv != null) rows.push(E('div', { class: 'pol' }, E('b', { text: 'UV' }), E('small', { text: MPI.tr('sun strength') }), E('span', { text: uv + ' · ' + MPI.tr(uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very high' : 'Extreme'), style: 'color:' + (uv < 3 ? '#007A4D' : uv < 8 ? '#C77A00' : '#E03C31') })));
+  const rows = POL.filter(p => d.pol && d.pol[p[0]] != null).map(p => { const v = d.pol[p[0]], r = v / p[2]; return E('div', { class: 'pol' }, E('b', { text: p[1] }), E('small', { text: MPI.tr(p[3]) }), E('span', { text: v + ' µg/m³', style: 'color:' + (r <= 1 ? '#0A8A55' : r <= 2 ? '#C77A00' : '#E03C31') })); });
+  const uv = d.pol && d.pol.uv_index; if (uv != null) rows.push(E('div', { class: 'pol' }, E('b', { text: 'UV' }), E('small', { text: MPI.tr('sun strength') }), E('span', { text: uv + ' · ' + MPI.tr(uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very high' : 'Extreme'), style: 'color:' + (uv < 3 ? '#0A8A55' : uv < 8 ? '#C77A00' : '#E03C31') })));
   box.append(E('div', { class: 'aqh' }, E('div', { class: 'aqn', text: String(d.aqi), style: 'background:' + b[2] }), E('div', {}, E('b', { text: MPI.tr('Air quality') + ': ' + MPI.tr(b[1]) }), E('small', { text: MPI.tr('European air quality index, 0 is cleanest') }))),
     E('div', { class: 'aqbar' }, ...AQB.map(x => E('i', { style: 'background:' + x[2] })), E('u', { style: 'left:' + pct + '%' })),
     E('p', { class: 'aqadv', text: MPI.tr(b[3]) }), E('div', { class: 'pols' }, ...rows));
@@ -684,7 +684,7 @@ function heroDraw() {
   $('#homeLine').textContent = heroWx || (heroN == null ? MPI.tr('Open the map once to see alerts near you.') : t('homeSub'));
   $('#tcA').textContent = heroN == null ? '' : heroN === 0 ? MPI.tr('All quiet') : heroN + ' ' + MPI.tr('nearby');
 }
-const AVC = ['#007A4D', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#8B5CF6', '#DB2777'];
+const AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#8B5CF6', '#DB2777'];
 
 { let c = null; try { c = JSON.parse(localStorage.getItem('mp_last') || 'null'); } catch (_) {}
   if (c && c.lat) fetch('/api/map/surge?lat=' + (+c.lat).toFixed(3) + '&lng=' + (+c.lng).toFixed(3) + '&km=50', { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => {

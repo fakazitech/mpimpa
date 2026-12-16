@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#30363B">
+<meta name="theme-color" content="#0A8A55">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Spotta</title>
@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=187"></script>
-<link rel="stylesheet" href="ui.css?v=187">
+<script src="theme.js?v=188"></script>
+<link rel="stylesheet" href="ui.css?v=188">
 </head>
 <body class="map">
 <div id="wrap">
@@ -281,9 +281,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=187"></script>
+<script src="i18n.js?v=188"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=187"></script>
+<script src="ui.js?v=188"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1913,7 +1913,7 @@ $('#sosLoc').onclick = () => {
 })();
 
 // ---- Profile: street cred, avatar, leaderboard, inbox
-const AVS = ['🦁', '🐘', '🦏', '🐆', '🦒', '🦓', '🐃', '🦅', '🐊', '🦛', '🐢', '🦉', '🐍', '🦔', '🐧', '🌵', '🔥', '⭐', '🏔️', '🌊'], AVC = ['#007A4D', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#7A3DB8', '#F07F2B'];
+const AVS = ['🦁', '🐘', '🦏', '🐆', '🦒', '🦓', '🐃', '🦅', '🐊', '🦛', '🐢', '🦉', '🐍', '🦔', '🐧', '🌵', '🔥', '⭐', '🏔️', '🌊'], AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#7A3DB8', '#F07F2B'];
 function avEl(av, px) { const [e, c] = (av || '').split('|'), s = h('span', { class: 'av', text: e || '🙂' }); s.style.cssText = 'width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * .55) + 'px;background:' + AVC[c ? +c : (c === '0' ? 0 : 4)]; return s; }
 let meData = null, meTab = 0;
 function openMe(tab) { if (!token) return requireJoin(() => openMe(tab)); closeSheets(); openSheet('meSheet'); meTab = tab || 0; meLoad(); }

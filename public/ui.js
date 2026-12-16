@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.160', BUILD = '187', LEGAL = '2026-12-12';
+  VERSION = '0.18.161', BUILD = '188', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -65,12 +65,11 @@ window.MP = (() => {
   const flag = (vb, par) => `<svg viewBox="${vb}" preserveAspectRatio="${par || 'xMidYMid slice'}" width="100%" height="100%" aria-hidden="true">` +
     '<rect width="100" height="50" fill="#E03C31"/><rect y="50" width="100" height="50" fill="#001489"/>' +
     '<path d="M0 0L38 50H100M0 100L38 50" stroke="#fff" stroke-width="26" fill="none"/>' +
-    '<path d="M0 0L38 50H100M0 100L38 50" stroke="#007A4D" stroke-width="16" fill="none"/>' +
+    '<path d="M0 0L38 50H100M0 100L38 50" stroke="#0A8A55" stroke-width="16" fill="none"/>' +
     '<path d="M0 14L31 50L0 86Z" fill="#FFB612"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>';
 
   // logo: a pin inside a four-colour radius ring (Spotta). Transparent, so it sits on white or on a white tile.
-  const logo = () => '<svg viewBox="1 1 58 58" width="100%" height="100%" aria-hidden="true">' +
-    '<g fill="none" stroke-width="9" stroke-linecap="round"><path d="M8 30A22 22 0 0 1 30 8" stroke="#007A4D"/><path d="M34 8A22 22 0 0 1 52 30" stroke="#FFB612"/><path d="M52 34A22 22 0 0 1 30 52" stroke="#E03C31"/><path d="M26 52A22 22 0 0 1 8 34" stroke="#2F54EB"/></g><circle cx="30" cy="30" r="17" fill="#fff"/><circle cx="30" cy="30" r="9.5" fill="#000"/></svg>';
+  const logo = () => '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><circle cx="21" cy="27" r="15" fill="#0A8A55"/><circle cx="36" cy="11" r="5.5" fill="#FFB612"/></svg>';
   // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
   const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
     '<defs><linearGradient id="tmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA3BC"/><stop offset="1" stop-color="#5E7590"/></linearGradient><linearGradient id="tmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52687F"/><stop offset="1" stop-color="#34465A"/></linearGradient><linearGradient id="tmC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient></defs>' +
@@ -82,7 +81,7 @@ window.MP = (() => {
     '<g fill="#26323F"><rect x="150" y="108" width="9" height="16"/><rect x="161" y="102" width="11" height="22"/><rect x="174" y="110" width="9" height="14"/><rect x="185" y="98" width="13" height="26"/><rect x="200" y="106" width="9" height="18"/><rect x="211" y="100" width="11" height="24"/><rect x="224" y="108" width="12" height="16"/><rect x="238" y="104" width="9" height="20"/></g>' +
     '<g fill="#FFD27A" opacity=".8"><rect x="188" y="104" width="2" height="2"/><rect x="193" y="110" width="2" height="2"/><rect x="164" y="108" width="2" height="2"/><rect x="214" y="106" width="2" height="2"/><rect x="228" y="112" width="2" height="2"/></g>' +
     '<path d="M0 124C60 118 130 124 200 122S340 116 400 124V130H0z" fill="#1E2833"/></svg>';
-  const swoosh = () => '<svg viewBox="0 0 200 64" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M200 6C160 6 130 22 96 54" stroke="#007A4D"/><path d="M200 18C170 18 146 30 120 58" stroke="#FFB612"/><path d="M200 30C182 30 168 38 152 60" stroke="#E03C31"/><path d="M200 42C192 42 186 46 178 60" stroke="#2F54EB"/></g></svg>';
+  const swoosh = () => '';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere
   const share = async o => {
