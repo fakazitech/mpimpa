@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<script>try{if(!document.referrer&&!location.hash&&!/act=|post=|pin=|ids=/.test(location.search)&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=177"></script>
-<link rel="stylesheet" href="ui.css?v=177">
+<script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
+<script src="theme.js?v=178"></script>
+<link rel="stylesheet" href="ui.css?v=178">
 </head>
 <body class="map">
 <div id="wrap">
@@ -279,9 +279,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=177"></script>
+<script src="i18n.js?v=178"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=177"></script>
+<script src="ui.js?v=178"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -340,7 +340,80 @@ const store = {
 };
 let token = store.get('mp_token'), nick = store.get('mp_nick');
 
+
+/* ---------- test chat: 20 topic threads that keep talking over a month (only when Test data is on, only on this phone) ---------- */
+const TC_NAMES = [['SwiftKudu', '🦌'], ['QuietProtea', '🌺'], ['BraveMeerkat', '🦦'], ['SunnyBokkie', '🐐'], ['CalmBaobab', '🌳'], ['LoudHadeda', '🐦'], ['KindImpala', '🦌'], ['WiseKoki', '🦉'], ['TableTop', '⛰️'], ['CoolSpringbok', '🐐'], ['GentleTortoise', '🐢'], ['NightOwlJozi', '🦉'], ['RoadRunnerCPT', '🏃'], ['SaltyPenguin', '🐧'], ['LekkerLion', '🦁'], ['SteadyRhino', '🦏'], ['DustyKameel', '🐪'], ['CapeSugarbird', '🐦'], ['MellowMamba', '🐍'], ['GoldenMole', '🐹'], ['BushWillow', '🌿'], ['FastFiskaal', '🐤'], ['TidyTernie', '🐦'], ['ProudProtea', '🌸']];
+const TC_TOPICS = [
+  ['Load shedding tonight?', ['Anyone know if we are on stage 4 tonight?', 'App says 20:00 to 22:30 for our block.', 'Ours went off early again.', 'Check the Eskom Se Push schedule, group 6 is different.', 'Generator is on, my neighbour can charge phones.', 'Lights back at 22:10 here.', 'Third night in a row.', 'Traffic lights are out on Okavango, take care.']],
+  ['Water off in Brackenfell', ['No water since about 6 this morning.', 'City says a burst main on Old Paarl Rd.', 'Tanker is at the library, bring containers.', 'Water is back but it is brown.', 'Run the tap a few minutes before drinking.', 'Anyone have a number to report it?', 'Ref 4471883 logged, they say 6 hours.']],
+  ['Suspicious car on Kipling Rd', ['White Polo parked here since lunch, two guys inside.', 'Saw it too, no plates on the front.', 'I called the neighbourhood watch.', 'It just drove off towards Mosselbank.', 'Plate starts CA 5, did not catch the rest.', 'Stay inside, reported on the map.', 'Watch patrol says nothing found.']],
+  ['Taxi strike tomorrow', ['Heard there is a taxi stoppage from 5am.', 'Check the news, it might be called off.', 'Kids school bus is still running they say.', 'Avoid the R300 and Stellenbosch Arterial.', 'Stones were thrown on Bottelary this morning.', 'It is over, roads open again.', 'Stay safe everyone.']],
+  ['Pothole on Old Paarl Road', ['Huge one just after the robot, burst my tyre.', 'Reported to the city, reference sent on WhatsApp.', 'It is getting bigger after the rain.', 'Someone put a branch in it as a warning.', 'City crew was here today, patched it.', 'Patch already breaking.']],
+  ['Neighbourhood watch meeting Thursday', ['Meeting at the community hall at 18:30.', 'Can we get the SAPS sector manager to come?', 'I will bring the incident list.', 'Please bring ideas for the camera project.', 'Minutes are shared on the group.', 'We need more volunteers for night patrols.']],
+  ['Stray dogs near the school', ['Three dogs hanging around the gate this morning.', 'They look hungry, not aggressive.', 'Called the SPCA, they will come after 10.', 'Kids were scared, please be careful.', 'I left water by the fence.', 'SPCA took two of them.']],
+  ['Community clean-up Saturday', ['Clean up at the field this Saturday 8am.', 'I will bring bags and gloves.', 'The ward councillor is sending a truck.', 'Kids are welcome, we have a braai after.', 'Great turnout, 40 people!', 'Photos in the group, thank you all.']],
+  ['Cable theft again', ['Another section of copper gone on Mosselbank.', 'That is why the lights are out.', 'Saw a bakkie with spools at 3am.', 'Reported with the registration I got.', 'Technicians are on site now.', 'Power is back.']],
+  ['Lost cat: black with white paws', ['Missing since Monday, answers to Boetie.', 'Saw a cat like that near the park.', 'Checked the garages on our street, nothing.', 'Posted on the local group too.', 'Found him! Thank you everyone.', 'So happy for you.']],
+  ['Hail warning this afternoon', ['Weather service says severe thunderstorms with hail.', 'Cover your cars if you can.', 'It just started, golf ball size!', 'Windscreen cracked.', 'Mosselbank is flooding at the underpass, avoid.', 'Sun is out again, lots of branches down.', 'Drains blocked on Darwin Rd.']],
+  ['Fibre installation', ['Which provider is installing in our street?', 'Vumatel pegs are out at our gate.', 'Openserve says December.', 'They left trenches open, careful with kids.', 'Installed in two days, quick.', 'Speed is great, 100 Mbps.']],
+  ['Dumping at the open field', ['Someone dumped building rubble again.', 'Fire there last night, smoke everywhere.', 'City says they will clear it next week.', 'Let us put up a camera.', 'Reported to the ward councillor.', 'Truck came and cleared it.']],
+  ['School traffic in the morning', ['Chaos at the school gate again.', 'Use the side entrance on Lasea Street.', 'Crossing guard is absent today.', 'Cars double parking, almost an accident.', 'Principal will send a notice.', 'Much better with the one-way.']],
+  ['N1 accident, avoid', ['Truck overturned before Durban Rd off ramp.', 'All lanes closed, take the R300.', 'Traffic backed up to Plattekloof.', 'One lane open now.', 'All clear apparently.', 'Thanks for the update.']],
+  ['Loud bangs last night', ['Did anyone hear loud bangs around 11pm?', 'Sounded like gunshots near the informal settlement.', 'Could be fireworks, still early in December.', 'Police van went past with lights.', 'Nothing in the news.', 'Stay safe, lock up.']],
+  ['Carpool to Century City', ['Anyone driving to Century City weekdays?', 'I leave at 7:15 from Protea Heights.', 'Happy to share fuel costs.', 'Does anyone return around 17:00?', 'Great, started this week.', 'We are 3 now, one seat left.']],
+  ['Flooding on Mosselbank', ['Road is under water near the bridge.', 'Do not cross, a car got stuck.', 'Municipal drain truck on the way.', 'River is rising slowly.', 'Water down now, still muddy.', 'Tow truck came for the car.']],
+  ['House sitting over December', ['Looking for someone reliable to house sit 20 Dec to 5 Jan.', 'Our neighbour can keep an eye out.', 'Do you have an alarm?', 'We leave keys with the watch.', 'Sorted, thanks all.', 'Safe travels.']],
+  ['Safe walking group at 6am', ['Starting a walking group from the park at 6am.', 'Joining, I will bring my dog.', 'Please wear reflectors.', 'Five of us today.', 'Route is the loop around the dam.', 'Let us make it daily.']]
+];
+const TC_GENERIC = ['Thanks for the update.', 'Same here.', 'Anyone else seeing this?', 'Stay safe everyone.', 'Good to know, thanks.', 'I will check and report back.', 'Sharing with my street group.', 'Please keep us posted.', 'Appreciate this group.', '👍', 'Eish.', 'Sies, that is not on.'];
+const TC_T0 = Date.UTC(2026, 10, 14, 22);
+const TC = { th: null, mine: {} };
+function tcBuild() {
+  if (TC.th) return TC.th;
+  TC.th = TC_TOPICS.map(([title, lines], i) => {
+    const r = rng(1000 + i * 977), pn = []; const np = 6 + Math.floor(r() * 8);
+    for (let k = 0; k < np; k++) pn.push(TC_NAMES[Math.floor(r() * TC_NAMES.length)]);
+    let t = TC_T0 + i * 31 * 36e5 + Math.floor(r() * 6) * 36e5, last = '', ms = [];
+    const end = TC_T0 + 80 * 864e5;
+    for (let j = 0; j < 400 && t < end; j++) {
+      const burst = r() < 0.35 && j > 0, gap = burst ? (1 + r() * 9) * 6e4 : (1 + -Math.log(1 - r()) * 7) * 36e5;
+      t += gap; const hr = new Date(t + 2 * 36e5).getUTCHours(); if (hr >= 23 || hr < 5) t += (hr >= 23 ? 30 - hr : 6 - hr) * 36e5;
+      let tx = r() < 0.2 ? TC_GENERIC[Math.floor(r() * TC_GENERIC.length)] : lines[Math.floor(r() * lines.length)]; if (tx === last) tx = TC_GENERIC[Math.floor(r() * TC_GENERIC.length)]; last = tx;
+      const a = pn[Math.floor(r() * pn.length)]; ms.push({ id: 'tm' + i + '_' + j, name: a[0], avatar: a[1], text: tx, ts: Math.round(t) });
+    }
+    return { id: 'tt-' + i, title, name: pn[0][0], avatar: pn[0][1], ms };
+  });
+  return TC.th;
+}
+function testApi(method, path, body) {
+  const now = Date.now(); let m;
+  if (path.startsWith('/threads') && method === 'GET' && !/^\/threads\/tt-/.test(path) && !/^\/threads\/[^?]/.test(path)) {
+    const q = new URLSearchParams(path.split('?')[1] || ''), ids = (q.get('ids') || '').split(',').filter(Boolean), hot = q.get('sort') === 'hot';
+    let rows = tcBuild().concat(Object.values(TC.mine).filter(x => x.ms)).filter(t => !ids.length || ids.includes(t.id)).map(t => {
+      const vis = t.ms.filter(x => x.ts <= now); if (!vis.length) return null; const l = vis[vis.length - 1];
+      if (!ids.length && l.ts < now - 30 * 864e5) return null;
+      return { id: t.id, title: t.title, n: vis.length, n24: vis.filter(x => x.ts > now - 864e5).length, last_ts: l.ts, tc: l.text.slice(0, 110), name: t.name, avatar: t.avatar, mine: !!t.own };
+    }).filter(Boolean);
+    rows.sort(hot ? (a, b) => b.n24 - a.n24 || b.last_ts - a.last_ts : (a, b) => b.last_ts - a.last_ts);
+    return { threads: rows };
+  }
+  if ((m = path.match(/^\/threads\/(tt-[\w]+)(?:\?after=(\d+))?$/)) && method === 'GET') {
+    const t = tcBuild().concat(Object.values(TC.mine).filter(x => x.ms)).find(x => x.id === m[1]); if (!t) return null; const after = +m[2] || 0;
+    const msgs = t.ms.filter(x => x.ts <= now && x.ts > after).slice(-200).map(x => ({ ...x, mine: !!x.mine }));
+    return { thread: { id: t.id, title: t.title, ts: t.ms[0] ? t.ms[0].ts : now, name: t.name, mine: !!t.own }, msgs };
+  }
+  if ((m = path.match(/^\/threads\/(tt-[\w]+)\/msgs$/)) && method === 'POST') {
+    const t = tcBuild().concat(Object.values(TC.mine).filter(x => x.ms)).find(x => x.id === m[1]); if (!t) return null;
+    t.ms.push({ id: 'me' + now, name: 'You', avatar: '', text: String(body && body.text || '').slice(0, 280), ts: now, mine: true }); t.ms.sort((a, b) => a.ts - b.ts); return { ok: true };
+  }
+  if (path === '/threads' && method === 'POST') {
+    const id = 'tt-u' + now; TC.mine[id] = { id, title: String(body.title || '').slice(0, 80), name: 'You', avatar: '', own: true, ms: body.text ? [{ id: 'me' + now, name: 'You', avatar: '', text: String(body.text).slice(0, 280), ts: now, mine: true }] : [{ id: 'me' + now, name: 'You', avatar: '', text: 'Thread started.', ts: now, mine: true }] };
+    return { id };
+  }
+  return null;
+}
 async function api(method, path, body) {
+  try { if (demoOn()) { const t = testApi(method, path, body); if (t) return t; } } catch (_) {}
   const r = await fetch('/api/map' + path, {
     method, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
     headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
