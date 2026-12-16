@@ -1414,3 +1414,13 @@ body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.mov
 /* build 183: unread dot on the Inbox bell */
 .bell{position:relative}
 .bell .bdot{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E03C31;color:#fff;font:700 10px/16px Fredoka,system-ui,sans-serif;text-align:center;font-style:normal;box-sizing:border-box}
+/* build 187: home hero matches the new logo (green spot + gold dot), no scenery */
+.hero2,html[data-theme="dark"] .hero2{background:linear-gradient(145deg,#12A96C 0%,#0A8A55 45%,#06573A 100%)!important}
+.hero2 .sky,.hero2 .sw,.hero2::before{display:none!important}
+.hero2::after{content:"";position:absolute;right:-34px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.13);z-index:-1}
+.hero2 h1,.hero2 p{text-shadow:none!important}
+.hero2 .hi{opacity:1}
+.hero2 .pill{background:#fff!important;color:#06573A!important;border:0!important;box-shadow:none!important}
+.hero2 .pill:active{background:#E8F5EE!important}
+.hero2 .dotg{position:absolute;right:30px;top:20px;width:26px;height:26px;border-radius:50%;background:#FFB612;z-index:-1}
+.bigrep{background:linear-gradient(145deg,#12A96C,#0A8A55)!important;box-shadow:0 8px 18px -8px #0A8A5599!important}
