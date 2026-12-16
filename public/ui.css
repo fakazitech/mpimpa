@@ -1410,3 +1410,7 @@ body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.mov
 .sec-h{margin:14px 0 8px!important}
 .a2hs{margin:8px 0!important}
 .hfeeds{margin:6px 0 8px!important}
+
+/* build 183: unread dot on the Inbox bell */
+.bell{position:relative}
+.bell .bdot{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E03C31;color:#fff;font:700 10px/16px Fredoka,system-ui,sans-serif;text-align:center;font-style:normal;box-sizing:border-box}
