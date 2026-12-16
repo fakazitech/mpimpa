@@ -1401,3 +1401,12 @@ body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.mov
 /* build 180: logo back in the header */
 .logo .lm{flex:none;display:block}
 .logo{gap:8px}
+/* build 181: tighter home spacing */
+.hero2{min-height:0!important;padding:14px 16px!important;margin-top:2px!important}
+.hero2 h1{max-width:none!important;font-size:22px!important;line-height:1.15!important}
+.hero2 p{margin:4px 0 10px!important}
+.hero2 .pill{padding:7px 13px!important}
+.acts2{margin:10px 0!important}
+.sec-h{margin:14px 0 8px!important}
+.a2hs{margin:8px 0!important}
+.hfeeds{margin:6px 0 8px!important}
