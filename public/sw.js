@@ -1,4 +1,4 @@
-const V = 'spotta-b184';
+const V = 'spotta-b185';
 const SHELL = ['./', 'index.html', 'map.html', 'i18n.js', 'theme.js', 'ui.js', 'towns.js', 'ui.css', 'testdata.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/stoning.svg', 'vendor/emoji/riot.svg', 'vendor/emoji/storm.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'fonts/fredoka-400.woff2', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/fredoka-700.woff2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
