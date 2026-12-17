@@ -1465,3 +1465,6 @@ html body,html[data-theme] body,html[data-theme="mix"] body{background:#EEF3F0!i
 html body .on[data-k],html body [data-k].on{background:#0A8A55!important;color:#fff!important;border-color:#0A8A55!important}
 html body.map #searchBtn,html body.map #spd{background:#fff!important;color:#0A8A55!important;border:0!important;box-shadow:0 3px 14px rgba(10,60,40,.22)!important}
 html body.map #searchBtn svg,html body.map #spd svg,html body.map #spd small{color:#0A8A55!important;stroke:#0A8A55!important}
+/* build 190: one green everywhere */
+.hero2,html[data-theme="dark"] .hero2{background:#0A8A55!important}
+.bigrep{background:#0A8A55!important}
