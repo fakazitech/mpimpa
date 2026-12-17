@@ -18,7 +18,7 @@ function testCloud(la, ln, rkm, n, seed) {
 const here=null;
 const demoPins = () => {
   const c = window.__tc || { lat: -33.93, lng: 18.55 }, key = Math.round(c.lat * 20) + 'x' + Math.round((c.lng) * 20);
-  if (demoPins.k !== key) { demoPins.k = key; demoPins.rows = DEMO.concat(testCloud(c.lat, c.lng, 9, 70, Math.round(c.lat * 2000) ^ Math.round(c.lng * 2000)), testCloud(-33.93, 18.55, 32, 90, 7)); }
+  if (demoPins.k !== key) { demoPins.k = key; demoPins.rows = DEMO.concat(testCloud(c.lat, c.lng, 9, 70, Math.round(c.lat * 2000) ^ Math.round(c.lng * 2000)), testCloud(c.lat, c.lng, 0.45, 9, 31), testCloud(-33.93, 18.55, 32, 90, 7)); }
   const now = Date.now();
   return demoPins.rows.map(([k, la, ln, m], i) => ({ id: 'test' + i, category: k, lat: la, lng: ln, tags: i % 5 === 0 ? ['ongoing'] : [], note: null, created_at: now - m * 60000, expires_at: now + 36e5, media: 0, confirms: i % 7 === 0 ? 2 : 0, gone: 0, confirmed: i % 7 === 0, mine: false, my_vote: null, sample: true, testData: true }));
 };
