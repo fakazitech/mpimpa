@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=191"></script>
-<link rel="stylesheet" href="ui.css?v=191">
+<script src="theme.js?v=192"></script>
+<link rel="stylesheet" href="ui.css?v=192">
 </head>
 <body class="map">
 <div id="wrap">
@@ -116,7 +116,7 @@
     <div class="seg2"><button type="button" class="on" aria-pressed="true">Map alert</button><a href="./#report" class="tip"><span data-ico="lock" data-size="16"></span>Private tip<em>Anonymous</em></a></div>
     <div class="where" data-mode="here"><span class="wicon"></span><div class="wl"><small id="whereK">Reporting at</small><b id="whereT">Finding your location…</b></div><button type="button" id="whereBtn">Not where it happened? Choose a place</button></div>
     <div id="pickBox" hidden>
-      <input type="search" id="rq" placeholder="Search a street or place, or move the map" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
+      <input type="search" id="rq" placeholder="Search a street, suburb or place" autocomplete="off" enterkeyhint="search" aria-label="Search the street or place">
       <div class="scroll" id="rqList" hidden></div>
     </div>
     <p class="note" id="driveNote" hidden>Only report as a passenger, or when you have stopped safely.</p>
@@ -281,9 +281,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=191"></script>
+<script src="i18n.js?v=192"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=191"></script>
+<script src="ui.js?v=192"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1329,7 +1329,7 @@ function updWhere() {
   }, 350);
 }
 function setPick(on) {
-  pickMode = on; $('#pickBox').hidden = !on; $('#cross').style.display = on ? 'block' : 'none';
+  pickMode = on; $('#sheet').classList.toggle('picking', on); (on ? $('.seg2') : $('.where')).after($('#pickBox')); $('#pickBox').hidden = !on; $('#cross').style.display = on ? 'block' : 'none';
   $('#whereBtn').textContent = tr(on ? 'Use my current location' : 'Not where it happened? Choose a place');
   if (on) { if (map.getZoom() < 16) map.setZoom(16); } else if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 16));
   updWhere();
