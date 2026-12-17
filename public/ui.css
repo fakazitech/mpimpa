@@ -1537,3 +1537,5 @@ html[data-theme="light"] .logo .wm{text-shadow:0 2px 0 #0A8A5533,0 5px 10px #0A8
 .street a.stn{text-decoration:none;color:inherit;flex:1}
 .street .stc{margin-left:auto;font-style:normal;font-size:24px;color:#0A8A55;padding-right:4px}
 .street a.stn:active{opacity:.7}
+.quietl{margin:4px 2px 10px;font-size:14px;color:var(--mut)}
+.street .stn span{font-size:15px}
