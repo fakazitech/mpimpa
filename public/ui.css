@@ -1522,3 +1522,6 @@ html[data-theme="dark"] .street .stw{background:#2B313A}
 }
 p.legal{display:flex;justify-content:center;gap:16px;margin:10px 0 0}p.legal a{font-size:12.5px;color:var(--mut);text-decoration:none;font-weight:500}
 p.ver{text-align:center;font-size:11.5px;color:var(--silver);margin:6px 0 18px}
+/* build 197: wordmark depth */
+.logo .wm{text-shadow:0 2px 0 #00000055,0 5px 10px #0006}
+html[data-theme="light"] .logo .wm{text-shadow:0 2px 0 #0A8A5533,0 5px 10px #0A8A5522}
