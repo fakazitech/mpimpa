@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=202"></script>
-<link rel="stylesheet" href="ui.css?v=202">
+<script src="theme.js?v=203"></script>
+<link rel="stylesheet" href="ui.css?v=203">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -167,7 +167,7 @@
     <h1 class="ptitle" data-i="doneTitle"></h1>
     <p data-i="doneBody"></p>
     <div class="code" id="codeOut"></div>
-    <div class="two2"><button class="btn sec" id="copy" data-i="copy"></button><button class="btn sec" id="keepTip" type="button">Save on this phone</button></div>
+    <div class="two2"><button class="btn sec" id="copy" data-i="copy"></button><button class="btn sec" id="keepTip" type="button">Share code</button></div>
     <p class="note" id="keepNote">Replies from our screeners never come to an inbox, because you are anonymous. Save the code here, then open Check my tip to see replies.</p>
     <h2 data-i="refTitle"></h2>
     <div class="ref"><span data-i="refLbl"></span><b id="refOut"></b></div>
@@ -205,11 +205,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=202"></script>
+<script src="i18n.js?v=203"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=202"></script>
-<script src="ui.js?v=202"></script>
+<script src="testdata.js?v=203"></script>
+<script src="ui.js?v=203"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -340,7 +340,7 @@ function view(name) {
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
   MP.setActive(name === 'home' ? 'home' : (name === 'incident' || name === 'report') ? 'report' : name === 'weather' ? 'weather' : 'support');
   if (name === 'weather') forecast();
-  if (name === 'check') renderMine();
+  if (name === 'check') { renderMine(); const l = mine(); if (l.length && !$('#codeIn').value && !activeCode) { $('#codeIn').value = l[0].c; loadTip(); } }
   setName();
   window.scrollTo(0, 0);
   if (name === 'home') { latestAlerts(); weatherCard(); heroMe(); }
@@ -437,7 +437,8 @@ async function send() {
     const res = await api('tips', fd);
     const code = res && res.code;
     if (typeof code !== 'string') throw new Error('bad');
-    lastCode = code; $('#keepTip').textContent = 'Save on this phone'; $('#keepTip').disabled = false;
+    lastCode = code; $('#keepTip').textContent = 'Share code'; $('#keepTip').disabled = false;
+    try { const l = mine().filter(y => y.c !== code); l.unshift({ c: code, r: (res && res.ref) || '', t: Date.now() }); localStorage.setItem('mp_tips', JSON.stringify(l.slice(0, 20))); } catch (_) {}
     $('#codeOut').textContent = code;
     $('#refOut').textContent = (res && res.ref) || '';
     resetForm();
@@ -464,7 +465,7 @@ function resetForm() {
   photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderThumbs();
   renderChips();
 }
-$('#again').onclick = () => { $('#keepTip').textContent = 'Save on this phone'; $('#keepTip').disabled = false; lastCode = ''; $('#codeOut').textContent = ''; go('report'); };
+$('#again').onclick = () => { lastCode = ''; $('#codeOut').textContent = ''; go('report'); };
 $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(lastCode); $('#copy').textContent = t('copied'); setTimeout(() => { $('#copy').textContent = t('copy'); }, 1800); } catch (_) {}
 };
@@ -482,10 +483,10 @@ function renderMine() {
     b.append(a, s, rm); w.append(b);
   });
 }
-$('#keepTip').onclick = () => {
+$('#keepTip').onclick = async () => {
   if (!lastCode) return;
-  const l = mine().filter(y => y.c !== lastCode); l.unshift({ c: lastCode, r: $('#refOut').textContent, t: Date.now() });
-  try { localStorage.setItem('mp_tips', JSON.stringify(l.slice(0, 20))); $('#keepTip').textContent = 'Saved'; $('#keepTip').disabled = true; } catch (_) {}
+  const txt = 'My Spotta tip code: ' + lastCode + '\nCheck it any time at ' + location.origin + '/#check';
+  try { if (navigator.share) await navigator.share({ title: 'Spotta tip code', text: txt }); else { await navigator.clipboard.writeText(txt); $('#keepTip').textContent = 'Copied'; setTimeout(() => { $('#keepTip').textContent = 'Share code'; }, 1800); } } catch (_) {}
 };
 $('#toCheck').onclick = () => go('check');
 /* ---------- check a tip ---------- */
