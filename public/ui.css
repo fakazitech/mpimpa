@@ -1271,7 +1271,8 @@ body.solo #wrap{background:var(--bg)}
 body.solo #feedSheet,body.solo #meSheet{position:fixed!important;top:0!important;bottom:auto!important;height:calc(100dvh - 60px - env(safe-area-inset-bottom))!important;max-height:none!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;padding-top:calc(14px + env(safe-area-inset-top))}
 body.solo #feedSheet .grab,body.solo #meSheet .grab{display:none}
 body.solo #hs{display:block!important;background:none!important;box-shadow:none!important;border:0!important;height:0!important;padding:0!important}
-body.solo #feedSheet{display:flex!important;flex-direction:column}
+body.solo #feedSheet:not([hidden]){display:flex!important;flex-direction:column}
+body.solo #feedSheet[hidden]{display:none!important}
 body.solo #feedSheet .fscroll,body.solo #feedSheet #fdBody{flex:1 1 auto;max-height:none!important;min-height:0;overflow:auto}
 body.solo #meSheet{overflow:auto}
 /* shading key: thin strip above Search and Report, always visible */
@@ -1543,3 +1544,6 @@ html[data-theme="light"] .logo .wm{text-shadow:0 2px 0 #0A8A5533,0 5px 10px #0A8
 .hero2 .sky{height:auto!important;aspect-ratio:400/110;bottom:0;left:0;right:0;opacity:1!important}
 .hero2 .sky svg{display:block;width:100%;height:100%}
 .card.k1 .ci{background:#E3F2EA!important;color:#0A8A55!important}
+
+/* build 202 */
+html body .zkey[hidden]{display:none!important}

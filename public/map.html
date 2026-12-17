@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=201"></script>
-<link rel="stylesheet" href="ui.css?v=201">
+<script src="theme.js?v=202"></script>
+<link rel="stylesheet" href="ui.css?v=202">
 </head>
 <body class="map">
 <div id="wrap">
@@ -98,7 +98,6 @@
     <button class="btn sec" id="shareApp">Share Spotta</button>
     <a class="btn sec" href="legal.html">Legal and privacy</a>
     <button class="btn sec" id="helpClose">Close</button>
-    <p class="ver" data-ver></p>
   </div>
 
   <div class="sheet" id="welcome" hidden>
@@ -281,9 +280,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=201"></script>
+<script src="i18n.js?v=202"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=201"></script>
+<script src="ui.js?v=202"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1980,8 +1979,8 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
   }
   zk.append(...Object.entries(ZG).map(([g, [l, c, , bs]], i) => h('button', { type: 'button', class: 'lgr', 'aria-label': tr(l), onclick: () => zoneJump(g, i) }, h('i', { style: 'background:' + c + 'B0;border:3px ' + bs + ' ' + c }), h('span', { text: tr(SHORT[i] || l) }))));
   document.body.append(zb, zk);
-  const placeZk = () => { const d = document.querySelector('.dock'); if (zk.hidden || !d) { document.documentElement.style.setProperty('--zh', '0px'); return; } const dt = d.getBoundingClientRect().top; zk.style.setProperty('bottom', Math.round(innerHeight - dt + 6) + 'px', 'important'); document.documentElement.style.setProperty('--zh', (zk.offsetHeight + 12) + 'px'); };
-  window.addEventListener('resize', placeZk); new MutationObserver(placeZk).observe(document.body, { attributes: true, attributeFilter: ['class'] }); setInterval(placeZk, 800);
+  const placeZk = () => { const t = $('#tcard'), fb = $('#fab'), sp = $('#spd'), sb = $('#searchBtn'); const clr = el => { if (el) el.style.removeProperty('bottom'); }; if (zk.hidden || !t || t.hidden) { document.documentElement.style.setProperty('--zh', '0px'); clr(zk); clr(fb); clr(sp); return; } const tt = t.getBoundingClientRect().top; zk.style.setProperty('bottom', Math.round(innerHeight - tt + 6) + 'px', 'important'); zk.style.setProperty('top', 'auto', 'important'); const zt = Math.round(innerHeight - tt + 6 + zk.offsetHeight + 10); [fb, sp].forEach(e => e && e.style.setProperty('bottom', zt + 'px', 'important')); };
+    window.addEventListener('resize', placeZk); new MutationObserver(placeZk).observe(document.body, { attributes: true, attributeFilter: ['class'] }); setInterval(placeZk, 800);
   window.zRedraw = () => { key = ''; clearTimeout(tm); tm = setTimeout(draw, 250); };
   window.zkShow = n => { zk.hidden = !on || !n; zk.classList.add('in'); setTimeout(placeZk, 50); };
   async function draw() {
