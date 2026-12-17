@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.168', BUILD = '195', LEGAL = '2026-12-12';
+  VERSION = '0.18.169', BUILD = '196', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -69,7 +69,7 @@ window.MP = (() => {
     '<path d="M0 14L31 50L0 86Z" fill="#FFB612"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>';
 
   // logo: a pin inside a four-colour radius ring (Spotta). Transparent, so it sits on white or on a white tile.
-  const logo = () => '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><circle cx="21" cy="27" r="15" fill="#0A8A55"/><circle cx="36" cy="11" r="5.5" fill="#FFB612"/></svg>';
+  const logo = () => '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="sg" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#3FD28F"/><stop offset=".45" stop-color="#0A8A55"/><stop offset="1" stop-color="#065A38"/></radialGradient><radialGradient id="sy" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FFB612"/><stop offset="1" stop-color="#D98F00"/></radialGradient><filter id="ss" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".38"/></filter></defs><g filter="url(#ss)"><circle cx="21" cy="27" r="15" fill="url(#sg)"/><ellipse cx="15.5" cy="20.5" rx="5" ry="3.1" fill="#fff" opacity=".32" transform="rotate(-32 15.5 20.5)"/><circle cx="36" cy="11" r="5.5" fill="url(#sy)"/><ellipse cx="34.2" cy="9" rx="1.9" ry="1.2" fill="#fff" opacity=".5" transform="rotate(-32 34.2 9)"/></g></svg>';
   // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
   const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
     '<defs><linearGradient id="tmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DAE7A"/><stop offset="1" stop-color="#128A58"/></linearGradient><linearGradient id="tmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B6E45"/><stop offset="1" stop-color="#08583A"/></linearGradient><linearGradient id="tmC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>' +

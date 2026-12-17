@@ -15,14 +15,14 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=195"></script>
-<link rel="stylesheet" href="ui.css?v=195">
+<script src="theme.js?v=196"></script>
+<link rel="stylesheet" href="ui.css?v=196">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
 <body data-view="home" data-step="1">
 <header class="top">
-  <a class="logo" id="hLogo" href="./#home" aria-label="Spotta home"><svg class="lm" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><circle cx="21" cy="27" r="15" fill="#0A8A55"/><circle cx="36" cy="11" r="5.5" fill="#FFB612"/></svg><span class="wm">Spotta<sup class="tm">™</sup></span></a>
+  <a class="logo" id="hLogo" href="./#home" aria-label="Spotta home"><svg class="lm" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><defs><radialGradient id="sg" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#3FD28F"/><stop offset=".45" stop-color="#0A8A55"/><stop offset="1" stop-color="#065A38"/></radialGradient><radialGradient id="sy" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FFB612"/><stop offset="1" stop-color="#D98F00"/></radialGradient><filter id="ss" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".38"/></filter></defs><g filter="url(#ss)"><circle cx="21" cy="27" r="15" fill="url(#sg)"/><ellipse cx="15.5" cy="20.5" rx="5" ry="3.1" fill="#fff" opacity=".32" transform="rotate(-32 15.5 20.5)"/><circle cx="36" cy="11" r="5.5" fill="url(#sy)"/><ellipse cx="34.2" cy="9" rx="1.9" ry="1.2" fill="#fff" opacity=".5" transform="rotate(-32 34.2 9)"/></g></svg><span class="wm">Spotta<sup class="tm">™</sup></span></a>
   <button class="nb sq" id="hBack" hidden aria-label="Back" data-ico="back"></button>
   <b class="ttl" id="pageName" hidden></b>
   <nav class="nav">
@@ -34,7 +34,7 @@
   <section class="view" id="v-home">
     <div class="hero2"><i class="dotg" aria-hidden="true"></i>
       <div class="sw" data-swoosh></div><div class="sky" data-sky></div>
-      <a class="hime" href="map.html#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small></span></a>
+      <a class="hime" href="map.html#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small><small id="hiSt" class="hist"></small></span></a>
       <a id="sgHome" class="sgh" href="map.html#surge" hidden></a>
       <a id="wxwHome" class="sgh wxw" href="map.html" hidden></a>
       <h1 id="homeStat" role="link" tabindex="0"></h1>
@@ -205,11 +205,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=195"></script>
+<script src="i18n.js?v=196"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=195"></script>
-<script src="ui.js?v=195"></script>
+<script src="testdata.js?v=196"></script>
+<script src="ui.js?v=196"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -619,6 +619,10 @@ function streetDraw() {
   const n = STP.pins.filter(p => now - p.created_at <= STH * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 0.5).length;
   $('#stN').textContent = n; $('#stL').replaceChildren(document.createTextNode(MPI.tr(n === 1 ? 'alert on your street' : 'alerts on your street')), Object.assign(document.createElement('small'), { textContent: MPI.tr(STH === 1 ? 'in the last hour' : 'in the last ' + STH + ' hours') }));
   $('#stN').parentNode.classList.toggle('z', n === 0);
+  { const last = STP.pins.filter(p => Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 2).reduce((m, p) => Math.max(m, p.created_at), 0), mins = last ? Math.max(1, Math.round((now - last) / 60000)) : 0;
+    window.__tcA = last ? (mins < 60 ? MPI.tr('Last report') + ' ' + mins + ' min' : mins < 1440 ? MPI.tr('Last report') + ' ' + Math.round(mins / 60) + ' h' : MPI.tr('All quiet')) : MPI.tr('All quiet');
+    const road = new Set(['traffic', 'crash', 'roadblock', 'roadworks', 'pothole', 'stalled', 'flood', 'hazard', 'riot', 'stoning']), rn = STP.pins.filter(p => road.has(p.category) && now - p.created_at <= 6 * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 5).length;
+    const tc = $('#tcT'); if (tc) tc.textContent = rn ? rn + ' ' + MPI.tr(rn === 1 ? 'road alert within 5 km' : 'road alerts within 5 km') : MPI.tr('Roads look clear'); const ta = $('#tcA'); if (ta) ta.textContent = window.__tcA; }
   document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#stW button'); if (!b) return; STH = +b.dataset.h; try { localStorage.setItem('mp_sth', STH); } catch (_) {} streetDraw(); });
@@ -694,7 +698,7 @@ function heroDraw() {
   $('#hi').textContent = nick ? 'Howzit, ' + nick : 'Howzit';
   $('#homeStat').textContent = heroN == null ? MPI.tr('Welcome to Spotta') : heroN === 0 ? MPI.tr('No live alerts near you') : heroN + ' ' + MPI.tr(heroN === 1 ? 'alert near you' : 'alerts near you');
   $('#homeLine').textContent = heroWx || (heroN == null ? MPI.tr('Open the map once to see alerts near you.') : t('homeSub'));
-  $('#tcA').textContent = heroN == null ? '' : heroN === 0 ? MPI.tr('All quiet') : heroN + ' ' + MPI.tr('nearby');
+  $('#tcA').textContent = window.__tcA || (heroN == null ? '' : heroN === 0 ? MPI.tr('All quiet') : heroN + ' ' + MPI.tr('nearby'));
 }
 const AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#8B5CF6', '#DB2777'];
 
@@ -714,6 +718,13 @@ const AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '
     more.hidden = k <= 2; more.textContent = all ? 'Show fewer' : 'Show ' + (k - 2) + ' more'; };
   more.onclick = () => { all = !all; try { localStorage.setItem('mp_hl', all ? '1' : '0'); } catch (_) {} upd(); };
   new MutationObserver(upd).observe(hs, { childList: true, subtree: true }); hs.addEventListener('scroll', () => setTimeout(upd, 120), { passive: true }); upd(); }
+function dayKey(o) { const d = new Date(Date.now() - (o || 0) * 864e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function hiStreak() {
+  let s = { d: '', n: 0 }; try { s = JSON.parse(localStorage.getItem('mp_streak') || 'null') || s; } catch (_) {}
+  const today = dayKey(0); if (s.d !== today) { s = { d: today, n: s.d === dayKey(1) ? s.n + 1 : 1 }; try { localStorage.setItem('mp_streak', JSON.stringify(s)); } catch (_) {} }
+  const parts = []; if (s.n >= 2) parts.push('🔥 ' + s.n + '-' + MPI.tr('day streak')); if (window.__helped > 0) parts.push(MPI.tr('Helped') + ' ' + window.__helped + ' ' + MPI.tr(window.__helped === 1 ? 'neighbour' : 'neighbours'));
+  const e = $('#hiSt'); if (e) e.textContent = parts.join(' · ');
+}
 async function heroMe() { // your pseudonym, avatar and street cred on the home card
   let tk = ''; try { tk = localStorage.getItem('mp_token') || ''; } catch (_) {}
   if (!tk) { $('#hiLv').textContent = MPI.tr('Join to earn street cred'); return; }
@@ -722,7 +733,7 @@ async function heroMe() { // your pseudonym, avatar and street cred on the home 
     const d = await r.json(), [e, c] = (d.avatar || '').split('|'), av = $('#hiAv');
     av.hidden = !e; av.textContent = e || ''; av.style.background = AVC[c ? +c : (c === '0' ? 0 : 4)];
     try { localStorage.setItem('mp_nick', d.pseudonym); } catch (_) {}
-    $('#hi').textContent = 'Howzit, ' + d.pseudonym; $('#hiLv').textContent = d.name + ' · ' + MPI.tr('level') + ' ' + d.level + '/3 · ' + d.pts + ' pts';
+    window.__helped = d.confirms || 0; hiStreak(); $('#hi').textContent = 'Howzit, ' + d.pseudonym; $('#hiLv').textContent = d.name + ' · ' + MPI.tr('level') + ' ' + d.level + '/3 · ' + d.pts + ' pts';
   } catch (_) {}
 }
 async function weatherCard() {

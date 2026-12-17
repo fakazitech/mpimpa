@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=195"></script>
-<link rel="stylesheet" href="ui.css?v=195">
+<script src="theme.js?v=196"></script>
+<link rel="stylesheet" href="ui.css?v=196">
 </head>
 <body class="map">
 <div id="wrap">
@@ -281,9 +281,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=195"></script>
+<script src="i18n.js?v=196"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=195"></script>
+<script src="ui.js?v=196"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1454,7 +1454,7 @@ function showNew(r, k) { // make a fresh report appear at once: un-hide its type
 }
 function afterReport(r, zn, other) {
   const [em, l] = CATS[lastPin.cat];
-  $('#afterQ').replaceChildren(MP.el('check', 20), r.merged ? tr('Already reported. Counted as a confirmation.') : l + ' ' + tr('reported') + (zn ? ' · ' + tr('Blurred (privacy zone).') : ''));
+  $('#afterQ').replaceChildren(MP.el('check', 20), r.merged ? tr('Already reported. Counted as a confirmation.') : l + ' ' + tr('reported') + (r.alerted > 0 ? ' · ' + r.alerted + ' ' + tr(r.alerted === 1 ? 'neighbour alerted' : 'neighbours alerted') : ' · ' + tr('on the map for neighbours')) + (zn ? ' · ' + tr('Blurred (privacy zone).') : ''));
   $('#afterShare').hidden = !!r.merged; $('#afterUndo').hidden = !!r.merged; $('#afterMore').hidden = !!r.merged; $('#after').hidden = false;
   clearTimeout(afterT); afterT = setTimeout(() => { $('#after').hidden = true; }, 12000);
   if (other) openDetail();

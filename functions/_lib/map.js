@@ -159,7 +159,8 @@ async function createPin(request, env, H, me, wu) {
   try { await ins(); } catch (e) { if (!/no such column|has no column/i.test(String(e && e.message))) throw e; noteOk = false; await ensureNote(env); await ins(); }
   { const job = notifyPin(env, { category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g }).catch(() => {}); wu ? wu(job) : void job; }
   { const job = forwardPin(env, { id, category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created }).catch(() => {}); wu ? wu(job) : void job; }
-  return H.json({ id, merged: false, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created, expires_at: created + TTL_H[b.category] * HOUR });
+  const alerted = await countNear(env, { category: b.category, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g });
+  return H.json({ id, merged: false, alerted, lat: (ci + 0.5) * g, lng: (cj + 0.5) * g, created_at: created, expires_at: created + TTL_H[b.category] * HOUR });
 }
 
 
@@ -274,7 +275,7 @@ async function votePin(request, env, H, me, id) {
     .bind(id, me.id, v, now).run();
   const t = await env.DB.prepare('SELECT SUM(vote = 1) AS c, SUM(vote = 0) AS g FROM map_votes WHERE pin_id = ?').bind(id).first();
   const c = t.c || 0, g = t.g || 0;
-  if (v === 1 && [1, 3, 10].includes(c)) await notify(env, p.user_id, 'vote', id, c === 1 ? 'A neighbour says your ' + p.category.replace(/_/g, ' ') + ' report is still there.' : c + ' neighbours say your ' + p.category.replace(/_/g, ' ') + ' report is still there.');
+  if (v === 1 && [1, 3, 10].includes(c)) await notify(env, p.user_id, 'vote', id, c === 1 ? 'Thank you: a neighbour confirmed your ' + p.category.replace(/_/g, ' ') + ' report. You helped keep the street informed.' : 'Thank you: ' + c + ' neighbours confirmed your ' + p.category.replace(/_/g, ' ') + ' report.');
   if (g >= 3 && g > c) await notify(env, p.user_id, 'vote', id, 'Your ' + p.category.replace(/_/g, ' ') + ' report was hidden after neighbours said it is not there.');
   if (g >= 3 && g > c) {
     await env.DB.prepare("UPDATE map_pins SET status = 'hidden' WHERE id = ?").bind(id).run();
@@ -296,7 +297,7 @@ async function flagPin(env, H, me, id) {
   return H.json({ ok: true });
 }
 
-import { pushRoutes, notifyPin, notifyArea } from './push.js';
+import { pushRoutes, notifyPin, notifyArea, countNear } from './push.js';
 import { credRoutes, notify } from './cred.js';
 import { chatRoutes, chatAdmin } from './chat.js';
 import { forwardPin, partnerAdmin } from './partners.js';

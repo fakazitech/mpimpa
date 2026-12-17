@@ -1504,3 +1504,21 @@ html[data-theme="dark"] .street{background:#1E232A;border-color:#343B45}
 html[data-theme="dark"] .street .stn.z b{background:#12301F}
 html[data-theme="dark"] .street .stw{background:#2B313A}
 .street .stn span small{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:1px}
+/* build 196: live tiles, streak, motion, calmer footer */
+.card.k2 small,.tile2 small{font-size:15px;font-weight:700;color:#0A8A55}
+.hist{display:block;margin-top:2px;font-size:12.5px;color:#ffffffd9;font-weight:500}
+.foot a,.legal a,.links a{font-size:13px}
+.verline,.ver{font-size:12px;opacity:.7}
+@media (prefers-reduced-motion:no-preference){
+ .hero2 .dotg{animation:dotp 3.4s ease-in-out infinite}
+ @keyframes dotp{0%,100%{transform:scale(1)}50%{transform:scale(1.14);box-shadow:0 0 0 8px #FFB61222}}
+ .hero2 .sky{animation:skyd 26s ease-in-out infinite alternate}
+ @keyframes skyd{from{transform:translateX(-6px)}to{transform:translateX(8px)}}
+ .acts2,.street,.k2,.quiet,.hfp>*{animation:fup .5s ease both}
+ @keyframes fup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ .k2:nth-child(2){animation-delay:.05s}.k2:nth-child(3){animation-delay:.1s}.k2:nth-child(4){animation-delay:.15s}
+ #after:not([hidden]) svg{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+ @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+}
+p.legal{display:flex;justify-content:center;gap:16px;margin:10px 0 0}p.legal a{font-size:12.5px;color:var(--mut);text-decoration:none;font-weight:500}
+p.ver{text-align:center;font-size:11.5px;color:var(--silver);margin:6px 0 18px}

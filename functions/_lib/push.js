@@ -94,3 +94,13 @@ export async function notifyArea(env, a) {
   }));
   return near.length;
 }
+
+// How many subscribed phones a new report would reach (for the "N neighbours alerted" line).
+export async function countNear(env, pin) {
+  try {
+    if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE || !PUSH_CATS.has(pin.category)) return 0;
+    await ensure(env);
+    const { results } = await env.DB.prepare('SELECT la, ln, km FROM push_subs WHERE la BETWEEN ? AND ? AND ln BETWEEN ? AND ? LIMIT 300').bind(pin.lat - 1, pin.lat + 1, pin.lng - 1.2, pin.lng + 1.2).all();
+    return results.filter(s => hav(s.la, s.ln, pin.lat, pin.lng) <= s.km).length;
+  } catch (_) { return 0; }
+}
