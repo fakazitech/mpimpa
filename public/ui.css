@@ -1525,3 +1525,12 @@ p.ver{text-align:center;font-size:11.5px;color:var(--silver);margin:6px 0 18px}
 /* build 197: wordmark depth */
 .logo .wm{text-shadow:0 2px 0 #00000055,0 5px 10px #0006}
 html[data-theme="light"] .logo .wm{text-shadow:0 2px 0 #0A8A5533,0 5px 10px #0A8A5522}
+/* build 198: readable hero */
+.hero2,html[data-theme="dark"] .hero2{background:linear-gradient(170deg,#0A8A55 0%,#087A4A 55%,#06613B 100%)!important}
+.hero2::after{background:rgba(255,255,255,.08)!important}
+.hero2 .sky{height:34%!important;opacity:.95!important}
+.hero2 .sky path[fill="url(#tmC)"],.hero2 .sky path[opacity=".2"]{display:none}
+.hero2 h1,.hero2 .hi,.hero2 p,.hero2 #homeLine,.hero2 #homeStat{text-shadow:0 1px 3px rgba(0,40,20,.35)!important}
+.hero2 #hiLv{color:#FFD65A!important;text-shadow:0 1px 2px rgba(0,40,20,.4)}
+.hero2 .hist{color:#fff!important}
+.hero2 .pill{position:relative;z-index:2}
