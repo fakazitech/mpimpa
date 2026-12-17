@@ -1486,3 +1486,8 @@ html[data-theme] .top::after{background:#0A8A55!important}
 .where .wl small{color:#0A8A55!important}
 .where #whereBtn{border-color:#0A8A55!important;color:#0A8A55!important}
 .where[data-mode="here"]{background:#EAF6EF!important;border-color:#BFE3CF!important}
+/* build 194: share card in brand */
+.shr.foot{background:#0A8A55!important;box-shadow:0 14px 30px -12px #0A8A5599!important;overflow:hidden}
+.shr.foot::after{right:-34px!important;top:-40px!important;width:150px!important;height:150px!important;border:0!important;background:rgba(255,255,255,.13)!important}
+.shr.foot::before{content:"";position:absolute;right:30px;top:20px;width:22px;height:22px;border-radius:50%;background:#FFB612;pointer-events:none}
+.shr.foot .shrgo{color:#0A8A55!important}
