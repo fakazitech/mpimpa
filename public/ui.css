@@ -1416,7 +1416,8 @@ body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.mov
 .bell .bdot{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E03C31;color:#fff;font:700 10px/16px Fredoka,system-ui,sans-serif;text-align:center;font-style:normal;box-sizing:border-box}
 /* build 187: home hero matches the new logo (green spot + gold dot), no scenery */
 .hero2,html[data-theme="dark"] .hero2{background:linear-gradient(145deg,#12A96C 0%,#0A8A55 45%,#06573A 100%)!important}
-.hero2 .sky,.hero2 .sw,.hero2::before{display:none!important}
+.hero2 .sw,.hero2::before{display:none!important}
+.hero2 .sky{display:block!important;opacity:1!important;filter:none!important;height:46%!important;z-index:-1}
 .hero2::after{content:"";position:absolute;right:-34px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.13);z-index:-1}
 .hero2 h1,.hero2 p{text-shadow:none!important}
 .hero2 .hi{opacity:1}
