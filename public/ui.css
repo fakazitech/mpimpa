@@ -1433,38 +1433,41 @@ body.moving #tcard,body.moving #tPill,body.moving .fab,body.moving #spd,body.mov
 .dock [data-pg=report],html[data-theme="light"] body .dock [data-pg=report]{--ac:#E03C31!important}
 :focus-visible{outline-color:#0A8A55!important}
 
-/* build 189: light chrome in brand colours */
-:root{--ch:#fff;--mist:#EEF3F0;--bg:#EEF3F0;--s2:#EEF3F0;--line:#DCE5E0;--tx:#16241E;--mut:#5B6B63;--silver:#7C8A83}
-.top,html[data-theme] .top{background:#fff!important;color:#16241E!important;box-shadow:0 1px 0 #DCE5E0}
-.top svg{color:inherit}
-.top .ttl{color:#16241E}
-.top .brand,.top .wm,.top b{color:#16241E}
-.dock,html[data-theme] .dock{background:#fff!important;border-top:1px solid #DCE5E0!important;box-shadow:0 -4px 20px #0A8A5512}
-.dock>*{color:#7C8A83}
-.dock .on,.dock [aria-current]{color:#0A8A55!important}
-.dock .on{background:#0A8A5514!important}
-.dock [data-pg=report] .on,.dock .on[data-pg=report]{color:#E03C31!important}
-html body.map #menuBtn,html body.map #locBtn.fb,html body.map #optBtn,html[data-theme] body.map #menuBtn,html[data-theme] body.map #optBtn,#homeBtn,html[data-theme] body.map #homeBtn{background:#fff!important;color:#0A8A55!important;border:0!important;box-shadow:0 3px 14px rgba(10,60,40,.22)!important}
-html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{background:#0A8A55!important;color:#fff!important;box-shadow:0 4px 16px #0A8A5566!important;animation:locp 2.8s ease-out infinite}
-@keyframes locp{0%{box-shadow:0 0 0 0 #0A8A5588,0 4px 16px #0A8A5566}70%,100%{box-shadow:0 0 0 14px #0A8A5500,0 4px 16px #0A8A5566}}
-.leaflet-control-scale-line{border-color:#0A8A55!important}
-.fscope button.on,html[data-theme="mix"] .sheet .tag.on,html[data-theme="mix"] .sheet .mchip.on{background:#0A8A55;border-color:#0A8A55;color:#fff}
-html[data-theme="mix"] .hs .btn:not(.sec),html[data-theme="mix"] .sheet .btn:not(.sec),html[data-theme="mix"] #pickCard .row2 button:first-child{background:#0A8A55;color:#fff}
-.toast{background:#16241E}
-html body .top,html body .top .logo,html body .top .wm,html body .top .ttl,html body .top .nb,html body .top a,html body .top button{color:#16241E!important}
-html body .top .wm .tm{color:#7C8A83!important}
-html body .top .nb svg,html body .top a svg:not(.lm){opacity:1!important}
-html body .dock [data-pg=home],html body .dock [data-pg=map],html body .dock [data-pg=feed],html body .dock [data-pg=support]{--ac:#0A8A55!important}
-html body .dock .on{background:#0A8A5514!important;color:#0A8A55!important}
-html body.map .fb:not(.sos):not(#locBtn) svg,html body.map #menuBtn svg,html body.map #optBtn svg,html body.map #homeBtn svg,html body.map #homeBtn span,html body.map #homeBtn{color:#0A8A55!important;stroke:#0A8A55!important}
-html body.map #locBtn svg{color:#fff!important;stroke:#fff!important}
-html body.map #menuBtn svg *,html body.map #optBtn svg *,html body.map #homeBtn svg *{stroke:#0A8A55!important}
-html body.map #menuBtn svg [fill]:not([fill=none]),html body.map #optBtn svg [fill]:not([fill=none]){fill:#0A8A55!important}
-.frow .on,.fchips .on,.tabs .on,.pchip.on,.hs .pchip.on,.chips .on,.seg .on,button.on.pchip{background:#0A8A55!important;color:#fff!important;border-color:#0A8A55!important}
-html body,html[data-theme] body,html[data-theme="mix"] body{background:#EEF3F0!important}
-html body .on[data-k],html body [data-k].on{background:#0A8A55!important;color:#fff!important;border-color:#0A8A55!important}
-html body.map #searchBtn,html body.map #spd{background:#fff!important;color:#0A8A55!important;border:0!important;box-shadow:0 3px 14px rgba(10,60,40,.22)!important}
-html body.map #searchBtn svg,html body.map #spd svg,html body.map #spd small{color:#0A8A55!important;stroke:#0A8A55!important}
-/* build 190: one green everywhere */
+/* build 191: brand match, scoped per theme. Auto(mix) = light pages + charcoal chrome; Light = all white; Dark = dark. */
+html[data-theme="mix"],html[data-theme="light"]{--mist:#EEF3F0;--bg:#EEF3F0}
+html[data-theme="mix"] body,html[data-theme="light"] body{background:#EEF3F0!important}
+/* shared: one green, solid */
 .hero2,html[data-theme="dark"] .hero2{background:#0A8A55!important}
 .bigrep{background:#0A8A55!important}
+.top::after{background:#0A8A55!important;height:3px!important}
+.trim{background:linear-gradient(90deg,#0A8A55 0 70%,#FFB612 70%)!important;width:48px}
+:focus-visible{outline-color:#0A8A55!important}
+.leaflet-control-scale-line{border-color:#0A8A55!important}
+html[data-theme] body.map #locBtn.fb,html body.map #locBtn.fb{background:#0A8A55!important;color:#fff!important;box-shadow:0 4px 16px #0A8A5566!important;animation:locp 2.8s ease-out infinite}
+@keyframes locp{0%{box-shadow:0 0 0 0 #0A8A5588,0 4px 16px #0A8A5566}70%,100%{box-shadow:0 0 0 14px #0A8A5500,0 4px 16px #0A8A5566}}
+html body .dock [data-pg=home],html body .dock [data-pg=map],html body .dock [data-pg=feed],html body .dock [data-pg=support]{--ac:#0A8A55!important}
+html[data-theme="dark"] body .dock [data-pg=home],html[data-theme="dark"] body .dock [data-pg=map],html[data-theme="dark"] body .dock [data-pg=feed],html[data-theme="dark"] body .dock [data-pg=support]{--ac:#2FD28A!important}
+html body .dock [data-pg=report]{--ac:#E03C31!important}
+.fscope button.on,.pchip.on,.hs .pchip.on,html body .on[data-k]{background:#0A8A55!important;color:#fff!important;border-color:#0A8A55!important}
+html[data-theme="mix"] .sheet .tag.on,html[data-theme="mix"] .sheet .mchip.on,html[data-theme="mix"] .hs .btn:not(.sec),html[data-theme="mix"] .sheet .btn:not(.sec),html[data-theme="mix"] #pickCard .row2 button:first-child{background:#0A8A55;border-color:#0A8A55;color:#fff}
+/* Light theme only: white chrome */
+html[data-theme="light"] .top{background:#fff!important;color:#16241E!important;box-shadow:0 1px 0 #DCE5E0}
+html[data-theme="light"] .top .logo,html[data-theme="light"] .top .wm,html[data-theme="light"] .top .ttl,html[data-theme="light"] .top .nb,html[data-theme="light"] .top a,html[data-theme="light"] .top button{color:#16241E!important}
+html[data-theme="light"] .dock{background:#fff!important;border-top:1px solid #DCE5E0!important;box-shadow:0 -4px 20px #0A8A5512}
+html[data-theme="light"] .dock>*{color:#7C8A83}
+html[data-theme="light"] .dock .on{background:#0A8A5514!important;color:#0A8A55!important}
+html[data-theme="light"] .dock [data-pg=report].on{color:#E03C31!important}
+html[data-theme="light"] body.map #menuBtn,html[data-theme="light"] body.map #optBtn,html[data-theme="light"] body.map #homeBtn,html[data-theme="light"] body.map #searchBtn,html[data-theme="light"] body.map #spd{background:#fff!important;color:#0A8A55!important;border:0!important;box-shadow:0 3px 14px rgba(10,60,40,.22)!important}
+html[data-theme="light"] body.map #menuBtn svg,html[data-theme="light"] body.map #optBtn svg,html[data-theme="light"] body.map #homeBtn svg,html[data-theme="light"] body.map #searchBtn svg,html[data-theme="light"] body.map #spd svg,html[data-theme="light"] body.map #spd small{color:#0A8A55!important;stroke:#0A8A55!important}
+/* Auto + Dark: charcoal chrome stays; make the brand green show on it */
+html[data-theme="mix"] .top .wm,html[data-theme="dark"] .top .wm{color:#fff}
+html[data-theme="mix"] .dock .on,html[data-theme="dark"] .dock .on{color:#fff}
+/* dark: no hard-coded white surfaces */
+html[data-theme="dark"] .tile{background:#1E232A;border-color:#343B45;box-shadow:0 8px 22px #0006}
+html[data-theme="dark"] .top .nb,html[data-theme="dark"] .top a,html[data-theme="dark"] .top button{color:#EEF1F4}
+html[data-theme="dark"] .seg2{background:#1E232A}html[data-theme="dark"] .seg2>.on{background:#2B313A}
+html[data-theme="dark"] .seg2>.tip{background:#12301F;color:#8EE6B8}
+/* seg2 active + hairline: brand green */
+html[data-theme="light"] .seg2>.on{background:#0A8A55}
+html[data-theme="mix"] .seg2>.on{background:#30363B}
+html[data-theme] .top::after{background:#0A8A55!important}
