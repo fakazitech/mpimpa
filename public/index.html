@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=200"></script>
-<link rel="stylesheet" href="ui.css?v=200">
+<script src="theme.js?v=201"></script>
+<link rel="stylesheet" href="ui.css?v=201">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -51,7 +51,7 @@
     <button type="button" class="hmore" id="hfMore" hidden></button>
     </div>
     <div class="cards c4">
-      <a class="card k1" href="map.html#alerts"><span class="ci" data-ico="signal" data-size="28"></span><b data-i="tAlerts"></b><small id="tcA"></small></a>
+      <a class="card k1" href="map.html#chat"><span class="ci" data-ico="chat" data-size="28"></span><b>Neighbours</b><small id="tcN">Chat with your area</small></a>
       <a class="card k2" href="map.html#travel"><span class="ci" data-ico="car" data-size="28"></span><b data-i="tTravel"></b><small id="tcT">Check your route</small></a>
       <a class="card k3" href="#weather"><span class="ci" data-ico="sun" data-size="28"></span><b>Weather &amp; air</b><small id="tcW"></small></a>
       <a class="card k4" href="#support"><span class="ci" data-ico="users" data-size="28"></span><b data-i="tSupport"></b><small id="tcH">Hotlines and help</small></a>
@@ -205,11 +205,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=200"></script>
+<script src="i18n.js?v=201"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=200"></script>
-<script src="ui.js?v=200"></script>
+<script src="testdata.js?v=201"></script>
+<script src="ui.js?v=201"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -622,7 +622,7 @@ function streetDraw() {
   { const last = STP.pins.filter(p => Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 2).reduce((m, p) => Math.max(m, p.created_at), 0), mins = last ? Math.max(1, Math.round((now - last) / 60000)) : 0;
     window.__tcA = last ? (mins < 60 ? MPI.tr('Last report') + ' ' + mins + ' min' : mins < 1440 ? MPI.tr('Last report') + ' ' + Math.round(mins / 60) + ' h' : MPI.tr('All quiet')) : MPI.tr('All quiet');
     const road = new Set(['traffic', 'crash', 'roadblock', 'roadworks', 'pothole', 'stalled', 'flood', 'hazard', 'riot', 'stoning']), rn = STP.pins.filter(p => road.has(p.category) && now - p.created_at <= 6 * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 5).length;
-    const tc = $('#tcT'); if (tc) tc.textContent = rn ? rn + ' ' + MPI.tr(rn === 1 ? 'road alert within 5 km' : 'road alerts within 5 km') : MPI.tr('Roads look clear'); const ta = $('#tcA'); if (ta) ta.textContent = window.__tcA; }
+    const tc = $('#tcT'); if (tc) tc.textContent = rn ? rn + ' ' + MPI.tr(rn === 1 ? 'road alert within 5 km' : 'road alerts within 5 km') : MPI.tr('Roads look clear'); }
   $('#stGo').href = 'map.html#street:' + STH; document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#stW button'); if (!b) return; STH = +b.dataset.h; try { localStorage.setItem('mp_sth', STH); } catch (_) {} streetDraw(); });
@@ -697,7 +697,7 @@ function heroDraw() {
   $('#hi').textContent = nick ? 'Howzit, ' + nick : 'Howzit';
   $('#homeStat').textContent = heroN == null ? MPI.tr('Welcome to Spotta') : heroN === 0 ? MPI.tr('No live alerts near you') : heroN + ' ' + MPI.tr(heroN === 1 ? 'alert near you' : 'alerts near you');
   $('#homeLine').textContent = heroWx || (heroN == null ? MPI.tr('Open the map once to see alerts near you.') : t('homeSub'));
-  $('#tcA').textContent = window.__tcA || (heroN == null ? '' : heroN === 0 ? MPI.tr('All quiet') : heroN + ' ' + MPI.tr('nearby'));
+  
 }
 const AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#8B5CF6', '#DB2777'];
 

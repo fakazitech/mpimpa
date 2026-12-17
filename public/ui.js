@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.173', BUILD = '200', LEGAL = '2026-12-12';
+  VERSION = '0.18.174', BUILD = '201', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -71,16 +71,15 @@ window.MP = (() => {
   // logo: a pin inside a four-colour radius ring (Spotta). Transparent, so it sits on white or on a white tile.
   const logo = () => '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="sg" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#3FD28F"/><stop offset=".45" stop-color="#0A8A55"/><stop offset="1" stop-color="#065A38"/></radialGradient><radialGradient id="sy" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FFB612"/><stop offset="1" stop-color="#D98F00"/></radialGradient><filter id="ss" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".38"/></filter></defs><g filter="url(#ss)"><circle cx="21" cy="27" r="15" fill="url(#sg)"/><ellipse cx="15.5" cy="20.5" rx="5" ry="3.1" fill="#fff" opacity=".32" transform="rotate(-32 15.5 20.5)"/><circle cx="36" cy="11" r="5.5" fill="url(#sy)"/><ellipse cx="34.2" cy="9" rx="1.9" ry="1.2" fill="#fff" opacity=".5" transform="rotate(-32 34.2 9)"/></g></svg>';
   // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
-  const skyline = () => '<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
-    '<defs><linearGradient id="tmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DAE7A"/><stop offset="1" stop-color="#128A58"/></linearGradient><linearGradient id="tmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B6E45"/><stop offset="1" stop-color="#08583A"/></linearGradient><linearGradient id="tmC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>' +
-    '<path d="M0 130V100C22 94 44 76 60 58L70 46 80 56 98 52 112 46H294L306 52 314 70C324 62 334 56 346 56 358 56 368 70 380 80L400 90V130Z" fill="url(#tmA)"/>' +
-    '<path d="M112 46H294L300 50 296 56H108z" fill="#fff" opacity=".12"/>' +
-    '<path d="M100 48C118 34 140 42 158 37 176 32 196 42 214 37 232 32 254 42 272 37 286 34 298 41 308 52 300 60 290 55 280 62 270 68 258 60 246 66 232 72 222 64 208 68 194 72 182 64 168 68 152 72 140 64 126 64 114 64 106 58 100 48Z" fill="url(#tmC)"/>' +
-    '<path d="M288 54C300 62 308 76 316 90 304 84 294 76 286 64Z" fill="#fff" opacity=".2"/>' +
-    '<path d="M0 130V112C40 102 90 100 140 103S230 106 280 99 360 96 400 106V130Z" fill="url(#tmB)"/>' +
-    '<g fill="#05412B"><rect x="150" y="108" width="9" height="16"/><rect x="161" y="102" width="11" height="22"/><rect x="174" y="110" width="9" height="14"/><rect x="185" y="98" width="13" height="26"/><rect x="200" y="106" width="9" height="18"/><rect x="211" y="100" width="11" height="24"/><rect x="224" y="108" width="12" height="16"/><rect x="238" y="104" width="9" height="20"/></g>' +
-    '<g fill="#FFD27A" opacity=".8"><rect x="188" y="104" width="2" height="2"/><rect x="193" y="110" width="2" height="2"/><rect x="164" y="108" width="2" height="2"/><rect x="214" y="106" width="2" height="2"/><rect x="228" y="112" width="2" height="2"/></g>' +
-    '<path d="M0 124C60 118 130 124 200 122S340 116 400 124V130H0z" fill="#04321F"/></svg>';
+  const skyline = () => '<svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMax meet" width="100%" height="100%" aria-hidden="true">' +
+    '<defs><linearGradient id="tmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DBB86"/><stop offset="1" stop-color="#128A58"/></linearGradient></defs>' +
+    '<path d="M0 110V94L40 72 60 46 72 38 84 47 98 60 110 42 121 32H288L299 37 309 60 322 67 336 51 346 46 358 55 376 73 400 85V110Z" fill="url(#tmA)"/>' +
+    '<path d="M121 32H288L299 37 297 41H123Z" fill="#fff" opacity=".14"/>' +
+    '<path d="M114 33C128 25 148 31 166 26S204 31 224 26 264 31 292 28L300 38C288 44 276 38 262 43S236 40 222 45 190 40 176 45 140 42 128 44 114 40 114 33Z" fill="#fff" opacity=".22"/>' +
+    '<path d="M0 110V94C60 86 120 90 180 92S320 84 400 94V110Z" fill="#0B6E45"/>' +
+    '<g fill="#05412B"><rect x="152" y="94" width="8" height="14"/><rect x="162" y="89" width="10" height="19"/><rect x="174" y="96" width="8" height="12"/><rect x="184" y="86" width="12" height="22"/><rect x="198" y="93" width="8" height="15"/><rect x="208" y="88" width="10" height="20"/><rect x="220" y="95" width="11" height="13"/><rect x="233" y="91" width="8" height="17"/></g>' +
+    '<g fill="#FFD27A" opacity=".85"><rect x="187" y="91" width="2" height="2"/><rect x="191" y="97" width="2" height="2"/><rect x="165" y="94" width="2" height="2"/><rect x="211" y="93" width="2" height="2"/><rect x="223" y="99" width="2" height="2"/></g>' +
+    '<path d="M0 104C60 99 130 104 200 102S340 98 400 104V110H0Z" fill="#04321F"/></svg>';
   const swoosh = () => '';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere

@@ -1539,3 +1539,7 @@ html[data-theme="light"] .logo .wm{text-shadow:0 2px 0 #0A8A5533,0 5px 10px #0A8
 .street a.stn:active{opacity:.7}
 .quietl{margin:4px 2px 10px;font-size:14px;color:var(--mut)}
 .street .stn span{font-size:15px}
+/* build 201: skyline fits the card */
+.hero2 .sky{height:auto!important;aspect-ratio:400/110;bottom:0;left:0;right:0;opacity:1!important}
+.hero2 .sky svg{display:block;width:100%;height:100%}
+.card.k1 .ci{background:#E3F2EA!important;color:#0A8A55!important}
