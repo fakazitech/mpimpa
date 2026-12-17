@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=198"></script>
-<link rel="stylesheet" href="ui.css?v=198">
+<script src="theme.js?v=199"></script>
+<link rel="stylesheet" href="ui.css?v=199">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -43,7 +43,7 @@
     </div>
     <div class="a2hs" id="a2hs" hidden><button type="button" class="a2t" id="a2t"></button><button type="button" class="a2b" id="a2b" hidden>Install</button><button type="button" class="a2x" id="a2x" aria-label="Dismiss">&times;</button></div>
     <div class="acts2"><a class="bigrep" href="map.html#post"><span>+</span> <b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help">SOS</button></div>
-    <div class="street" id="street" hidden><div class="stn"><b id="stN">0</b><span id="stL">alerts on your street</span></div><div class="stw" id="stW" role="group" aria-label="Time window"><button type="button" data-h="1">1h</button><button type="button" class="on" data-h="6">6h</button><button type="button" data-h="24">24h</button></div></div>
+    <div class="street" id="street" hidden><a class="stn" id="stGo" href="map.html#street:6"><b id="stN">0</b><span id="stL">alerts on your street</span><i class="stc" aria-hidden="true">›</i></a><div class="stw" id="stW" role="group" aria-label="Time window"><button type="button" data-h="1">1h</button><button type="button" class="on" data-h="6">6h</button><button type="button" data-h="24">24h</button></div></div>
     <div class="sec-h" id="alerts"><button type="button" class="hlt" id="hlTg" aria-expanded="false" aria-controls="hfWrap"><h2 data-i="latest"></h2></button><a href="map.html" data-i="seeAll"></a></div>
     <div id="hfWrap" hidden>
     <div class="hfeeds" id="hfTabs"><button type="button" class="on" data-k="0">Near me</button><button type="button" data-k="1">Trending</button><button type="button" data-k="2">Following</button></div>
@@ -205,11 +205,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=198"></script>
+<script src="i18n.js?v=199"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=198"></script>
-<script src="ui.js?v=198"></script>
+<script src="testdata.js?v=199"></script>
+<script src="ui.js?v=199"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -623,7 +623,7 @@ function streetDraw() {
     window.__tcA = last ? (mins < 60 ? MPI.tr('Last report') + ' ' + mins + ' min' : mins < 1440 ? MPI.tr('Last report') + ' ' + Math.round(mins / 60) + ' h' : MPI.tr('All quiet')) : MPI.tr('All quiet');
     const road = new Set(['traffic', 'crash', 'roadblock', 'roadworks', 'pothole', 'stalled', 'flood', 'hazard', 'riot', 'stoning']), rn = STP.pins.filter(p => road.has(p.category) && now - p.created_at <= 6 * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 5).length;
     const tc = $('#tcT'); if (tc) tc.textContent = rn ? rn + ' ' + MPI.tr(rn === 1 ? 'road alert within 5 km' : 'road alerts within 5 km') : MPI.tr('Roads look clear'); const ta = $('#tcA'); if (ta) ta.textContent = window.__tcA; }
-  document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
+  $('#stGo').href = 'map.html#street:' + STH; document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#stW button'); if (!b) return; STH = +b.dataset.h; try { localStorage.setItem('mp_sth', STH); } catch (_) {} streetDraw(); });
 async function latestAlerts() {
