@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.178', BUILD = '205', LEGAL = '2026-12-12';
+  VERSION = '0.18.179', BUILD = '206', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -130,8 +130,11 @@ window.MP = (() => {
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
     while (tmp.firstChild) document.body.append(tmp.firstChild);
     const open = id => { ['helpSheet', 'moreSheet'].forEach(x => { $('#' + x).hidden = x !== id; }); };
-    const shut = () => { $('#helpSheet').hidden = true; $('#moreSheet').hidden = true; };
-    $('#moreBtn').onclick = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } if (d) { const n = document.getElementById('mName'), l = document.getElementById('mLvl'), a = document.getElementById('mAv'); const nm = d.pseudonym; if (n && nm) n.textContent = nm; if (a && d.avatar) a.textContent = String(d.avatar).split('|')[0]; if (l && (d.name || d.pts != null)) l.textContent = [d.name, d.pts != null ? d.pts + ' pts' : ''].filter(Boolean).join(' · '); } }).catch(() => {}); } catch (_) {} };
+    const shut = () => { $('#helpSheet').hidden = true; if (!document.body.classList.contains('setpg')) $('#moreSheet').hidden = true; };
+    const openMore = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } if (d) { const n = document.getElementById('mName'), l = document.getElementById('mLvl'), a = document.getElementById('mAv'); const nm = d.pseudonym; if (n && nm) n.textContent = nm; if (a && d.avatar) a.textContent = String(d.avatar).split('|')[0]; if (l && (d.name || d.pts != null)) l.textContent = [d.name, d.pts != null ? d.pts + ' pts' : ''].filter(Boolean).join(' · '); } }).catch(() => {}); } catch (_) {} };
+    const SETPG = o.page === 'settings'; window.MP = window.MP || {}; MP.openMore = openMore;
+    $('#moreBtn').onclick = () => { if (SETPG) return; location.href = 'settings.html'; };
+    if (SETPG) { document.body.classList.add('setpg'); $('#moreBtn').classList.add('on'); openMore(); }
     $('#moreClose').onclick = shut; $('#helpClose').onclick = shut;
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });

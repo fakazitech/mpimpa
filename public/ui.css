@@ -1580,3 +1580,9 @@ html body .zkey[hidden]{display:none!important}
 .spon small{display:inline-block;font:800 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#7a5a00;background:#FFB61233;padding:4px 8px;border-radius:999px}
 .spon b{display:block;margin-top:8px;font-size:15px}.spon p{margin:4px 0 6px;color:var(--mut);font-size:14px}
 .spon a{color:#0A8A55;font-weight:800;text-decoration:none}
+
+/* build 206: Settings is its own page */
+body.setpg #moreSheet{position:static!important;transform:none!important;inset:auto!important;width:auto!important;max-width:560px;max-height:none!important;margin:0 auto;padding:14px 16px calc(110px + env(safe-area-inset-bottom))!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+body.setpg #moreSheet:not([hidden]){display:block!important}
+body.setpg #moreSheet>h3,body.setpg #moreClose{display:none!important}
+body.setpg #moreSheet .sheet-grab,body.setpg #moreSheet::before{display:none!important}

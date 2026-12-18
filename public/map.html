@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=205"></script>
-<link rel="stylesheet" href="ui.css?v=205">
+<script src="theme.js?v=206"></script>
+<link rel="stylesheet" href="ui.css?v=206">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=205"></script>
+<script src="i18n.js?v=206"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=205"></script>
+<script src="ui.js?v=206"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1135,7 +1135,7 @@ function refreshCards() { updateTravel(); updateHome(); }
   if (window.ResizeObserver) { const ro = new ResizeObserver(sync); ro.observe(hs); ro.observe($('#tcard')); }
   new MutationObserver(() => { sync(); wrap.classList.toggle('so', hs.classList.contains('open')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); new MutationObserver(sync).observe($('#tcard'), { attributes: true, attributeFilter: ['class', 'hidden'] }); new MutationObserver(() => { wrap.classList.toggle('so', hs.classList.contains('open')); sync(); }).observe(hs, { attributes: true, attributeFilter: ['class', 'hidden'] }); sync();
 }
-$('#menuBtn').onclick = () => $('#moreBtn').click();
+$('#menuBtn').onclick = () => MP.openMore();
 $('#sHelp').onclick = () => $('#helpBtn').click();
 $('#sPlaces').onclick = () => { $('#hs').classList.remove('open'); renderLay(); openSheet('laySheet'); };
 {
