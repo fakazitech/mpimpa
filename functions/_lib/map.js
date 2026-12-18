@@ -300,6 +300,7 @@ async function flagPin(env, H, me, id) {
 import { pushRoutes, notifyPin, notifyArea, countNear } from './push.js';
 import { credRoutes, notify } from './cred.js';
 import { chatRoutes, chatAdmin } from './chat.js';
+import { sponsorRoutes, sponsorAdmin } from './sponsors.js';
 import { forwardPin, partnerAdmin } from './partners.js';
 import { scrub, aliasFor } from './text.js';
 
@@ -674,6 +675,7 @@ export async function handleMap(request, env, path, H, wu) {
   if (path.startsWith('/push/')) return (await pushRoutes(request, env, path, H)) || H.fail('not_found', 404);
   { const cr = await credRoutes(request, env, H, me, path, m); if (cr) return cr; }
   { const ch = await chatRoutes(request, env, H, me, path, m); if (ch) return ch; }
+  { const sp = await sponsorRoutes(request, env, H, path, m); if (sp) return sp; }
   if (path === '/pins' && m === 'GET') return listPins(request, env, H, me);
   if (path === '/pins' && m === 'POST') return createPin(request, env, H, me, wu);
   if ((x = path.match(/^\/pins\/([0-9a-f-]{36})\/move$/)) && m === 'POST') return movePin(request, env, H, me, x[1]);
@@ -692,6 +694,7 @@ export async function handleMap(request, env, path, H, wu) {
 export async function handleMapAdmin(request, env, sub, method, H) {
   let x;
   { const ca = await chatAdmin(env, sub, method, H); if (ca) return ca; }
+  { const sa = await sponsorAdmin(request, env, sub, method, H); if (sa) return sa; }
   { const pa = await partnerAdmin(request, env, sub, method, H); if (pa) return pa; }
   if (sub === '/comments' && method === 'GET') {
     await ensureComments(env);

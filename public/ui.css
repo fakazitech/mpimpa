@@ -1574,3 +1574,9 @@ html body .zkey[hidden]{display:none!important}
 #spSheet .spadd input{flex:1 1 0!important;width:auto!important;min-width:0}
 #spSheet .spadd .btn{flex:0 0 auto!important;width:auto!important;white-space:nowrap}
 #spSheet .sprow{max-width:100%}
+
+/* build 205: sponsored notice in Chat */
+.spon{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px dashed #FFB612}
+.spon small{display:inline-block;font:800 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#7a5a00;background:#FFB61233;padding:4px 8px;border-radius:999px}
+.spon b{display:block;margin-top:8px;font-size:15px}.spon p{margin:4px 0 6px;color:var(--mut);font-size:14px}
+.spon a{color:#0A8A55;font-weight:800;text-decoration:none}

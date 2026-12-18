@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=204"></script>
-<link rel="stylesheet" href="ui.css?v=204">
+<script src="theme.js?v=205"></script>
+<link rel="stylesheet" href="ui.css?v=205">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=204"></script>
+<script src="i18n.js?v=205"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=204"></script>
+<script src="ui.js?v=205"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1691,6 +1691,7 @@ async function drawFeed(box) {
   let tcs = [];
   if (!fol) {
     box.append(h('button', { type: 'button', class: 'newt wide', text: '＋ ' + tr('Start a new thread'), onclick: () => requireJoin(() => newThreadForm($('#fdBody'))) }));
+    try { const a0 = anchor(), sr = await api('GET', '/sponsor?lat=' + a0.lat.toFixed(2) + '&lng=' + a0.lng.toFixed(2)); const sp = sr && sr.sponsor; if (sp) box.append(h('div', { class: 'spon' }, h('small', { text: tr('Sponsored') }), h('b', { text: sp.business }), h('p', { text: sp.text }), sp.url ? h('a', { href: sp.url, target: '_blank', rel: 'noopener noreferrer sponsored nofollow', text: tr('Learn more') + ' ›' }) : '')); } catch (_) {}
     if (joined() && !cat) { try { const a = anchor(), r = await api('GET', '/threads?lat=' + a.lat.toFixed(3) + '&lng=' + a.lng.toFixed(3) + '&sort=' + ($('#fdSortSel').value === 'hot' ? 'hot' : 'new')); tcs = r.threads.map(t => thCard({ ...t, kind: 't' })); tcs.forEach(c => box.append(c)); } catch (_) {} }
   }
   if (!fol && $('#fdSortSel').value === 'near') { const b = anchor(); d.posts.sort((a, c) => dist(b.lat, b.lng, a.lat, a.lng) - dist(b.lat, b.lng, c.lat, c.lng)); }
