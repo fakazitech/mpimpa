@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.179', BUILD = '206', LEGAL = '2026-12-12';
+  VERSION = '0.18.180', BUILD = '207', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -102,6 +102,8 @@ window.MP = (() => {
   }
   function mountChrome(o) {
     o = o || {};
+    try { sessionStorage.setItem('mp_pg', String((+sessionStorage.getItem('mp_pg') || 0) + 1)); } catch (_) {}
+    document.querySelectorAll('[data-back]').forEach(a => { a.onclick = e => { let n = 0; try { n = +sessionStorage.getItem('mp_pg') || 0; } catch (_) {} if (n > 1 && history.length > 1) { e.preventDefault(); history.back(); } }; });
     const pg = (id, href, ic, key, label) => `<a href="${href}" data-pg="${id}"><span>${ico(ic, 24)}</span><span data-i="${key}">${label}</span></a>`;
     const tmp = document.createElement('div');
     tmp.innerHTML =

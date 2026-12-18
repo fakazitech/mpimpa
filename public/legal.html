@@ -8,13 +8,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Spotta: Legal and privacy</title>
 <link rel="icon" href="icon-192.png">
-<script src="theme.js?v=206"></script>
-<link rel="stylesheet" href="ui.css?v=206">
+<script src="theme.js?v=207"></script>
+<link rel="stylesheet" href="ui.css?v=207">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="./" aria-label="Spotta"><span>Spotta<sup class="tm">™</sup></span></a>
-  <nav class="nav"><a class="nb" href="./"><span data-ico="back" data-size="18"></span>Back to app</a></nav>
+  <a class="bk" href="./" data-back aria-label="Back" data-ico="back" data-size="22"></a>
+  <b class="ttl">Legal and privacy</b>
+  <a class="logo sm" href="./" aria-label="Spotta home"><span>Spotta<sup class="tm">™</sup></span></a>
 </header>
 
 <article class="doc">
@@ -161,7 +162,7 @@
   <p class="cp">&copy; 2026 Spotta. All rights reserved.</p>
 </article>
 
-<script src="ui.js?v=206"></script>
+<script src="ui.js?v=207"></script>
 <script>MP.mountChrome({ page: 'legal', size: true }); MP.fill(); document.addEventListener('visibilitychange', () => { document.body.classList.toggle('veil', document.hidden); });</script>
 </body>
 </html>

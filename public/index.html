@@ -15,15 +15,15 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=206"></script>
-<link rel="stylesheet" href="ui.css?v=206">
+<script src="theme.js?v=207"></script>
+<link rel="stylesheet" href="ui.css?v=207">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
 <body data-view="home" data-step="1">
 <header class="top">
   <a class="logo" id="hLogo" href="./#home" aria-label="Spotta home"><svg class="lm" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><defs><radialGradient id="sg" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#3FD28F"/><stop offset=".45" stop-color="#0A8A55"/><stop offset="1" stop-color="#065A38"/></radialGradient><radialGradient id="sy" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FFB612"/><stop offset="1" stop-color="#D98F00"/></radialGradient><filter id="ss" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".38"/></filter></defs><g filter="url(#ss)"><circle cx="21" cy="27" r="15" fill="url(#sg)"/><ellipse cx="15.5" cy="20.5" rx="5" ry="3.1" fill="#fff" opacity=".32" transform="rotate(-32 15.5 20.5)"/><circle cx="36" cy="11" r="5.5" fill="url(#sy)"/><ellipse cx="34.2" cy="9" rx="1.9" ry="1.2" fill="#fff" opacity=".5" transform="rotate(-32 34.2 9)"/></g></svg><span class="wm">Spotta<sup class="tm">™</sup></span></a>
-  <button class="nb sq" id="hBack" hidden aria-label="Back" data-ico="back"></button>
+  <button class="bk" id="hBack" hidden aria-label="Back" data-ico="back" data-size="22"></button>
   <b class="ttl" id="pageName" hidden></b>
   <nav class="nav">
     <a class="nb sq bell" href="map.html#me:inbox" aria-label="Inbox" data-ico="bell"></a>
@@ -205,11 +205,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=206"></script>
+<script src="i18n.js?v=207"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=206"></script>
-<script src="ui.js?v=206"></script>
+<script src="testdata.js?v=207"></script>
+<script src="ui.js?v=207"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [

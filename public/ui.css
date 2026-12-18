@@ -1586,3 +1586,12 @@ body.setpg #moreSheet{position:static!important;transform:none!important;inset:a
 body.setpg #moreSheet:not([hidden]){display:block!important}
 body.setpg #moreSheet>h3,body.setpg #moreClose{display:none!important}
 body.setpg #moreSheet .sheet-grab,body.setpg #moreSheet::before{display:none!important}
+
+/* build 207: one back button everywhere, in the brand */
+.top .bk{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0;border:1.5px solid #ffffff30;background:#ffffff1a;color:#fff;text-decoration:none;cursor:pointer;line-height:0;transition:background .15s,border-color .15s,transform .15s}
+.top .bk:hover{background:#ffffff2b}
+.top .bk:active{background:#0A8A55;border-color:#0A8A55;transform:scale(.94)}
+.top .bk svg{display:block}
+.top .logo.sm{font-size:16px;margin-right:6px}
+html[data-theme="light"] .top .bk{background:#0A8A5514;border-color:#0A8A5538;color:#0A8A55!important}
+html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important}
