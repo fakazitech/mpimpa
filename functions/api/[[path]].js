@@ -443,11 +443,12 @@ async function geo(request, env) {
   }
   const q = (u.searchParams.get('q') || '').trim().replace(/\s+/g, ' ');
   if (q.length < 3 || q.length > 80) return json({ error: 'bad_query' }, 400);
-  let r;
-  try { r = await fetch((env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org/search') + '?format=jsonv2&limit=6&countrycodes=za&q=' + encodeURIComponent(q), { headers: { 'user-agent': 'Spotta/0.13 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); } catch (_) { r = null; }
-  if (!r || !r.ok) return json({ error: 'upstream' }, 502);
-  let d; try { d = await r.json(); } catch (_) { return json({ error: 'upstream' }, 502); }
-  const out = (Array.isArray(d) ? d : []).map(x => ({ n: String(x.display_name || x.name || '').split(',').slice(0, 3).join(',').trim().slice(0, 90), la: +(+x.lat).toFixed(5), ln: +(+x.lon).toFixed(5) }))
+  const ab = { ave: 'avenue', rd: 'road', st: 'street', dr: 'drive', ln: 'lane', cres: 'crescent', cl: 'close', blvd: 'boulevard' }, q2 = q.replace(/\b(ave|rd|st|dr|ln|cres|cl|blvd)\b\.?/gi, m => ab[m.toLowerCase().replace('.', '')]);
+  const vl = Math.round(+u.searchParams.get('vl') * 10) / 10, vg = Math.round(+u.searchParams.get('vg') * 10) / 10, vb = isFinite(vl) && isFinite(vg) && vl < -21 && vl > -35.5 && vg > 16 && vg < 33.5 ? '&viewbox=' + (vg - 0.4) + ',' + (vl + 0.4) + ',' + (vg + 0.4) + ',' + (vl - 0.4) : '';
+  const ask = async (qq, bound) => { try { const rr = await fetch((env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org/search') + '?format=jsonv2&limit=8&countrycodes=za' + vb + (bound && vb ? '&bounded=1' : '') + '&q=' + encodeURIComponent(qq), { headers: { 'user-agent': 'Spotta/0.13 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); if (!rr.ok) return null; const dd = await rr.json(); return Array.isArray(dd) ? dd : []; } catch (_) { return null; } };
+  let d = await ask(q2, true); if (d && !d.length) d = await ask(q2, false); if (d && !d.length && q2 !== q) d = await ask(q, false);
+  if (d === null) return json({ error: 'upstream' }, 502);
+  const out = d.map(x => ({ n: String(x.display_name || x.name || '').split(',').slice(0, 3).join(',').trim().slice(0, 90), la: +(+x.lat).toFixed(5), ln: +(+x.lon).toFixed(5) }))
     .filter(x => x.n && isFinite(x.la) && isFinite(x.ln) && x.la > -35.5 && x.la < -21 && x.ln > 16 && x.ln < 33.5);
   return json({ places: out }, 200, { 'cache-control': 'public, max-age=3600' });
 }

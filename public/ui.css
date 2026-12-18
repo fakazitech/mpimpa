@@ -1547,3 +1547,30 @@ html[data-theme="light"] .logo .wm{text-shadow:0 2px 0 #0A8A5533,0 5px 10px #0A8
 
 /* build 202 */
 html body .zkey[hidden]{display:none!important}
+
+/* build 203: glowing icon markers instead of translucent circles */
+.wpin{filter:drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 16px color-mix(in srgb,var(--c) 55%,transparent))}
+.wpin.conf{filter:drop-shadow(0 0 9px var(--c)) drop-shadow(0 0 22px var(--c))}
+@media (prefers-reduced-motion:no-preference){.wpin.conf{animation:wglow 2.4s ease-in-out infinite}@keyframes wglow{50%{filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px color-mix(in srgb,var(--c) 60%,transparent))}}}
+
+/* build 203: Settings as a hub */
+#moreSheet .mhero{display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 12px;border-radius:20px;background:linear-gradient(135deg,#0A8A55,#06613B);color:#fff;box-shadow:0 8px 22px rgba(6,97,59,.28)}
+#moreSheet .mav{width:54px;height:54px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:28px;flex:none}
+#moreSheet .mhero b{display:block;font-size:19px;line-height:1.15}
+#moreSheet .mhero small{display:block;margin-top:3px;font-size:13px;color:#FFD66B;font-weight:700}
+#moreSheet .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+#moreSheet .mt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:10px 4px;border-radius:18px;background:var(--s1);border:1px solid var(--line);color:var(--tx);font:700 13px/1.1 inherit;text-align:center;text-decoration:none;cursor:pointer}
+#moreSheet .mt i{width:44px;height:44px;border-radius:14px;background:#0A8A5520;color:#0A8A55;display:grid;place-items:center;line-height:0}
+#moreSheet .mt:active{transform:scale(.97)}
+#moreSheet .mt .mbadge{position:absolute;top:8px;right:10px;margin:0}
+#moreSheet .menu .mh:first-child{margin-top:8px}
+.spadd{display:flex;gap:8px;margin:10px 0}.spadd input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);padding:0 14px;background:var(--s1);color:var(--tx);font:inherit}
+.spadd .btn{flex:none;padding:0 16px}
+.sprow{display:flex;align-items:center;gap:8px;margin:0 0 8px}.spgo{flex:1;text-align:left;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);color:var(--tx);font:inherit;cursor:pointer}
+.spgo b{display:block;font-size:16px}.spgo small{color:var(--mut);font-size:12.5px}
+.spx{width:44px;height:44px;border-radius:50%;border:0;background:var(--mist);color:var(--mut);font-size:22px;cursor:pointer}
+#spSheet{padding-left:16px!important;padding-right:16px!important;box-sizing:border-box}
+#spSheet .spadd{display:flex;gap:8px;align-items:center}
+#spSheet .spadd input{flex:1 1 0!important;width:auto!important;min-width:0}
+#spSheet .spadd .btn{flex:0 0 auto!important;width:auto!important;white-space:nowrap}
+#spSheet .sprow{max-width:100%}

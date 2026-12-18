@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=203"></script>
-<link rel="stylesheet" href="ui.css?v=203">
+<script src="theme.js?v=204"></script>
+<link rel="stylesheet" href="ui.css?v=204">
 </head>
 <body class="map">
 <div id="wrap">
@@ -224,6 +224,13 @@
     <div id="navL"></div>
     <button class="btn sec" id="navX" type="button">Cancel</button>
   </div>
+  <div class="sheet" id="spSheet" hidden>
+    <h3>Saved places</h3>
+    <p class="note" id="spS">Keep an eye on home or family from anywhere. Saved on this phone only.</p>
+    <div class="scroll" id="spL"></div>
+    <div class="spadd" id="spAdd"><input type="text" id="spN" maxlength="20" placeholder="Name, e.g. Home" autocomplete="off"><button class="btn" id="spSave" type="button">Save this spot</button></div>
+    <button class="btn sec" id="spClose" type="button">Close</button>
+  </div>
   <div class="sheet" id="nearSheet" hidden>
     <h3 id="nearT">Alerts near you</h3>
     <p class="note" id="nearS"></p>
@@ -280,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=203"></script>
+<script src="i18n.js?v=204"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=203"></script>
+<script src="ui.js?v=204"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -499,7 +506,6 @@ function draw() {
     const [em, label] = CATS[p.category] || ['help', p.category];
     const col = CATC[p.category] || '#FFB612'; let sp = null;
     if (isRoad(p.category) && !p.sample) { sp = L.circle([p.lat, p.lng], { radius: 30, color: col, weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer); roadLine(p, sp, col); }
-    else L.circle([p.lat, p.lng], { radius: isRoad(p.category) ? 30 : 110, color: col, weight: 1.5, fillOpacity: p.confirmed ? 0.26 : 0.14 }).addTo(layer);
     addPinMarker(p, layer);
   });
 }
@@ -686,7 +692,7 @@ function locate(cb, bad) {
 $('#locBtn').onclick = () => { follow = true; if (areaCtr) { areaCtr = null; if (!dest) leaveTravel(); } setRad(radiusKm, false, false); locate(p => { here = p; showRadius(false); map.setView([p.lat, p.lng], 16, { animate: true }); aroundKey = ''; updateHome(); updateTravel(); loadAround(); }); };
 
 /* ---------- sheets, places, map type, filters, my area ---------- */
-const SHEETS = ['meSheet', 'sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'navSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
+const SHEETS = ['meSheet', 'sosSheet', 'optSheet', 'feedSheet', 'goSheet', 'typeSheet', 'nearSheet', 'spSheet', 'navSheet', 'laySheet', 'fltSheet', 'alertSheet', 'zoneSheet', 'detail', 'pinSheet'];
 function openSheet(id) { document.body.classList.toggle('solo', id === 'meSheet' || id === 'feedSheet'); SHEETS.forEach(s => { $('#' + s).hidden = s !== id; }); if (window.pillVis) pillVis(); }
 function closeSheets() { const was = document.body.classList.contains('solo'); document.body.classList.remove('solo'); if (was) setTimeout(() => { try { map.invalidateSize(); } catch (_) {} }, 60); SHEETS.forEach(s => { $('#' + s).hidden = true; }); if (typeof clearFocusPin === 'function') clearFocusPin(); if (window.pillVis) pillVis(); }
 function toggleSheet(id, render) { if (!$('#' + id).hidden) return closeSheets(); render && render(); openSheet(id); }
@@ -703,7 +709,7 @@ async function geoSearch(q) {
   const box = $('#plist'), note = t => { box.querySelectorAll('.note').forEach(n => n.remove()); box.append(h('p', { class: 'note', text: tr(t) })); };
   note('Searching…');
   try {
-    const r = await fetch('/api/geo?q=' + encodeURIComponent(q), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    const r = await fetch('/api/geo?q=' + encodeURIComponent(q) + (here ? '&vl=' + here.lat.toFixed(1) + '&vg=' + here.lng.toFixed(1) : ''), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if ($('#placeQ').value.trim().toLowerCase() !== q) return;
     if (!r.ok) { geoQ = ''; return note('Address search is unavailable right now. Pick a town or province above.'); }
     const list = (await r.json()).places || [];
@@ -1135,7 +1141,7 @@ $('#sPlaces').onclick = () => { $('#hs').classList.remove('open'); renderLay(); 
 {
   const menu = document.querySelector('#moreSheet .menu');
   if (menu) {
-    const card = h('div', { class: 'mcard' }), pr = menu.querySelector('.prof');
+    const card = h('div', { class: 'mcard' }), pr = menu.querySelector('.mcard');
     [['nav', 'Drive mode', 'driveBtn'], ['map', 'Map type', 'typeBtn'], ['shield', 'Privacy zones', 'zoneBtn'], ['phone', 'Help and account', 'helpBtn']].forEach(([ic, l, id]) => {
       card.append(h('button', { class: 'mrow', type: 'button', onclick: () => { $('#moreSheet').hidden = true; $('#' + id).click(); } }, h('span', { class: 'mi' }, MP.el(ic, 22)), h('span', { text: l }), h('span', { class: 'chv' }, MP.el('chev', 18))));
     });
@@ -1316,7 +1322,7 @@ function updWhere() {
   if (!$('#sheet') || $('#sheet').hidden) return;
   clearTimeout(whereT);
   const el = $('#whereT'), at = (!pickMode && here) ? { lat: here.lat, lng: here.lng } : (pickMode ? spot() : null);
-  $('#whereK').textContent = tr(pickMode ? 'Reporting at the spot you chose' : 'Your current location'); { const w = $('.where'); w.dataset.mode = pickMode ? 'pick' : 'here'; w.querySelector('.wicon').textContent = pickMode ? '📍' : ''; }
+  $('#whereK').textContent = tr(pickMode ? 'Pin location (move the map or search to change)' : 'Your current location'); { const w = $('.where'); w.dataset.mode = pickMode ? 'pick' : 'here'; w.querySelector('.wicon').textContent = pickMode ? '📍' : ''; }
   if (!at) { el.textContent = tr('Finding your location…'); return; }
   el.textContent = tr('Finding address…'); el.classList.add('dim');
   const my = ++whereSeq;
@@ -1840,7 +1846,7 @@ $('#fdTabT').onclick = () => { fdTab = 'trends'; chatView = 'list'; renderFeed()
 $('#fdTabFol').onclick = () => { fdTab = 'fol'; chatView = 'list'; renderFeed(); };
 $('#fdDays').onchange = () => { saveFd(); renderFeed(); }; $('#fdCat').onchange = () => { saveFd(); renderFeed(); }; $('#fdStage').onchange = () => { saveFd(); renderFeed(); };
 function runAct() {
-  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat|near|street)(?::([\w-]+))?$/);
+  const m = location.hash.replace('#', '').match(/^(post|drive|places|travel|alerts|feed|trends|pin|me|chat|near|street|saved)(?::([\w-]+))?$/);
   if (!m) return false;
   const act = m[1];
   history.replaceState(null, '', location.pathname);
@@ -1853,10 +1859,30 @@ function runAct() {
   if (act === 'surge') { goMyArea(true); let n = 0; const t = setInterval(() => { n++; loadSurge().then(() => { if (sgList[0] || n > 12) { clearInterval(t); if (sgList[0]) flySurge(sgList[0]); } }); }, 1000); }
   if (act === 'near') { goMyArea(true); let n = 0; const t = setInterval(() => { n++; if (lastHit.length || n > 20) { clearInterval(t); closeSheets(); if (lastHit.length) openNear(lastHit, $('#hT').textContent); else toast('No alerts near you yet.'); } }, 400); }
   if (act === 'street') { const h = +m[2] || 6; goMyArea(true); let n = 0; const t = setInterval(() => { n++; if ((here && allPins().length) || n > 25) { clearInterval(t); closeSheets(); const b = here ? { lat: here.lat, lng: here.lng } : anchor(), now = Date.now(), L = allPins().filter(p => (!p.sample || p.testData) && now - p.created_at <= h * 3600000 && dist(b.lat, b.lng, p.lat, p.lng) <= 0.5); openNear(L, tr('On your street') + ' · ' + tr(h === 1 ? 'last hour' : 'last ' + h + ' hours')); } }, 400); }
+  if (act === 'saved') { goMyArea(true); setTimeout(openSaved, 500); }
   if (act === 'alerts') setTimeout(() => $('#alertBtn').click(), 300);
   if (act === 'places') { goMyArea(); setTimeout(() => { renderLay(); openSheet('laySheet'); }, 600); }
   return true;
 }
+
+/* ---------- saved places: named spots kept on this phone only ---------- */
+const SP_MAX = 5, spGet = () => { try { return JSON.parse(localStorage.getItem('mp_places') || '[]'); } catch (_) { return []; } };
+const spPut = l => { try { localStorage.setItem('mp_places', JSON.stringify(l)); } catch (_) {} };
+function openSaved() {
+  const l = spGet(), box = $('#spL'); box.replaceChildren();
+  l.forEach((x, i) => box.append(h('div', { class: 'sprow' },
+    h('button', { type: 'button', class: 'spgo', onclick: () => { viewArea({ lat: x.la, lng: x.ln, name: x.n }); } }, h('b', { text: x.n }), h('small', { text: tr('Tap to see what is happening here') })),
+    h('button', { type: 'button', class: 'spx', 'aria-label': 'Remove ' + x.n, text: '×', onclick: () => { const q = spGet(); q.splice(i, 1); spPut(q); openSaved(); } }))));
+  $('#spAdd').hidden = l.length >= SP_MAX;
+  $('#spS').textContent = l.length >= SP_MAX ? tr('You have saved the most you can (5). Remove one to add another.') : tr('Keep an eye on home or family from anywhere. Move the map to the place, then save it. Stays on this phone. ') + l.length + '/' + SP_MAX;
+  openSheet('spSheet');
+}
+$('#spClose').onclick = closeSheets;
+$('#spSave').onclick = () => {
+  const n = $('#spN').value.trim().slice(0, 20), l = spGet(); if (!n) return toast('Give it a name first.'); if (l.length >= SP_MAX) return;
+  const c = map.getCenter(); const la = +(+c.lat).toFixed(4), ln = +(+(c.lng)).toFixed(4);
+  l.push({ n, la, ln }); spPut(l); $('#spN').value = ''; openSaved(); toast('Saved ' + n);
+};
 window.addEventListener('hashchange', runAct);
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href$="#me:inbox"], a[href$="#me"]'); if (!a) return; e.preventDefault(); const ms = document.getElementById('moreSheet'); if (ms) ms.hidden = true; closeSheets(); openMe(/inbox$/.test(a.getAttribute('href')) ? 2 : 0); });
 // hidden switch for testing: open map#testdata to turn the made-up reports on or off

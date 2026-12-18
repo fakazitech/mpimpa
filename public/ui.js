@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.176', BUILD = '203', LEGAL = '2026-12-12';
+  VERSION = '0.18.177', BUILD = '204', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -112,17 +112,17 @@ window.MP = (() => {
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
         '<p class="note" data-i="helpNote">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
-      '<div class="sheet" id="moreSheet" hidden><h3>Settings</h3><div class="menu">' +
-        `<a class="mrow inbox" href="map.html#me:inbox"><span class="mi">${ico('bell', 24)}</span><span>Inbox<small>Replies and alerts for you</small></span><b class="mbadge" id="mUnread" hidden></b><span class="chv">${ico('chev', 18)}</span></a>` +
-        `<a class="mrow prof" href="map.html#me"><span class="mi">${ico('user', 22)}</span><span>Profile and street cred</span><span class="chv">${ico('chev', 18)}</span></a>` +
-        '<h4 class="mh">Preferences</h4><div class="mcard">' +
-        (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
+      '<div class="sheet" id="moreSheet" hidden><div class="mhero"><span class="mav" id="mAv">🙂</span><div><b id="mName">Your Spotta</b><small id="mLvl">Neighbour</small></div></div><div class="mgrid">' +
+        `<a class="mt" href="map.html#me:inbox"><i>${ico('bell', 26)}</i><span>Inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
+        `<a class="mt" href="map.html#me"><i>${ico('user', 26)}</i><span>Profile</span></a>` +
+        `<a class="mt" href="map.html#saved"><i>${ico('locate', 26)}</i><span>Saved places</span></a>` +
+        `<a class="mt" href="map.html#trends"><i>${ico('map', 26)}</i><span>Stats</span></a>` +
+        `<a class="mt" href="support.html"><i>${ico('heart', 26)}</i><span>Support us</span></a>` +
+        `<button class="mt" id="mShare" type="button"><i>${ico('share', 26)}</i><span id="mShareLbl" data-i="share">Share</span></button></div>` +
+      '<div class="menu"><h4 class="mh">Preferences</h4><div class="mcard">' +
+(o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
         `<div class="mrow"><span class="mi">${ico('sun', 22)}</span><span data-i="thTheme">Appearance</span><span class="seg" id="thSeg"><button type="button" data-th="auto" data-i="thAuto">Auto</button><button type="button" data-th="light" data-i="thLight">Light</button><button type="button" data-th="dark" data-i="thDark">Dark</button></span></div>` +
-        '</div><h4 class="mh">Community</h4><div class="mcard">' +
-        `<a class="mrow" href="map.html#trends"><span class="mi">${ico('map', 22)}</span><span>Stats</span><span class="chv">${ico('chev', 18)}</span></a>` +
-        `<a class="mrow" href="support.html"><span class="mi">${ico('heart', 22)}</span><span>Support Spotta</span><span class="chv">${ico('chev', 18)}</span></a>` +
-        `<button class="mrow" id="mShare" type="button"><span class="mi">${ico('share', 22)}</span><span id="mShareLbl" data-i="share">Share Spotta</span></button>` +
         '</div><h4 class="mh">Help and legal</h4><div class="mcard">' +
         `<a class="mrow" href="./#support"><span class="mi">${ico('headset', 22)}</span><span data-i="dSupport">Support</span><span class="chv">${ico('chev', 18)}</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span><span class="chv">${ico('chev', 18)}</span></a>` +
@@ -131,7 +131,7 @@ window.MP = (() => {
     while (tmp.firstChild) document.body.append(tmp.firstChild);
     const open = id => { ['helpSheet', 'moreSheet'].forEach(x => { $('#' + x).hidden = x !== id; }); };
     const shut = () => { $('#helpSheet').hidden = true; $('#moreSheet').hidden = true; };
-    $('#moreBtn').onclick = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } }).catch(() => {}); } catch (_) {} };
+    $('#moreBtn').onclick = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } if (d) { const n = document.getElementById('mName'), l = document.getElementById('mLvl'), a = document.getElementById('mAv'); const nm = d.pseudonym; if (n && nm) n.textContent = nm; if (a && d.avatar) a.textContent = String(d.avatar).split('|')[0]; if (l && (d.name || d.pts != null)) l.textContent = [d.name, d.pts != null ? d.pts + ' pts' : ''].filter(Boolean).join(' · '); } }).catch(() => {}); } catch (_) {} };
     $('#moreClose').onclick = shut; $('#helpClose').onclick = shut;
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
