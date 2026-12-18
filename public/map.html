@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=207"></script>
-<link rel="stylesheet" href="ui.css?v=207">
+<script src="theme.js?v=208"></script>
+<link rel="stylesheet" href="ui.css?v=208">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=207"></script>
+<script src="i18n.js?v=208"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=207"></script>
+<script src="ui.js?v=208"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -1941,13 +1941,14 @@ $('#sosLoc').onclick = () => {
 
 // ---- Profile: street cred, avatar, leaderboard, inbox
 const AVS = ['🦁', '🐘', '🦏', '🐆', '🦒', '🦓', '🐃', '🦅', '🐊', '🦛', '🐢', '🦉', '🐍', '🦔', '🐧', '🌵', '🔥', '⭐', '🏔️', '🌊'], AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '#7A3DB8', '#F07F2B'];
-function avEl(av, px) { const [e, c] = (av || '').split('|'), s = h('span', { class: 'av', text: e || '🙂' }); s.style.cssText = 'width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * .55) + 'px;background:' + AVC[c ? +c : (c === '0' ? 0 : 4)]; return s; }
+const DEF_AV = { Scout: '🦉', iQhawe: '🐆', 'The Don': '🦁' }, defAv = l => typeof l === 'number' ? ['🦉', '🐆', '🦁'][Math.max(0, Math.min(2, l - 1))] : (DEF_AV[l] || '🦉');
+function avEl(av, px, lvl) { const [e, c] = (av || '').split('|'), s = h('span', { class: 'av', text: e || defAv(lvl) }); s.style.cssText = 'width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * .55) + 'px;background:' + AVC[c ? +c : (c === '0' ? 0 : 4)]; return s; }
 let meData = null, meTab = 0;
 function openMe(tab) { if (!token) return requireJoin(() => openMe(tab)); closeSheets(); openSheet('meSheet'); meTab = tab || 0; meLoad(); }
 async function meLoad() {
   try { meData = await api('GET', '/me'); } catch (_) { $('#meBody').replaceChildren(h('p', { class: 'note', text: tr('Could not load your profile.') })); return; }
   const d = meData; $('#meName').textContent = d.pseudonym; $('#meLvl').textContent = d.name + ' (' + d.gloss + ') · level ' + d.level + ' of 3 · ' + d.pts + ' pts';
-  $('#meAv').replaceWith(Object.assign(avEl(d.avatar, 56), { id: 'meAv' }));
+  $('#meAv').replaceWith(Object.assign(avEl(d.avatar, 56, d.level), { id: 'meAv' }));
   $('#meBar').style.width = d.next ? Math.max(4, Math.min(100, Math.round(100 * (d.pts - d.from) / (d.next - d.from)))) + '%' : '100%';
   $('#meSub').textContent = d.next ? (d.next - d.pts) + ' pts to the next level' : 'Top level reached. Siyabonga!';
   const un = $('#meUn'); un.hidden = !d.unread; un.textContent = d.unread; meShow(meTab);
@@ -1959,9 +1960,9 @@ function meShow(i) {
     b.append(h('div', { class: 'mestats' }, ...[['Reports', d.reports], ['Still there votes on yours', d.confirms], ['Votes you cast', d.votes], ['Comments', d.comments]].map(([l, n]) => h('div', {}, h('b', { text: String(n) }), h('small', { text: tr(l) })))),
       h('p', { class: 'note', text: d.rank ? 'Street rank #' + d.rank + ' of ' + d.of + ' (all time).' : 'Report or vote to get on the board.' }),
       h('h4', { text: tr('Choose your avatar') }));
-    const [ce, cc] = (d.avatar || '').split('|'); let se = ce || AVS[0], sc = +cc || 0;
+    const [ce, cc] = (d.avatar || '').split('|'); let se = ce || defAv(d.level), sc = +cc || 0;
     const grid = h('div', { class: 'avgrid' }), cols = h('div', { class: 'avcols' });
-    const save = async () => { try { await api('POST', '/me/avatar', { avatar: se + '|' + sc }); d.avatar = se + '|' + sc; $('#meAv').replaceWith(Object.assign(avEl(d.avatar, 56), { id: 'meAv' })); } catch (_) { toast('Could not save.'); } };
+    const save = async () => { try { await api('POST', '/me/avatar', { avatar: se + '|' + sc }); d.avatar = se + '|' + sc; $('#meAv').replaceWith(Object.assign(avEl(d.avatar, 56, d.level), { id: 'meAv' })); } catch (_) { toast('Could not save.'); } };
     const draw = () => { grid.replaceChildren(...AVS.map(e => h('button', { type: 'button', class: e === se ? 'on' : '', text: e, onclick: () => { se = e; draw(); save(); } }))); cols.replaceChildren(...AVC.map((c, j) => { const bt = h('button', { type: 'button', class: j === sc ? 'on' : '', 'aria-label': 'Colour ' + (j + 1), onclick: () => { sc = j; draw(); save(); } }); bt.style.background = c; return bt; })); };
     draw(); b.append(grid, cols);
     const lb = h('label', { class: 'melb' }, h('input', { type: 'checkbox' }), h('span', { text: tr('Show me on the leaderboard') })); lb.firstChild.checked = d.lb;
@@ -1970,7 +1971,7 @@ function meShow(i) {
   } else if (i === 1) {
     let wk = true; const list = h('div', { class: 'lbl' });
     const seg = h('div', { class: 'ftabs' }, h('button', { type: 'button', class: 'on', text: tr('This week') }), h('button', { type: 'button', text: tr('All time') }));
-    const go = async () => { list.replaceChildren(h('p', { class: 'note', text: tr('Loading…') })); try { const r = await api('GET', '/leaderboard?p=' + (wk ? 'week' : 'all')); list.replaceChildren(...(r.top.length ? r.top.map((x, n) => h('div', { class: 'lbr' + (x.me ? ' me' : '') }, h('b', { class: 'rk', text: String(n + 1) }), avEl(x.avatar, 36), h('div', {}, h('b', { text: x.name }), h('small', { text: x.lvl })), h('span', { class: 'pt', text: x.pts + ' pts' }))) : [h('p', { class: 'note', text: tr('No activity yet. Be the first.') })]), ...(r.me && !r.top.some(x => x.me) ? [h('p', { class: 'note', text: 'You are #' + r.me.rank + ' with ' + r.me.pts + ' pts.' })] : [])); } catch (_) { list.replaceChildren(h('p', { class: 'note', text: tr('Could not load the leaderboard.') })); } };
+    const go = async () => { list.replaceChildren(h('p', { class: 'note', text: tr('Loading…') })); try { const r = await api('GET', '/leaderboard?p=' + (wk ? 'week' : 'all')); list.replaceChildren(...(r.top.length ? r.top.map((x, n) => h('div', { class: 'lbr' + (x.me ? ' me' : '') }, h('b', { class: 'rk', text: String(n + 1) }), avEl(x.avatar, 36, x.lvl), h('div', {}, h('b', { text: x.name }), h('small', { text: x.lvl })), h('span', { class: 'pt', text: x.pts + ' pts' }))) : [h('p', { class: 'note', text: tr('No activity yet. Be the first.') })]), ...(r.me && !r.top.some(x => x.me) ? [h('p', { class: 'note', text: 'You are #' + r.me.rank + ' with ' + r.me.pts + ' pts.' })] : [])); } catch (_) { list.replaceChildren(h('p', { class: 'note', text: tr('Could not load the leaderboard.') })); } };
     [...seg.children].forEach((bt, j) => bt.onclick = () => { wk = j === 0; [...seg.children].forEach((x, k) => x.classList.toggle('on', k === j)); go(); });
     b.append(seg, list); go();
   } else {
