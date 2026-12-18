@@ -1595,3 +1595,10 @@ body.setpg #moreSheet .sheet-grab,body.setpg #moreSheet::before{display:none!imp
 .top .logo.sm{font-size:16px;margin-right:6px}
 html[data-theme="light"] .top .bk{background:#0A8A5514;border-color:#0A8A5538;color:#0A8A55!important}
 html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important}
+
+/* build 209: full-page sheets get the same branded back button, top-left */
+#meSheet .sx,#feedSheet .sx,#nearSheet .sx,#spSheet .sx{left:14px!important;right:auto!important;top:26px!important;width:42px!important;height:42px!important;font-size:0!important;color:transparent!important;background:#0A8A5514!important;border:1.5px solid #0A8A5538!important;display:grid;place-items:center;z-index:5}
+#meSheet .sx::before,#feedSheet .sx::before,#nearSheet .sx::before,#spSheet .sx::before{content:"";width:22px;height:22px;background:#0A8A55;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>") center/contain no-repeat}
+#meSheet .sx:active,#feedSheet .sx:active,#nearSheet .sx:active,#spSheet .sx:active{background:#0A8A55!important}
+#meSheet .sx:active::before,#feedSheet .sx:active::before,#nearSheet .sx:active::before,#spSheet .sx:active::before{background:#fff}
+#meSheet,#feedSheet,#nearSheet,#spSheet{padding-top:76px!important}
