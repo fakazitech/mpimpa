@@ -1,5 +1,5 @@
-const V = 'spotta-b219';
-const SHELL = ['./', 'index.html', 'map.html', 'settings.html', 'i18n.js', 'theme.js', 'ui.js', 'towns.js', 'ui.css', 'testdata.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/stoning.svg', 'vendor/emoji/riot.svg', 'vendor/emoji/storm.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'fonts/fredoka-400.woff2', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/fredoka-700.woff2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const V = 'spotta-b220';
+const SHELL = ['./', '/map', '/settings', '/support', '/legal', 'i18n.js', 'theme.js', 'ui.js', 'towns.js', 'ui.css', 'testdata.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/stoning.svg', 'vendor/emoji/riot.svg', 'vendor/emoji/storm.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'fonts/fredoka-400.woff2', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/fredoka-700.woff2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -28,16 +28,20 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.pathname.startsWith('/api/') || u.pathname.endsWith('admin.html')) return;
-  if (e.request.mode === 'navigate') { // pages: network first (a redirect such as map.html -> /map must pass straight through), cached copy only when offline
-    e.respondWith(fetch(e.request).then(r => { if (r.ok && !r.redirected) { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); } return r; })
-      .catch(async () => (await caches.match(e.request)) || (await caches.match('index.html')) || Response.error()));
+  if (e.request.mode === 'navigate') { // pages: show the cached copy at once and refresh it in the background; a redirected copy can never be served to a navigation, so those go to the network
+    e.respondWith((async () => {
+      const c = await caches.open(V), hit = await c.match(e.request);
+      const net = fetch(e.request).then(r => { if (r.ok && !r.redirected) c.put(e.request, r.clone()); return r; }).catch(() => null);
+      if (hit && !hit.redirected) { e.waitUntil(net); return hit; }
+      return (await net) || (await caches.match('./')) || Response.error();
+    })());
     return;
   }
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request);
     const net = fetch(e.request).then(r => { if (r.ok && !r.redirected) c.put(e.request, r.clone()); return r; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
-    return (await net) || (await c.match('index.html')) || Response.error();
+    return (await net) || (await c.match('./')) || Response.error();
   }));
 });
 

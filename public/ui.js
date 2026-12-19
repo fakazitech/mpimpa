@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.192', BUILD = '219', LEGAL = '2026-12-12';
+  VERSION = '0.18.193', BUILD = '220', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -108,26 +108,26 @@ window.MP = (() => {
     const tmp = document.createElement('div');
     tmp.innerHTML =
       '<nav class="dock" aria-label="Main">' +
-        pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', 'map.html', 'map', 'mapLink', 'Map') +
-        pg('feed', 'map.html#feed', 'chat', 'dChat', 'Chat') + pg('report', './#report', 'shield', 'dReport', 'Report') +
+        pg('home', './#home', 'house', 'dHome', 'Home') + pg('map', '/map', 'map', 'mapLink', 'Map') +
+        pg('feed', '/map#feed', 'chat', 'dChat', 'Chat') + pg('report', './#report', 'shield', 'dReport', 'Report') +
         `<button id="moreBtn" type="button" aria-label="Settings"><span>${ico('gear', 24)}</span><span>Settings</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
         '<p class="note" data-i="helpNote">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
       '<div class="sheet" id="moreSheet" hidden><div class="mhero"><span class="mav" id="mAv">🦉</span><div><b id="mName">Your Spotta</b><small id="mLvl">Neighbour</small></div></div><div class="mgrid">' +
         `<a class="mt help" href="./#support"><i>${ico('headset', 26)}</i><span>Get help<small>Hotlines and emergency numbers</small></span><b class="chv">${ico('chev', 18)}</b></a>` +
-        `<a class="mt" href="map.html#me:inbox"><i>${ico('bell', 26)}</i><span>Inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
-        `<a class="mt" href="map.html#me"><i>${ico('user', 26)}</i><span>Profile</span></a>` +
-        `<a class="mt" href="map.html#saved"><i>${ico('locate', 26)}</i><span>Saved places</span></a>` +
-        `<a class="mt" href="map.html#trends"><i>${ico('map', 26)}</i><span>Stats</span></a>` +
-        `<a class="mt" href="support.html"><i>${ico('heart', 26)}</i><span>Support us</span></a>` +
+        `<a class="mt" href="/map#me:inbox"><i>${ico('bell', 26)}</i><span>Inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
+        `<a class="mt" href="/map#me"><i>${ico('user', 26)}</i><span>Profile</span></a>` +
+        `<a class="mt" href="/map#saved"><i>${ico('locate', 26)}</i><span>Saved places</span></a>` +
+        `<a class="mt" href="/map#trends"><i>${ico('map', 26)}</i><span>Stats</span></a>` +
+        `<a class="mt" href="/support"><i>${ico('heart', 26)}</i><span>Support us</span></a>` +
         `<button class="mt" id="mShare" type="button"><i>${ico('share', 26)}</i><span id="mShareLbl" data-i="share">Share</span></button></div>` +
       '<div class="menu"><h4 class="mh">Preferences</h4><div class="mcard">' +
 (o.lang ? `<label class="mrow"><span class="mi">${ico('globe', 22)}</span><span data-i="langLbl">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option><option value="af">Afrikaans</option><option value="st">Sesotho</option></select></label>` : '') +
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
         `<div class="mrow"><span class="mi">${ico('sun', 22)}</span><span data-i="thTheme">Appearance</span><span class="seg" id="thSeg"><button type="button" data-th="auto" data-i="thAuto">Auto</button><button type="button" data-th="light" data-i="thLight">Light</button><button type="button" data-th="dark" data-i="thDark">Dark</button></span></div>` +
         '</div><h4 class="mh">Help and legal</h4><div class="mcard">' +
-        `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span><span class="chv">${ico('chev', 18)}</span></a>` +
+        `<a class="mrow" href="/legal"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span><span class="chv">${ico('chev', 18)}</span></a>` +
         '</div>' +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
     while (tmp.firstChild) document.body.append(tmp.firstChild);
@@ -135,7 +135,7 @@ window.MP = (() => {
     const shut = () => { $('#helpSheet').hidden = true; if (!document.body.classList.contains('setpg')) $('#moreSheet').hidden = true; };
     const openMore = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } if (d) { const n = document.getElementById('mName'), l = document.getElementById('mLvl'), a = document.getElementById('mAv'); const nm = d.pseudonym; if (n && nm) n.textContent = nm; if (a) a.textContent = d.avatar ? String(d.avatar).split('|')[0] : ['🦉', '🐆', '🦁'][Math.max(0, Math.min(2, (d.level || 1) - 1))]; if (l && (d.name || d.pts != null)) l.textContent = [d.name, d.pts != null ? d.pts + ' pts' : ''].filter(Boolean).join(' · '); } }).catch(() => {}); } catch (_) {} };
     const SETPG = o.page === 'settings'; window.MP = window.MP || {}; MP.openMore = openMore;
-    $('#moreBtn').onclick = () => { if (SETPG) return; location.href = 'settings.html'; };
+    $('#moreBtn').onclick = () => { if (SETPG) return; location.href = '/settings'; };
     if (SETPG) { document.body.classList.add('setpg'); $('#moreBtn').classList.add('on'); openMore(); }
     $('#moreClose').onclick = shut; $('#helpClose').onclick = shut;
     const hb = $('#helpBtn'); if (hb) hb.onclick = () => open('helpSheet');

@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=219"></script>
-<link rel="stylesheet" href="ui.css?v=219">
+<script src="theme.js?v=220"></script>
+<link rel="stylesheet" href="ui.css?v=220">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -26,7 +26,7 @@
   <button class="bk" id="hBack" hidden aria-label="Back" data-ico="back" data-size="22"></button>
   <b class="ttl" id="pageName" hidden></b>
   <nav class="nav">
-    <a class="nb sq bell" href="map.html#me:inbox" aria-label="Inbox" data-ico="bell"></a>
+    <a class="nb sq bell" href="/map#me:inbox" aria-label="Inbox" data-ico="bell"></a>
     <button class="nb sq" id="helpBtn" aria-label="Need help right now" data-ico="phone"></button>
   </nav>
 </header>
@@ -34,25 +34,25 @@
   <section class="view" id="v-home">
     <div class="hero2"><i class="dotg" aria-hidden="true"></i>
       <div class="sw" data-swoosh></div><div class="sky" data-sky></div>
-      <a class="hime" href="map.html#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small><small id="hiSt" class="hist"></small></span></a>
-      <a id="sgHome" class="sgh" href="map.html#surge" hidden></a>
-      <a id="wxwHome" class="sgh wxw" href="map.html" hidden></a>
+      <a class="hime" href="/map#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small><small id="hiSt" class="hist"></small></span></a>
+      <a id="sgHome" class="sgh" href="/map#surge" hidden></a>
+      <a id="wxwHome" class="sgh wxw" href="/map" hidden></a>
       <h1 id="homeStat" role="link" tabindex="0"></h1>
       <p id="homeLine" role="link" tabindex="0"></p>
       <a class="pill" href="#alerts" id="updates"><span data-i="viewUpdates"></span><span data-ico="chev" data-size="16"></span></a>
     </div>
     <div class="a2hs" id="a2hs" hidden><button type="button" class="a2t" id="a2t"></button><button type="button" class="a2b" id="a2b" hidden>Install</button><button type="button" class="a2x" id="a2x" aria-label="Dismiss">&times;</button></div>
-    <div class="acts2"><a class="bigrep" href="map.html#post"><span>+</span> <b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help">SOS</button></div>
-    <div class="street" id="street" hidden><a class="stn" id="stGo" href="map.html#street:6"><b id="stN">0</b><span id="stL">alerts on your street</span><i class="stc" aria-hidden="true">›</i></a><div class="stw" id="stW" role="group" aria-label="Time window"><button type="button" data-h="1">1h</button><button type="button" class="on" data-h="6">6h</button><button type="button" data-h="24">24h</button></div></div>
-    <div class="sec-h" id="alerts"><button type="button" class="hlt" id="hlTg" aria-expanded="false" aria-controls="hfWrap"><h2 data-i="latest"></h2></button><a href="map.html" data-i="seeAll"></a></div>
+    <div class="acts2"><a class="bigrep" href="/map#post"><span>+</span> <b data-i="dReport">Report</b></a><button class="bigsos" type="button" id="homeSos" aria-label="SOS, emergency help">SOS</button></div>
+    <div class="street" id="street" hidden><a class="stn" id="stGo" href="/map#street:6"><b id="stN">0</b><span id="stL">alerts on your street</span><i class="stc" aria-hidden="true">›</i></a><div class="stw" id="stW" role="group" aria-label="Time window"><button type="button" data-h="1">1h</button><button type="button" class="on" data-h="6">6h</button><button type="button" data-h="24">24h</button></div></div>
+    <div class="sec-h" id="alerts"><button type="button" class="hlt" id="hlTg" aria-expanded="false" aria-controls="hfWrap"><h2 data-i="latest"></h2></button><a href="/map" data-i="seeAll"></a></div>
     <div id="hfWrap" hidden>
     <div class="hfeeds" id="hfTabs"><button type="button" class="on" data-k="0">Near me</button><button type="button" data-k="1">Trending</button><button type="button" data-k="2">Following</button></div>
     <div class="hfs" id="hfs"><div class="hfp" id="alertList"></div><div class="hfp" id="hfHot"></div><div class="hfp" id="hfFol"></div></div>
     <button type="button" class="hmore" id="hfMore" hidden></button>
     </div>
     <div class="cards c4">
-      <a class="card k1" href="map.html#chat"><span class="ci" data-ico="chat" data-size="28"></span><b>Neighbours</b><small id="tcN">Chat with your area</small></a>
-      <a class="card k2" href="map.html#travel"><span class="ci" data-ico="car" data-size="28"></span><b data-i="tTravel"></b><small id="tcT">Check your route</small></a>
+      <a class="card k1" href="/map#chat"><span class="ci" data-ico="chat" data-size="28"></span><b>Neighbours</b><small id="tcN">Chat with your area</small></a>
+      <a class="card k2" href="/map#travel"><span class="ci" data-ico="car" data-size="28"></span><b data-i="tTravel"></b><small id="tcT">Check your route</small></a>
       <a class="card k3" href="#weather"><span class="ci" data-ico="sun" data-size="28"></span><b>Weather &amp; air</b><small id="tcW"></small></a>
       <a class="card k4" href="#support"><span class="ci" data-ico="users" data-size="28"></span><b data-i="tSupport"></b><small id="tcH">Hotlines and help</small></a>
     </div>
@@ -81,7 +81,7 @@
   <section class="view" id="v-support" hidden>
     <a class="sup" href="#report"><span class="si" data-ico="phone" data-size="24"></span><span><b data-i="supHot"></b><small data-i="supHotS"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <a class="sup" href="#check"><span class="si" data-ico="search" data-size="24"></span><span><b data-i="tCheck"></b><small data-i="tCheckS"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
-    <a class="sup" href="map.html#places"><span class="si" data-ico="building" data-size="24"></span><span><b data-i="tPlaces"></b><small data-i="tPlacesS"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
+    <a class="sup" href="/map#places"><span class="si" data-ico="building" data-size="24"></span><span><b data-i="tPlaces"></b><small data-i="tPlacesS"></small></span><span class="chev" data-ico="chev" data-size="20"></span></a>
     <h2 data-i="supNow"></h2>
     <a class="sup call" href="tel:112"><span class="si" data-ico="siren" data-size="24"></span><span><b>Emergency 112</b><small>Any cellphone, any network</small></span></a>
     <a class="sup call" href="tel:10177"><span class="si" data-ico="heart" data-size="24"></span><span><b>Ambulance 10177</b><small>Medical emergency</small></span></a>
@@ -117,7 +117,7 @@
   </section>
 
   <section class="view" id="v-report" hidden>
-    <div class="seg2"><a href="map.html">Map alert</a><button type="button" class="on tip" aria-pressed="true"><span data-ico="lock" data-size="16"></span>Private tip<em>Anonymous</em></button></div>
+    <div class="seg2"><a href="/map">Map alert</a><button type="button" class="on tip" aria-pressed="true"><span data-ico="lock" data-size="16"></span>Private tip<em>Anonymous</em></button></div>
     <div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="note" id="stepLbl" style="margin:0"></p>
 
@@ -152,7 +152,7 @@
         <ul><li data-i="nw1"></li><li data-i="nw2"></li><li data-i="nw3"></li></ul>
       </div>
       <label class="cb"><input type="checkbox" id="confirm"><span data-i="confirm"></span></label>
-      <p class="note"><span data-i="acceptLbl"></span> <a href="legal.html#terms" data-i="lTerms"></a>, <a href="legal.html#rules" data-i="lRules"></a>, <a href="legal.html#privacy" data-i="lPrivacy"></a>.</p>
+      <p class="note"><span data-i="acceptLbl"></span> <a href="/legal#terms" data-i="lTerms"></a>, <a href="/legal#rules" data-i="lRules"></a>, <a href="/legal#privacy" data-i="lPrivacy"></a>.</p>
     </div>
 
     <div class="err" id="err" hidden></div>
@@ -201,15 +201,15 @@
     <button type="button" class="shr foot" id="shr"><span class="shrb"><b>Safer streets need neighbours</b><small>Every person you invite makes your area better covered.</small></span><span class="shrgo"><span id="shrI"></span><span id="shrT">Share Spotta</span></span></button>
 
 <div class="sheet" id="a2sheet" hidden><h3>Add Spotta to your Home Screen</h3><ol class="a2s" id="a2ol"></ol><p class="note" id="a2n"></p><button class="btn sec" id="a2c" type="button">Close</button></div>
-  <p class="legal"><a href="legal.html#privacy" data-i="lPrivacy"></a><a href="legal.html#terms" data-i="lTerms"></a><a href="legal.html#rules" data-i="lRules"></a><a href="legal.html#law" data-i="lLaw"></a></p>
+  <p class="legal"><a href="/legal#privacy" data-i="lPrivacy"></a><a href="/legal#terms" data-i="lTerms"></a><a href="/legal#rules" data-i="lRules"></a><a href="/legal#law" data-i="lLaw"></a></p>
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=219"></script>
+<script src="i18n.js?v=220"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=219"></script>
-<script src="ui.js?v=219"></script>
+<script src="testdata.js?v=220"></script>
+<script src="ui.js?v=220"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -567,7 +567,7 @@ const kmBetween = (a, b, c, d) => { const r = x => x * Math.PI / 180, x = Math.s
 const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function alertRow(p, c, sample) {
   const [ic, label, hot] = AC[p.category] || ['warn', 'Alert'];
-  const a = document.createElement('a'); a.className = 'al' + (hot ? ' hot' : ''); a.href = 'map.html';
+  const a = document.createElement('a'); a.className = 'al' + (hot ? ' hot' : ''); a.href = '/map';
   const i = document.createElement('span'); i.className = 'ai'; i.innerHTML = MP.ico(ic, 20);
   const w = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
   b.textContent = label; if (sample) { const m = document.createElement('span'); m.className = 'smp'; m.textContent = (() => { try { return localStorage.getItem('mp_demo') === '1' ? 'Test' : 'Sample'; } catch (_) { return 'Sample'; } })(); b.append(m); }
@@ -585,7 +585,7 @@ async function richAlerts(c, mode) { // same card as the community feed: what, w
   if (!r.ok) return null; const ps = ((await r.json()).posts || []).slice(0, 5);
   return ps.map(p => {
     const [ic, label, hot] = AC[p.category] || ['warn', 'Alert'], i = STG0.indexOf(p.stage);
-    const a = E('div', { class: 'hc' + (hot ? ' hot' : '') }), lk = E('a', { class: 'hcl', href: 'map.html#pin:' + p.id });
+    const a = E('div', { class: 'hc' + (hot ? ' hot' : '') }), lk = E('a', { class: 'hcl', href: '/map#pin:' + p.id });
     const sm = E('small', { text: (c ? kmBetween(c.lat, c.lng, p.lat, p.lng).toFixed(1) + ' km  \u2022  ' : '') + agoTxt(p.created_at) });
     const ai = E('span', { class: 'ai' }); ai.innerHTML = MP.ico(ic, 20);
     lk.append(E('div', { class: 'hch' }, ai, E('div', {}, E('b', { text: label }), sm), E('span', { class: 'hcm' + (p.confirmed ? ' ok' : ''), text: p.confirmed ? '\u2713 ' + MPI.tr('Confirmed') : (p.confirms ? p.confirms + ' ' + MPI.tr('confirm') : MPI.tr('Not yet confirmed')) })));
@@ -596,10 +596,10 @@ async function richAlerts(c, mode) { // same card as the community feed: what, w
     const fl = () => { try { return JSON.parse(localStorage.getItem('mp_follow') || '{}'); } catch (_) { return {}; } };
     const vote = async (v, b) => {
       let tk = ''; try { tk = localStorage.getItem('mp_token') || ''; } catch (_) {}
-      if (!tk) { location.href = 'map.html#feed'; return; }
+      if (!tk) { location.href = '/map#feed'; return; }
       b.disabled = true;
       try { const r = await fetch('/api/map/pins/' + p.id + '/vote', { method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { authorization: 'Bearer ' + tk, 'content-type': 'application/json' }, body: JSON.stringify({ v }) });
-        if (r.status === 401) { location.href = 'map.html#feed'; return; }
+        if (r.status === 401) { location.href = '/map#feed'; return; }
         if (r.ok) { latestAlerts(); return; } } catch (_) {}
       b.disabled = false; b.textContent = MPI.tr('Could not save') ;
     };
@@ -624,7 +624,7 @@ function streetDraw() {
     window.__tcA = last ? (mins < 60 ? MPI.tr('Last report') + ' ' + mins + ' min' : mins < 1440 ? MPI.tr('Last report') + ' ' + Math.round(mins / 60) + ' h' : MPI.tr('All quiet')) : MPI.tr('All quiet');
     const road = new Set(['traffic', 'crash', 'roadblock', 'roadworks', 'pothole', 'stalled', 'flood', 'hazard', 'riot', 'stoning']), rn = STP.pins.filter(p => road.has(p.category) && now - p.created_at <= 6 * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 5).length;
     const tc = $('#tcT'); if (tc) tc.textContent = rn ? rn + ' ' + MPI.tr(rn === 1 ? 'road alert within 5 km' : 'road alerts within 5 km') : MPI.tr('Roads look clear'); }
-  $('#stGo').href = 'map.html#street:' + STH; document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
+  $('#stGo').href = '/map#street:' + STH; document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#stW button'); if (!b) return; STH = +b.dataset.h; try { localStorage.setItem('mp_sth', STH); } catch (_) {} streetDraw(); });
 async function latestAlerts() {
@@ -711,7 +711,7 @@ const AVC = ['#0A8A55', '#FFB612', '#E03C31', '#2F54EB', '#30363B', '#0E9AA7', '
     const w = d && d.warnings && d.warnings[0]; if (!w) return; const a = document.getElementById('wxwHome'); a.className = 'sgh wxw l' + w.level;
     a.textContent = '⛈ ' + MPI.tr(w.event) + ' · ' + MPI.tr('Warning level') + ' ' + w.level + ' · ' + MPI.tr('until') + ' ' + new Date(w.expires).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' ›'; a.hidden = false; }).catch(() => {}); }
 { const go = (id, f) => { const e = document.getElementById(id); e.onclick = f; e.onkeydown = ev => { if (ev.key === 'Enter') f(); }; };
-  go('homeStat', () => { location.href = 'map.html#near'; }); go('homeLine', () => { location.hash = '#weather'; }); }
+  go('homeStat', () => { location.href = '/map#near'; }); go('homeLine', () => { location.hash = '#weather'; }); }
 { const wrap = document.getElementById('hfWrap'), tg = document.getElementById('hlTg'), hs = document.getElementById('hfs'), more = document.getElementById('hfMore');
   wrap.hidden = false; tg.disabled = true; let all = false; try { all = localStorage.getItem('mp_hl') === '1'; } catch (_) {}
   const upd = () => { hs.classList.toggle('all', all); const pane = [...hs.children].find((e, i) => { const r = e.getBoundingClientRect(); const h = hs.getBoundingClientRect(); return r.left >= h.left - 5 && r.left < h.left + h.width / 2; }) || hs.children[0]; const k = pane ? pane.querySelectorAll('.hc, .al').length : 0;
@@ -799,7 +799,7 @@ function renderInc() {
   INC.forEach(([k, ic, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ig' + (incSel === k ? ' on' : '');
     b.innerHTML = '<span class="ii">' + MP.ico(ic, 34) + '</span>'; b.append(MPI.tr(l)); b.onclick = () => { incSel = k; $('#incGo').disabled = false; renderInc(); }; g.append(b); });
 }
-$('#incGo').onclick = () => { if (incSel) location.href = 'map.html#post:' + incSel; };
+$('#incGo').onclick = () => { if (incSel) location.href = '/map#post:' + incSel; };
 renderInc();
 route();
 
