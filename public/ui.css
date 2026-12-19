@@ -1650,3 +1650,24 @@ html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important
 .fcard .tg.l{margin-left:auto;background:#0A8A5520;color:#0A8A55}
 .fcard .wem{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#34414d,#141c24 72%);display:grid;place-items:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent),0 0 14px 4px color-mix(in srgb,var(--c) 45%,transparent)}
 .fcard .wem img{width:28px;height:28px}
+
+/* build 218: spot card — one clean card, status bar steps aside */
+body.picking #tcard,body.picking #tPill{visibility:hidden;pointer-events:none}
+html body #pickCard{bottom:calc(32px + env(safe-area-inset-bottom,0px))!important;left:12px;right:12px;padding:14px 14px 12px;border-radius:24px;box-shadow:0 16px 44px #30363B3d,0 2px 6px #30363B1f}
+html body #pickCard b{font-size:18px;padding-right:44px}
+html body #pickCard small{margin:0 0 10px;font-size:13px}
+html body #pickCard .pcx{top:12px;right:12px;width:32px;height:32px}
+html body #pickCard .pcrep{height:48px;font-size:16px;border-radius:14px;box-shadow:0 4px 12px #0A8A5540}
+html body #pickCard .pcsec{margin-top:8px;gap:8px}
+html body #pickCard .pcsec button{height:40px;font-size:13.5px;border-radius:12px}
+body.picking #fab,body.picking #spd{display:none!important}
+
+/* build 218: tip form step 2 — shorter, tidier */
+#s2 label{margin:16px 0 4px;font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--mut)}
+#s2 .tags{gap:7px;margin:6px 0 4px}
+#s2 .tag{min-height:36px;padding:5px 13px;font-size:13.5px}
+#s2 #conduct{margin:14px 0 8px;padding:10px 12px;border-left:3px solid #FFB612;background:#FFB6121f;border-radius:0 10px 10px 0;font-size:12.5px;line-height:1.4;color:var(--tx)}
+#s2 textarea{min-height:116px;margin-top:0;font-size:15.5px}
+#s2 input[type=text],#s2 input[type=date],#s2 input[type=time]{height:46px;font-size:15.5px}
+#s2 .two{gap:8px}
+#s2 #freq{margin-top:8px}
