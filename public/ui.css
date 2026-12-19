@@ -1730,3 +1730,18 @@ html body #fltSheet .mchips h4{min-height:0!important;height:auto!important;padd
 body:has(#s2:not([hidden])) .seg2,body:has(#s3:not([hidden])) .seg2{display:none}
 #s2 #bases{gap:6px;flex-wrap:wrap}
 #s2 #bases .tag{min-height:34px;padding:4px 11px;font-size:13px}
+
+/* build 223: profile stat tiles are buttons that open your own lists */
+.mestats .mst{display:block;width:100%;border:0;background:var(--mist);border-radius:14px;padding:10px 6px;text-align:center;font:inherit;color:inherit;cursor:pointer;position:relative}
+.mestats .mst b{display:block;font-size:20px}
+.mestats .mst:not(:disabled)::after{content:"›";position:absolute;top:6px;right:8px;font-size:16px;color:#0A8A55}
+.mestats .mst:not(:disabled):active{background:#0A8A5522}
+.mestats .mst:disabled{opacity:.7;cursor:default}
+.mebk{border:0;background:none;font:800 17px Fredoka,system-ui;color:#0A8A55;padding:6px 0 10px;cursor:pointer}
+.mrow2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--mist);border-radius:14px;padding:10px 12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.mrow2 .fi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff}
+.mrow2 .fi img{width:28px;height:28px}
+.mrow2 .mt2{flex:1;min-width:0}
+.mrow2 .mt2 b{display:block;font-size:15px}
+.mrow2 .mt2 small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow2 .ago{flex:none;color:var(--mut);font-size:12px}
