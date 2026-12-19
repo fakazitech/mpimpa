@@ -1602,3 +1602,11 @@ html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important
 #meSheet .sx:active,#feedSheet .sx:active,#nearSheet .sx:active,#spSheet .sx:active{background:#0A8A55!important}
 #meSheet .sx:active::before,#feedSheet .sx:active::before,#nearSheet .sx:active::before,#spSheet .sx:active::before{background:#fff}
 #meSheet,#feedSheet,#nearSheet,#spSheet{padding-top:76px!important}
+
+/* build 210: hotspot areas as glowing category badges, not big circles */
+.hsb{display:grid;place-items:center;position:relative;border-radius:50%;background:var(--c);color:#fff;border:2.5px solid #fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent),0 0 18px var(--c),0 3px 8px #0004;line-height:0;cursor:pointer}
+.hsb.hi{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 32%,transparent),0 0 26px var(--c),0 3px 8px #0005}
+.hsb.out{opacity:.5;filter:saturate(.7)}
+.hsb svg{stroke:#fff}
+.hsb b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:#1d2328;font:800 11px/18px Fredoka,system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px #0005}
+@media (prefers-reduced-motion:no-preference){.hsb.hi{animation:hsp 2.4s ease-in-out infinite}@keyframes hsp{50%{transform:scale(1.07)}}}
