@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.193', BUILD = '220', LEGAL = '2026-12-12';
+  VERSION = '0.18.194', BUILD = '221', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -114,7 +114,7 @@ window.MP = (() => {
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
         '<p class="note" data-i="helpNote">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
-      '<div class="sheet" id="moreSheet" hidden><div class="mhero"><span class="mav" id="mAv">🦉</span><div><b id="mName">Your Spotta</b><small id="mLvl">Neighbour</small></div></div><div class="mgrid">' +
+      '<div class="sheet" id="moreSheet" hidden><a class="mhero" href="/map#me"><span class="mav" id="mAv">🦉</span><div class="mht"><b id="mName">Your Spotta</b><small id="mLvl">Neighbour</small><span class="mbw"><i id="mBar"></i></span><small class="mnx" id="mNx"></small></div><span class="mgo" aria-hidden="true">›</span></a><div class="mgrid">' +
         `<a class="mt help" href="./#support"><i>${ico('headset', 26)}</i><span>Get help<small>Hotlines and emergency numbers</small></span><b class="chv">${ico('chev', 18)}</b></a>` +
         `<a class="mt" href="/map#me:inbox"><i>${ico('bell', 26)}</i><span>Inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
         `<a class="mt" href="/map#me"><i>${ico('user', 26)}</i><span>Profile</span></a>` +
@@ -133,7 +133,7 @@ window.MP = (() => {
     while (tmp.firstChild) document.body.append(tmp.firstChild);
     const open = id => { ['helpSheet', 'moreSheet'].forEach(x => { $('#' + x).hidden = x !== id; }); };
     const shut = () => { $('#helpSheet').hidden = true; if (!document.body.classList.contains('setpg')) $('#moreSheet').hidden = true; };
-    const openMore = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } if (d) { const n = document.getElementById('mName'), l = document.getElementById('mLvl'), a = document.getElementById('mAv'); const nm = d.pseudonym; if (n && nm) n.textContent = nm; if (a) a.textContent = d.avatar ? String(d.avatar).split('|')[0] : ['🦉', '🐆', '🦁'][Math.max(0, Math.min(2, (d.level || 1) - 1))]; if (l && (d.name || d.pts != null)) l.textContent = [d.name, d.pts != null ? d.pts + ' pts' : ''].filter(Boolean).join(' · '); } }).catch(() => {}); } catch (_) {} };
+    const openMore = () => { open('moreSheet'); try { const t = localStorage.getItem('mp_token'); if (t) fetch('/api/map/me', { headers: { authorization: 'Bearer ' + t }, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { const b = document.getElementById('mUnread'); if (b && d && d.unread) { b.textContent = d.unread; b.hidden = false; } if (d) { const n = document.getElementById('mName'), l = document.getElementById('mLvl'), a = document.getElementById('mAv'); const nm = d.pseudonym; if (n && nm) n.textContent = nm; if (a) a.textContent = d.avatar ? String(d.avatar).split('|')[0] : ['🦉', '🐆', '🦁'][Math.max(0, Math.min(2, (d.level || 1) - 1))]; if (l && (d.name || d.pts != null)) l.textContent = [d.name, d.pts != null ? d.pts + ' pts' : ''].filter(Boolean).join(' · '); const br = document.getElementById('mBar'), nx = document.getElementById('mNx'); if (br && d.pts != null) { br.style.width = d.next ? Math.max(6, Math.min(100, Math.round(100 * (d.pts - d.from) / (d.next - d.from)))) + '%' : '100%'; if (nx) nx.textContent = d.next ? (d.next - d.pts) + ' pts to the next level' : 'Top level reached'; } } }).catch(() => {}); } catch (_) {} };
     const SETPG = o.page === 'settings'; window.MP = window.MP || {}; MP.openMore = openMore;
     $('#moreBtn').onclick = () => { if (SETPG) return; location.href = '/settings'; };
     if (SETPG) { document.body.classList.add('setpg'); $('#moreBtn').classList.add('on'); openMore(); }

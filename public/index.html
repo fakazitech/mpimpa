@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=220"></script>
-<link rel="stylesheet" href="ui.css?v=220">
+<script src="theme.js?v=221"></script>
+<link rel="stylesheet" href="ui.css?v=221">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -130,15 +130,19 @@
       <h2 data-i="step2"></h2>
       <label id="subLbl"></label><div class="tags" id="subs"></div>
       <label id="basLbl"></label><div class="tags" id="bases"></div>
-      <div class="note" id="conduct"></div>
+      <label for="desc">What did you see or know?</label>
       <textarea id="desc" maxlength="4000" data-ph="descPh"></textarea>
-      <label data-i="whenLbl"></label>
-      <div class="two"><input type="date" id="wdate" aria-label="Date"><input type="time" id="wtime" aria-label="Time"></div>
-      <div class="tags" id="freq"></div>
+      <div class="note" id="conduct"></div>
       <label for="area" data-i="area"></label>
-      <input type="text" id="area" maxlength="200" autocomplete="off" enterkeyhint="next">
-      <label for="addr" data-i="address"></label>
-      <input type="text" id="addr" maxlength="300" autocomplete="off" enterkeyhint="done">
+      <input type="text" id="area" maxlength="200" autocomplete="off" enterkeyhint="done">
+      <details class="more2">
+        <summary>Add when it happened or an exact address <small>(optional)</small></summary>
+        <label data-i="whenLbl"></label>
+        <div class="two"><input type="date" id="wdate" aria-label="Date"><input type="time" id="wtime" aria-label="Time"></div>
+        <div class="tags" id="freq"></div>
+        <label for="addr" data-i="address"></label>
+        <input type="text" id="addr" maxlength="300" autocomplete="off" enterkeyhint="done">
+      </details>
     </div>
 
     <div class="step" id="s3" hidden>
@@ -205,11 +209,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=220"></script>
+<script src="i18n.js?v=221"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=220"></script>
-<script src="ui.js?v=220"></script>
+<script src="testdata.js?v=221"></script>
+<script src="ui.js?v=221"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -618,7 +622,14 @@ function streetDraw() {
   const bx = $('#street'); if (!STP || !STP.c || !isFinite(STP.c.lat)) { bx.hidden = true; return; }
   const c = STP.c, now = Date.now(), cs = Math.cos(c.lat * Math.PI / 180);
   const n = STP.pins.filter(p => now - p.created_at <= STH * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 0.5).length;
-  $('#stN').textContent = n; $('#stL').replaceChildren(document.createTextNode(MPI.tr(n === 1 ? 'alert on your street' : 'on your street')), Object.assign(document.createElement('small'), { textContent: MPI.tr(STH === 1 ? 'last hour' : 'last ' + STH + ' hours') }));
+  const near = STP.pins.filter(p => Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 0.5), win = near.filter(p => now - p.created_at <= STH * 3600000),
+    ago = t => { const m = Math.max(1, Math.round((now - t) / 60000)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; },
+    lastAny = near.reduce((m, p) => Math.max(m, p.created_at), 0), lastWin = win.reduce((m, p) => Math.max(m, p.created_at), 0),
+    sub = n ? MPI.tr('Latest') + ' ' + ago(lastWin) : lastAny ? MPI.tr('Last report here') + ' ' + ago(lastAny) : MPI.tr('Nothing reported lately');
+  const cats = [...new Set(win.map(p => p.category))].slice(0, 4), em = document.createElement('span'); em.className = 'ste';
+  cats.forEach(k => { const im = document.createElement('img'); im.src = 'vendor/emoji/' + k + '.svg'; im.alt = ''; im.width = 22; im.height = 22; im.onerror = () => im.remove(); em.append(im); });
+  $('#stN').textContent = n; $('#stL').replaceChildren(document.createTextNode(MPI.tr(n === 0 ? 'All quiet here' : n === 1 ? 'alert on your street' : 'on your street')), Object.assign(document.createElement('small'), { textContent: sub }), em);
+  $('#stN').parentNode.classList.toggle('hot', n >= 3);
   $('#stN').parentNode.classList.toggle('z', n === 0);
   { const last = STP.pins.filter(p => Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 2).reduce((m, p) => Math.max(m, p.created_at), 0), mins = last ? Math.max(1, Math.round((now - last) / 60000)) : 0;
     window.__tcA = last ? (mins < 60 ? MPI.tr('Last report') + ' ' + mins + ' min' : mins < 1440 ? MPI.tr('Last report') + ' ' + Math.round(mins / 60) + ' h' : MPI.tr('All quiet')) : MPI.tr('All quiet');
