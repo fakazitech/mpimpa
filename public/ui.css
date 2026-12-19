@@ -1635,3 +1635,18 @@ html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important
 .hsb b{position:absolute!important;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fff!important;color:#141c24!important;font:800 12px/20px Fredoka,system-ui,sans-serif!important;text-align:center;box-shadow:0 1px 4px #0006!important}
 .hsb.out{opacity:.55!important}.wpin.sample{opacity:.85!important}
 @media (prefers-reduced-motion:no-preference){.wpin.conf,.hsb.hi{animation:gpulse 2.6s ease-in-out infinite!important}@keyframes gpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 22%,transparent),0 0 30px 12px color-mix(in srgb,var(--c) 70%,transparent),0 3px 8px #0006}}}
+
+/* build 216: playful illustrated icons, a little bigger in chips */
+.wpin span img{width:32px!important;height:32px!important}
+.hsb img{width:30px!important;height:30px!important}
+.hsb span{margin-top:1px}
+
+/* build 216: neighbourhood-watch style cards */
+.fcard{position:relative;border-left:5px solid var(--c,#FFB612)!important;border-radius:16px!important;padding-top:10px}
+.fcard .ftg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.fcard .tg{font:800 10.5px/1 Fredoka,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:7px}
+.fcard .tg.c{background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 65%,var(--tx))}
+.fcard .tg.n{background:#FFB61230;color:#8a6200}
+.fcard .tg.l{margin-left:auto;background:#0A8A5520;color:#0A8A55}
+.fcard .wem{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#34414d,#141c24 72%);display:grid;place-items:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent),0 0 14px 4px color-mix(in srgb,var(--c) 45%,transparent)}
+.fcard .wem img{width:28px;height:28px}
