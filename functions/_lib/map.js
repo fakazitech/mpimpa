@@ -329,17 +329,17 @@ async function hotspots(request, env, H) {
   const u = new URL(request.url), b = areaBox(u); if (!b) return H.fail('bad_area');
   const G = 0.005, sinceMs = Date.now() - 30 * 24 * HOUR, rows = [], cells = new Map(), of = {};
   for (const [g, ks] of Object.entries(HS_GROUP)) ks.forEach(k => { of[k] = g; });
-  const r = (await env.DB.prepare("SELECT category, lat, lng FROM map_pins WHERE status != 'removed' AND created_at >= ?1 AND lat BETWEEN ?2 AND ?3 AND lng BETWEEN ?4 AND ?5 LIMIT 20000").bind(sinceMs, b.s, b.n, b.w, b.e).all()).results || [];
+  const r = (await env.DB.prepare("SELECT category, lat, lng, (SELECT COUNT(*) FROM map_votes v WHERE v.pin_id = map_pins.id AND v.vote = 1) AS cv FROM map_pins WHERE status != 'removed' AND created_at >= ?1 AND lat BETWEEN ?2 AND ?3 AND lng BETWEEN ?4 AND ?5 LIMIT 20000").bind(sinceMs, b.s, b.n, b.w, b.e).all()).results || [];
   const rad = x => x * Math.PI / 180, far = (la, ln) => { const a = Math.sin(rad(la - b.la) / 2) ** 2 + Math.cos(rad(b.la)) * Math.cos(rad(la)) * Math.sin(rad(ln - b.ln) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)) > b.km; };
   for (const p of r) {
     const g = of[p.category]; if (!g || far(p.lat, p.lng)) continue;
     const ci = Math.floor((p.lat + 90) / G), cj = Math.floor((p.lng + 180) / G), k = ci + ':' + cj, c = cells.get(k) || { ci, cj };
-    c[g] = (c[g] || 0) + 1; cells.set(k, c);
+    c[g] = (c[g] || 0) + 1; c['v' + g] = (c['v' + g] || 0) + (p.cv || 0); cells.set(k, c);
   }
   for (const c of cells.values()) {
     let best = null, n = 0;
     for (const g of Object.keys(HS_GROUP)) if ((c[g] || 0) >= 3 && c[g] > n) { best = g; n = c[g]; }
-    if (best) rows.push({ s: +(c.ci * G - 90).toFixed(4), w: +(c.cj * G - 180).toFixed(4), g: best, n, hi: n >= 6 });
+    if (best) rows.push({ s: +(c.ci * G - 90).toFixed(4), w: +(c.cj * G - 180).toFixed(4), g: best, n, v: c['v' + best] || 0, hi: n >= 6 });
   }
   rows.sort((x, y) => y.n - x.n);
   return H.json({ size: G, cells: rows.slice(0, 400) });
