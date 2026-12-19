@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.191', BUILD = '218', LEGAL = '2026-12-12';
+  VERSION = '0.18.192', BUILD = '219', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -115,6 +115,7 @@ window.MP = (() => {
         '<p class="note" data-i="helpNote">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
       '<div class="sheet" id="moreSheet" hidden><div class="mhero"><span class="mav" id="mAv">🦉</span><div><b id="mName">Your Spotta</b><small id="mLvl">Neighbour</small></div></div><div class="mgrid">' +
+        `<a class="mt help" href="./#support"><i>${ico('headset', 26)}</i><span>Get help<small>Hotlines and emergency numbers</small></span><b class="chv">${ico('chev', 18)}</b></a>` +
         `<a class="mt" href="map.html#me:inbox"><i>${ico('bell', 26)}</i><span>Inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
         `<a class="mt" href="map.html#me"><i>${ico('user', 26)}</i><span>Profile</span></a>` +
         `<a class="mt" href="map.html#saved"><i>${ico('locate', 26)}</i><span>Saved places</span></a>` +
@@ -126,7 +127,6 @@ window.MP = (() => {
         (o.size ? `<div class="mrow"><span class="mi">${ico('type', 22)}</span><span data-i="textSize">Text size</span><span class="seg"><button type="button" data-sz="0" aria-label="Normal text">A</button><button type="button" data-sz="1" class="big" aria-label="Large text">A</button></span></div>` : '') +
         `<div class="mrow"><span class="mi">${ico('sun', 22)}</span><span data-i="thTheme">Appearance</span><span class="seg" id="thSeg"><button type="button" data-th="auto" data-i="thAuto">Auto</button><button type="button" data-th="light" data-i="thLight">Light</button><button type="button" data-th="dark" data-i="thDark">Dark</button></span></div>` +
         '</div><h4 class="mh">Help and legal</h4><div class="mcard">' +
-        `<a class="mrow" href="./#support"><span class="mi">${ico('headset', 22)}</span><span data-i="dSupport">Support</span><span class="chv">${ico('chev', 18)}</span></a>` +
         `<a class="mrow" href="legal.html"><span class="mi">${ico('doc', 22)}</span><span data-i="lLegal">Legal and privacy</span><span class="chv">${ico('chev', 18)}</span></a>` +
         '</div>' +
       '</div><p class="ver" data-ver></p><button class="btn sec" id="moreClose" type="button" data-i="close">Close</button></div>';
