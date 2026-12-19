@@ -1624,3 +1624,14 @@ html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important
 .hsb svg{stroke:var(--c)!important;display:block}
 .hsb b{position:static!important;background:none!important;box-shadow:none!important;min-width:0;height:auto;padding:0;color:#1d2328;font:800 15px/1 Fredoka,system-ui,sans-serif}
 .hsb.out{opacity:.55!important}
+
+/* build 212: glowing icon chips (neighbourhood-watch style): dark chip, category glow, no circles/tails */
+.wpin,.hsb{--g:var(--c);width:46px!important;height:46px!important;margin:0!important;border-radius:50%!important;transform:none!important;background:radial-gradient(circle at 35% 28%,#34414d,#141c24 72%)!important;border:2px solid color-mix(in srgb,var(--c) 75%,#fff)!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 26%,transparent),0 0 20px 8px color-mix(in srgb,var(--c) 60%,transparent),0 3px 8px #0006!important;display:grid!important;place-items:center;position:relative;opacity:1!important;animation:none!important;filter:none!important}
+.wpin::after{display:none!important}
+.wpin.conf::before{top:-7px;right:-7px}
+.wpin.conf{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 34%,transparent),0 0 26px 11px color-mix(in srgb,var(--c) 70%,transparent),0 3px 8px #0006!important}
+.hsb span{transform:none!important;display:grid;place-items:center}
+.hsb svg{stroke:#fff!important;width:22px;height:22px}
+.hsb b{position:absolute!important;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fff!important;color:#141c24!important;font:800 12px/20px Fredoka,system-ui,sans-serif!important;text-align:center;box-shadow:0 1px 4px #0006!important}
+.hsb.out{opacity:.55!important}.wpin.sample{opacity:.85!important}
+@media (prefers-reduced-motion:no-preference){.wpin.conf,.hsb.hi{animation:gpulse 2.6s ease-in-out infinite!important}@keyframes gpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 22%,transparent),0 0 30px 12px color-mix(in srgb,var(--c) 70%,transparent),0 3px 8px #0006}}}
