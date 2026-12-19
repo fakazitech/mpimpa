@@ -1610,3 +1610,17 @@ html[data-theme="light"] .top .bk:active{background:#0A8A55;color:#fff!important
 .hsb svg{stroke:#fff}
 .hsb b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:#1d2328;font:800 11px/18px Fredoka,system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px #0005}
 @media (prefers-reduced-motion:no-preference){.hsb.hi{animation:hsp 2.4s ease-in-out infinite}@keyframes hsp{50%{transform:scale(1.07)}}}
+
+/* build 211: clear sign-style pins (Waze) and numbered teardrop area pins, no glows or circles */
+.wpin{width:44px!important;height:44px!important;margin:0 1px!important;border-radius:13px!important;transform:none!important;background:#fff!important;border:4px solid var(--c)!important;box-shadow:0 4px 10px #1B232C55!important;animation:none!important;filter:none!important;display:grid!important;place-items:center;position:relative;opacity:1!important}
+.wpin::after{content:"";position:absolute;left:50%;bottom:-10px;width:13px;height:13px;background:#fff;border-right:4px solid var(--c);border-bottom:4px solid var(--c);transform:translateX(-50%) rotate(45deg);border-radius:0 0 4px 0}
+.wpin span{transform:none!important;position:relative;z-index:1;display:grid;place-items:center}
+.wpin span img{width:26px!important;height:26px!important}
+.wpin.conf::before{content:"✓";position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:#0A8A55;color:#fff;font:800 12px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;z-index:2}
+.wpin.sample{opacity:.85!important;filter:none!important}
+.hsb{border-radius:50% 50% 50% 0!important;transform:rotate(-45deg)!important;background:#fff!important;border:4px solid var(--c)!important;box-shadow:0 4px 10px #1B232C55!important;animation:none!important;opacity:1}
+.hsb.hi{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 4px 10px #1B232C66!important}
+.hsb span{transform:rotate(45deg);display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}
+.hsb svg{stroke:var(--c)!important;display:block}
+.hsb b{position:static!important;background:none!important;box-shadow:none!important;min-width:0;height:auto;padding:0;color:#1d2328;font:800 15px/1 Fredoka,system-ui,sans-serif}
+.hsb.out{opacity:.55!important}

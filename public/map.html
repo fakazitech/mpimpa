@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=210"></script>
-<link rel="stylesheet" href="ui.css?v=210">
+<script src="theme.js?v=211"></script>
+<link rel="stylesheet" href="ui.css?v=211">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=210"></script>
+<script src="i18n.js?v=211"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=210"></script>
+<script src="ui.js?v=211"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -2003,7 +2003,7 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
     const list = d.cells.filter(x => x.g === g).map(x => ({ ll: L.latLng(x.s + d.size / 2, x.w + d.size / 2), hi: x.hi })).filter(x => c0.distanceTo(x.ll) <= km * 1000);
     if (!list.length) { zact = null; btns[i].classList.remove('on'); return toast(tr('No') + ' ' + name.toLowerCase() + ' ' + tr('areas within') + ' ' + km + ' km.'); }
     zhl.addTo(map); api('GET', '/area-reports?lat=' + (+a.lat).toFixed(3) + '&lng=' + (+a.lng).toFixed(3) + '&km=' + Math.min(60, km) + '&g=' + g).then(rd => { if (zact !== g || !rd) return; rd.pins.forEach(q => { addPinMarker(q, zhl); if (ROADG) { const sp = L.circle([q.lat, q.lng], { radius: 30, color: col, weight: 1.5, fillOpacity: .2 }).addTo(zhl); roadLine(q, sp, col, zhl); } }); if (g === 'accident' && rd.pins.length) map.fitBounds(L.latLngBounds(rd.pins.map(q => [q.lat, q.lng])), { animate: true, paddingTopLeft: [40, 90], paddingBottomRight: [40, 220], maxZoom: 17 }); if (rd.pins.length) toast(name + ' · ' + list.length + ' ' + tr(list.length === 1 ? 'area' : 'areas') + ' · ' + rd.pins.length + ' ' + tr(rd.pins.length === 1 ? 'report' : 'reports') + ' · ' + tr('tap one for details')); }).catch(() => {});
-    if (!ROADG) list.forEach(x => L.marker(x.ll, { icon: L.divIcon({ className: '', iconSize: [44, 44], iconAnchor: [22, 22], html: '<div class="hsb hi" style="--c:' + col + ';width:44px;height:44px">' + MP.ico(ZGI[g], 24) + '</div>' }), interactive: false }).addTo(zhl));
+    if (!ROADG) list.forEach(x => L.marker(x.ll, { icon: L.divIcon({ className: '', iconSize: [46, 56], iconAnchor: [23, 54], html: '<div class="hsb hi" style="--c:' + col + ';width:46px;height:46px"><span>' + MP.ico(ZGI[g], 15) + '<b>' + list.length + '</b></span></div>' }), interactive: false }).addTo(zhl));
     toast(name + ' · ' + list.length + ' ' + tr(list.length === 1 ? 'area' : 'areas') + ' ' + tr('within') + ' ' + km + ' km');
   }
   zk.append(...Object.entries(ZG).map(([g, [l, c, , bs]], i) => h('button', { type: 'button', class: 'lgr', 'aria-label': tr(l), onclick: () => zoneJump(g, i) }, h('i', { style: 'background:' + c + 'B0;border:3px ' + bs + ' ' + c }), h('span', { text: tr(SHORT[i] || l) }))));
@@ -2021,7 +2021,7 @@ const ZG = { crime: ['Crime', '#B0102A', null, 'solid'], accident: ['Accidents a
       const d = await r.json(); zl.clearLayers();
       { const an = (typeof anchor === 'function' && anchor()) || c; let na = 0, nr = 0; d.cells.forEach(x => { if (L.latLng(an.lat, an.lng).distanceTo(L.latLng(x.s + d.size / 2, x.w + d.size / 2)) <= radiusKm * 1000) { na++; nr += x.n || 0; } }); window.hsNear = { a: na, r: nr }; try { updateTravel(); } catch (_) {} }
       const rc = radRing ? radRing.getLatLng() : null, cr = Math.max(150, Math.min(1500, Math.round(d.size * 111000 / 2)));
-      d.cells.forEach(x => { const col = ZG[x.g][1], ll = L.latLng(x.s + d.size / 2, x.w + d.size / 2), inside = !rc || rc.distanceTo(ll) <= radiusKm * 1000, sz = x.hi ? 46 : 38; L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], html: '<div class="hsb' + (x.hi ? ' hi' : '') + (inside ? '' : ' out') + '" style="--c:' + col + ';width:' + sz + 'px;height:' + sz + 'px">' + MP.ico(ZGI[x.g], x.hi ? 24 : 20) + (x.n > 1 ? '<b>' + (x.n > 99 ? '99+' : x.n) + '</b>' : '') + '</div>' }), keyboard: false, zIndexOffset: x.hi ? 300 : 100 }).addTo(zl).on('click', () => map.setView(ll, Math.max(map.getZoom(), 15))); });
+      d.cells.forEach(x => { const col = ZG[x.g][1], ll = L.latLng(x.s + d.size / 2, x.w + d.size / 2), inside = !rc || rc.distanceTo(ll) <= radiusKm * 1000, sz = x.hi ? 46 : 40; L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [sz, sz + 10], iconAnchor: [sz / 2, sz + 8], html: '<div class="hsb' + (x.hi ? ' hi' : '') + (inside ? '' : ' out') + '" style="--c:' + col + ';width:' + sz + 'px;height:' + sz + 'px"><span>' + MP.ico(ZGI[x.g], 15) + '<b>' + (x.n > 99 ? '99+' : (x.n || 1)) + '</b></span></div>' }), keyboard: false, zIndexOffset: x.hi ? 300 : 100 }).addTo(zl).on('click', () => map.setView(ll, Math.max(map.getZoom(), 15))); });
       if (window.zkShow) zkShow(d.cells.length); zl.addTo(map); zl.eachLayer(l => l.bringToBack && l.bringToBack());
     } catch (_) {}
   }
