@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=221"></script>
-<link rel="stylesheet" href="ui.css?v=221">
+<script src="theme.js?v=222"></script>
+<link rel="stylesheet" href="ui.css?v=222">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=221"></script>
+<script src="i18n.js?v=222"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=221"></script>
+<script src="ui.js?v=222"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -927,8 +927,8 @@ function updateTravel() {
   const hot = hit.filter(p => URGENT.includes(p.category) || p.category === 'crash').length;
   ok = hit.length === 0; lastHit = hit; const nm = areaCtr && !dest ? areaCtr.name : null;
   $('#tOk').className = 'ok' + (ok ? '' : ' bad'); $('#tOk').replaceChildren(MP.el(ok ? 'check' : 'warn', 24));
-  $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (nm ? (ok ? tr('No alerts in') + ' ' + nm : hit.length + ' ' + tr(hit.length === 1 ? 'alert in' : 'alerts in') + ' ' + nm) : (ok ? (window.hsNear && window.hsNear.a ? 'No live alerts near you' : tr('No alerts near you')) : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you')));
-  $('#tS').textContent = ok && !dest && !nm && window.hsNear && window.hsNear.a ? window.hsNear.a + (window.hsNear.a === 1 ? ' busy area' : ' busy areas') + ' (' + window.hsNear.r + ' reports, last 30 days) within ' + radiusKm + ' km. Colours below show where.' : ok ? (dest ? (routeSel ? 'Nothing reported on the ' + (routes.length > 1 ? 'best of ' + routes.length + ' routes' : 'route') + ' · ' + routeSel.min + ' min, ' + routeSel.km + ' km' + (routeSel.delay > 2 ? ' (+' + routeSel.delay + ' min traffic)' : '') + '. Quiet is not the same as safe.' : tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0]) : tr('No major incidents within') + ' ' + radiusKm + ' km') : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
+  $('#tT').textContent = dest ? (ok ? tr('No alerts on your route') : hit.length + ' ' + tr(hit.length === 1 ? 'alert on the way' : 'alerts on the way')) : (nm ? (ok ? tr('No alerts in') + ' ' + nm : hit.length + ' ' + tr(hit.length === 1 ? 'alert in' : 'alerts in') + ' ' + nm) : (ok ? (window.hsNear && window.hsNear.a ? 'All clear right now' : tr('No alerts near you')) : hit.length + ' ' + tr(hit.length === 1 ? 'alert near you' : 'alerts near you')));
+  $('#tS').textContent = ok && !dest && !nm && window.hsNear && window.hsNear.a ? window.hsNear.a + (window.hsNear.a === 1 ? ' busy area' : ' busy areas') + ' · ' + window.hsNear.r + ' reports in 30 days' : ok ? (dest ? (routeSel ? 'Nothing reported on the ' + (routes.length > 1 ? 'best of ' + routes.length + ' routes' : 'route') + ' · ' + routeSel.min + ' min, ' + routeSel.km + ' km' + (routeSel.delay > 2 ? ' (+' + routeSel.delay + ' min traffic)' : '') + '. Quiet is not the same as safe.' : tr('Nothing reported on the direct line to') + ' ' + dest.name.split(',')[0]) : tr('No major incidents within') + ' ' + radiusKm + ' km') : (hot ? hot + ' ' + tr('serious') + '. ' : '') + [...new Set(hit.map(p => (CATS[p.category] || [0, 'Alert'])[1]))].slice(0, 3).join(', ');
   let best = null;
   for (const list of poiCache.values()) for (const x of list) if (SUPPORT_T[x.t]) { const d = dist(base.lat, base.lng, x.la, x.ln); if (!best || d < best.d) best = { x, d }; }
   $('#tNear').hidden = true;
