@@ -4,10 +4,10 @@
 const LAT0 = -35, LAT1 = -22, LNG0 = 16, LNG1 = 33; // South Africa only
 const G = 0.0015;                                    // safety pins: grid size in degrees (~165 m), never a house
 const G_ROAD = 0.0005;                               // road hazards: ~55 m so a pothole or crash is on the right stretch of road
-const FINE = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'hazard'];
+const FINE = ['crash', 'speedtrap', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'hazard'];
 // How long a report stays on the map (hours), modelled on crowd-sourced traffic and safety apps: fast-moving things (traffic, crashes, stalled cars, animals) fade in hours;
 // crime and hazards last about a day; things that stay until fixed (potholes, roadworks) last a week. Each 'still there' extends it by half again, to at most double; three 'not there' votes hide it early.
-const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 4, gbv_response: 3, hazard: 24, outage: 12, roadblock: 6, stoning: 4, riot: 8, storm: 6, fire: 6, crash: 3, traffic: 1, pothole: 168, stalled: 2, animals: 2, flood: 24, roadworks: 168, lights_out: 12 };
+const TTL_H = { break_in: 24, hijacking: 12, robbery: 12, suspicious: 4, gbv_response: 3, hazard: 24, outage: 12, roadblock: 6, stoning: 4, riot: 8, storm: 6, fire: 6, crash: 3, traffic: 1, pothole: 168, stalled: 2, animals: 2, flood: 24, roadworks: 168, lights_out: 12, speedtrap: 3 };
 const TAGS = ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called', 'lane_blocked', 'all_lanes', 'shoulder'];
 const A = ['Swift', 'Brave', 'Calm', 'Bright', 'Quiet', 'Kind', 'Steady', 'Sharp', 'Gentle', 'Bold', 'Wise', 'Keen'];
 const B = ['Impala', 'Kudu', 'Eagle', 'Baobab', 'Springbok', 'Heron', 'Gecko', 'Protea', 'Ibis', 'Mongoose', 'Sable', 'Oryx'];
@@ -324,7 +324,7 @@ const hav = (a, b, c, d) => { const r = x => x * Math.PI / 180, k = Math.sin(r(c
 
 
 // Area risk: the last 30 days of reports counted in ~550 m cells, per kind of problem. 3+ reports shades a cell, 6+ shades it darker.
-const HS_GROUP = { crime: ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response'], accident: ['crash', 'stalled', 'traffic'], hazard: ['pothole', 'hazard', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'animals', 'riot', 'storm'], emergency: ['fire', 'outage'] };
+const HS_GROUP = { crime: ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response'], accident: ['crash', 'stalled', 'traffic', 'speedtrap'], hazard: ['pothole', 'hazard', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'animals', 'riot', 'storm'], emergency: ['fire', 'outage'] };
 async function hotspots(request, env, H) {
   const u = new URL(request.url), b = areaBox(u); if (!b) return H.fail('bad_area');
   const G = 0.005, sinceMs = Date.now() - 30 * 24 * HOUR, rows = [], cells = new Map(), of = {};

@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=224"></script>
-<link rel="stylesheet" href="ui.css?v=224">
+<script src="theme.js?v=225"></script>
+<link rel="stylesheet" href="ui.css?v=225">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=224"></script>
+<script src="i18n.js?v=225"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=224"></script>
+<script src="ui.js?v=225"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -299,16 +299,16 @@ const CATS = {
   break_in:['house','Break-in'], hijacking:['car','Hijacking'], robbery:['siren','Robbery'], suspicious:['eye','Suspicious activity'],
   gbv_response:['alert8','GBV: help needed'], hazard:['warn','Hazard'], outage:['zap','Power / water outage'], roadblock:['noentry','Road block'], stoning:['burst','Stones thrown / blockade'], riot:['alert8','Riot / unrest'], storm:['cloud','Storm / hail'], fire:['flame','Fire'],
   crash:['burst','Crash'], traffic:['car','Traffic'], pothole:['pothole','Pothole'], stalled:['wrench','Breakdown'], animals:['paw','Animals'],
-  flood:['drop','Flooding'], roadworks:['cone','Roadworks'], lights_out:['signal','Traffic lights out']
+  flood:['drop','Flooding'], roadworks:['cone','Roadworks'], lights_out:['signal','Traffic lights out'], speedtrap:['radar','Speed trap / camera']
 };
 const TAGS = { ongoing:'Happening now', armed:'Armed', injuries:'Injuries', vehicle:'Vehicle involved', multiple:'Several people', police_called:'Police called', lane_blocked:'Road blocked', all_lanes:'All lanes blocked', shoulder:'On the shoulder' };
-const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'riot', 'storm', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
+const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'speedtrap', 'roadblock', 'stoning', 'riot', 'storm', 'hazard'], ['lane_blocked', 'all_lanes', 'shoulder', 'injuries']],
   safe: ['Safety', ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'fire', 'outage'], ['ongoing', 'armed', 'injuries', 'vehicle', 'multiple', 'police_called']] };
 Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
 Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
 GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
-const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', stoning: '#E03C31', riot: '#B91C1C', storm: '#6366F1', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#92400E', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB' };
-const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', stoning: '🪨', riot: '📢', storm: '⛈️', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦' };
+const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', stoning: '#E03C31', riot: '#B91C1C', storm: '#6366F1', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#92400E', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB', speedtrap: '#F28C28' };
+const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', stoning: '🪨', riot: '📢', storm: '⛈️', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦', speedtrap: '📸' };
 const eimg = k => '<img src="vendor/emoji/' + (EMO[k] ? k : 'other') + '.svg" alt="" width="24" height="24" draggable="false">';
 const emo = (k, cls) => { const e = h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612') }); e.innerHTML = eimg(k); return e; };
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
@@ -1106,7 +1106,7 @@ function focusPin(p) { // ring the report and keep it in the strip of map above 
 function clearFocusPin() { if (focusMk) { focusMk.remove(); focusMk = null; } }
 $('#pinX').onclick = () => { pinBack = null; clearFocusPin(); closeSheets(); };
 $('#pinBk').onclick = () => { const f = pinBack; pinBack = null; clearFocusPin(); closeSheets(); if (f) f(); };
-const FINE_R = ['crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'hazard'];
+const FINE_R = ['crash', 'speedtrap', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'hazard'];
 function updateHome() {
   const base = anchor();
   const real = allPins().filter(p => (!p.sample || p.testData) && visible(p));
@@ -1218,13 +1218,14 @@ function jamCheck(p, hd, moving) {
 trStat().then(d => { if (d && d.on) { jamOn = true; setInterval(() => { loadJams(); }, 120000); setTimeout(loadJams, 4000); } }).catch(() => {});
 let lastHd = 0;
 function onFix(pos) {
+  MP.guard.feed(pos);
   const p = { lat: pos.coords.latitude, lng: pos.coords.longitude }, hd = pos.coords.heading, sp = pos.coords.speed;
   here = p; showHere(p, hd != null && !isNaN(hd) && sp > 1 ? hd : lastHd); if (hd != null && !isNaN(hd) && sp > 1) lastHd = hd;
   if (follow) map.setView([p.lat, p.lng], Math.min(map.getZoom(), 16), { animate: true });
   const moving = hd != null && !isNaN(hd) && sp > 3;
   if (Date.now() - jamT > 8000) { jamT = Date.now(); if (!jams.length) loadJams(); jamCheck(p, hd, moving); zoneCheck(p); }
   $('#spdN').textContent = sp != null && sp >= 0 ? Math.round(sp * 3.6) : '0';
-  if ($('#ask').hidden) { const a = pins.find(x => isRoad(x.category) && !x.mine && x.my_vote == null && !asked.has(x.id) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.12); if (a) askAbout(a); }
+  if ($('#ask').hidden && (!MP.guard.moving() || MP.guard.passenger())) { const a = pins.find(x => isRoad(x.category) && !x.mine && x.my_vote == null && !asked.has(x.id) && dist(p.lat, p.lng, x.lat, x.lng) <= 0.12); if (a) askAbout(a); }
   const onRoute = x => dest && segKm(x, p, dest) <= 0.5 && dist(p.lat, p.lng, x.lat, x.lng) <= 25;
   const atDest = x => dest && dist(dest.lat, dest.lng, x.lat, x.lng) <= 2 && dist(p.lat, p.lng, dest.lat, dest.lng) <= 5;
   if (headsUp()) allPins().filter(x => (!x.sample || x.testData) && !x.mine && visible(x) && !told.has(x.id) && (GROUPS.road[1].includes(x.category) || onRoute(x) || atDest(x))).forEach(x => {
@@ -1238,18 +1239,19 @@ function onFix(pos) {
   });
 }
 function driveOff() {
-  driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive'); $('#qbar').hidden = true; $('#ask').hidden = true;
+  MP.guard.start(); driving = false; $('#driveBtn').classList.remove('on'); document.body.classList.remove('drive'); $('#qbar').hidden = true; $('#ask').hidden = true;
   if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null;
   try { wake && wake.release(); } catch (_) {} wake = null;
 }
 function driveOn() {
   if (!navigator.geolocation) return toast('Your phone cannot share location.');
-  driving = true; follow = true; told.clear(); $('#driveBtn').classList.add('on'); document.body.classList.add('drive');
+  MP.guard.stop(); driving = true; follow = true; told.clear(); $('#driveBtn').classList.add('on'); document.body.classList.add('drive');
   watchId = navigator.geolocation.watchPosition(onFix, e => { window.__geoErr = e.code; if (e.code === 1) { toast('Location is off. Drive mode is off.'); driveOff(); } else toast('Waiting for GPS…'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 60000 });
   $('#spd').hidden = false; $('#qbar').hidden = false; renderQuick(); asked.clear(); keepAwake(); toast('Drive mode on. Report only as a passenger or when stopped.');
 }
 $('#driveBtn').onclick = () => { closeSheets(); driving ? (driveOff(), toast('Drive mode off.')) : driveOn(); };
 map.on('dragstart', () => { if (driving) follow = false; });
+MP.guard.start();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
 
 /* ---------- privacy zones (Strava style): saved on this phone only ---------- */
@@ -1292,13 +1294,13 @@ function renderQuick() {
   const q = $('#qbar'); q.replaceChildren();
   QUICK.forEach(k => q.append(h('button', { type: 'button', onclick: () => quick(k) }, emo(k, 'wem'), CATS[k][1])));
 }
-const quick = gate(async function (k) {
+const quick = gate(k => MP.guard.check(() => quickGo(k)));
+async function quickGo(k) {
   if (!here) return toast('Waiting for GPS…');
-  if (!quickOk) { if (!confirm('Only report as a passenger, or when you have stopped safely. Continue?')) return; quickOk = true; }
   const z = inZone(here.lat, here.lng), c = z ? blur(here.lat, here.lng) : here;
   try { const r = await api('POST', '/pins', { category: k, lat: c.lat, lng: c.lng, tags: [] }); toast(r.merged ? 'Already reported. Counted as a confirmation.' : 'Thanks. ' + CATS[k][1] + ' reported.' + (z ? ' Blurred (privacy zone).' : '')); showNew(r, k); load(); }
   catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not report.'); }
-});
+}
 const asked = new Set(); let askT = null;
 function askAbout(x) {
   asked.add(x.id); $('#askQ').replaceChildren(MP.el(CATS[x.category][0], 20), CATS[x.category][1] + ' still here?'); $('#ask').hidden = false;
@@ -1309,11 +1311,11 @@ function askAbout(x) {
 
 /* ---------- report flow: one tap on a big icon, detail is optional afterwards ---------- */
 const MAIN = ['suspicious', 'break_in', 'robbery', 'hijacking', 'crash', 'hazard', 'pothole', 'fire', 'outage', 'flood'];
-const MORE = ['riot', 'storm', 'stoning', 'traffic', 'gbv_response', 'roadblock', 'roadworks', 'lights_out', 'stalled', 'animals'];
+const MORE = ['speedtrap', 'riot', 'storm', 'stoning', 'traffic', 'gbv_response', 'roadblock', 'roadworks', 'lights_out', 'stalled', 'animals'];
 let elseMode = false, elseNote = '';
 const ELSE = [['🔫', 'Gunshots or loud bangs', 'suspicious'], ['🗑️', 'Illegal dumping', 'hazard'], ['🌳', 'Fallen tree or debris', 'hazard'], ['🚱', 'No water', 'outage'], ['🟤', 'Dirty or smelly water', 'outage'], ['💧', 'Burst pipe or water leak', 'outage'], ['🕳️', 'Sinkhole', 'hazard'], ['✊', 'Protest or unrest', 'riot'], ['🚗', 'Drunk or reckless driver', 'hazard'], ['🚦', 'Traffic lights out', 'lights_out'], ['🐕', 'Lost or found pet', 'animals'], ['🔧', 'Vandalism or cable theft', 'break_in'], ['⛽', 'Gas leak or smell', 'hazard'], ['✏️', 'Something different', 'hazard']];
 let cat = null, tagSel = new Set(), focus = null, pickMode = false, showMore = false, lastPin = null, afterT = null, pending = null;
-const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], suspicious: ['suspicious', 'break_in', 'robbery', 'hijacking', 'gbv_response'], accident: ['crash', 'stalled', 'traffic', 'hazard'], fire: ['fire'], weather: ['storm', 'flood', 'outage'], other: ['hazard', 'pothole', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'riot', 'animals'] };
+const FOCUS = { crime: ['break_in', 'hijacking', 'robbery', 'gbv_response'], suspicious: ['suspicious', 'break_in', 'robbery', 'hijacking', 'gbv_response'], accident: ['crash', 'stalled', 'traffic', 'speedtrap', 'hazard'], fire: ['fire'], weather: ['storm', 'flood', 'outage'], other: ['hazard', 'pothole', 'roadworks', 'lights_out', 'roadblock', 'stoning', 'riot', 'animals'] };
 function renderChips() {
   const c = $('#chips'); c.replaceChildren();
   if (elseMode) {
@@ -1362,7 +1364,7 @@ function openReport(f) {
 }
 function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#hs').hidden = false; $('#menuBtn').hidden = false; $('#locBtn').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 let postFocus = null;
-$('#fab').onclick = gate(() => { const f = postFocus; postFocus = null; openReport(f); });
+$('#fab').onclick = gate(() => MP.guard.check(() => { const f = postFocus; postFocus = null; openReport(f); }, { cancel: () => { postFocus = null; } }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeReport(); });
 let rqT = 0;
 $('#rq').oninput = () => {
@@ -1805,9 +1807,9 @@ async function loadComments(p, box) {
            : h('button', { type: 'button', class: 'cx', text: tr('Report'), onclick: async () => { try { await api('POST', '/comments/' + c.id + '/flag'); toast('Thanks. Reported.'); } catch (_) { requireJoin(); } } }))));
   if (!d.comments.length) box.append(h('p', { class: 'note', text: tr('No comments yet. Add what you saw, without names.') }));
   const inp = h('input', { type: 'text', maxlength: '200', placeholder: tr('Add a comment (no names)'), 'aria-label': tr('Comment') });
-  const send = h('button', { type: 'button', class: 'btn', text: tr('Send'), onclick: () => requireJoin(async () => {
+  const send = h('button', { type: 'button', class: 'btn', text: tr('Send'), onclick: () => requireJoin(() => MP.guard.check(async () => {
     const t = inp.value.trim(); if (t.length < 2) return; send.disabled = true;
-    try { await api('POST', '/pins/' + p.id + '/comments', { text: t }); loadComments(p, box); } catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not post your comment.'); send.disabled = false; } }) });
+    try { await api('POST', '/pins/' + p.id + '/comments', { text: t }); loadComments(p, box); } catch (e) { toast(e.code === 'rate_limited' ? 'Slow down a little.' : 'Could not post your comment.'); send.disabled = false; } })) });
   box.append(h('div', { class: 'cin' }, inp, send));
 }
 async function drawTrends(box) {

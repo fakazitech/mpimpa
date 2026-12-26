@@ -15,8 +15,8 @@
 <meta property="og:image" content="https://siza-app.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<script src="theme.js?v=224"></script>
-<link rel="stylesheet" href="ui.css?v=224">
+<script src="theme.js?v=225"></script>
+<link rel="stylesheet" href="ui.css?v=225">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -209,11 +209,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=224"></script>
+<script src="i18n.js?v=225"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=224"></script>
-<script src="ui.js?v=224"></script>
+<script src="testdata.js?v=225"></script>
+<script src="ui.js?v=225"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -347,6 +347,7 @@ function view(name) {
   if (name === 'check') { renderMine(); const l = mine(); if (l.length && !$('#codeIn').value && !activeCode) { $('#codeIn').value = l[0].c; loadTip(); } }
   setName();
   window.scrollTo(0, 0);
+  if (name === 'report' || name === 'incident') MP.guard.check(() => {}, { quiet: true, cancel: () => go('home') });
   if (name === 'home') { latestAlerts(); weatherCard(); heroMe(); }
 }
 function route() {
@@ -566,7 +567,7 @@ applyLang();
 addEventListener('hashchange', route);
 
 /* ---------- home: latest alerts near the last area you looked at ---------- */
-const AC = { riot: ['alert8', 'Riot / unrest', 1], storm: ['cloud', 'Storm / hail'], break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], stoning: ['burst', 'Stones thrown / blockade'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
+const AC = { speedtrap: ['radar', 'Speed trap / camera'], riot: ['alert8', 'Riot / unrest', 1], storm: ['cloud', 'Storm / hail'], break_in: ['house', 'Break-in', 1], hijacking: ['car', 'Hijacking', 1], robbery: ['siren', 'Robbery', 1], suspicious: ['eye', 'Suspicious activity'], gbv_response: ['alert8', 'Help needed nearby', 1], hazard: ['warn', 'Hazard'], outage: ['zap', 'Power or water outage'], roadblock: ['noentry', 'Road block'], stoning: ['burst', 'Stones thrown / blockade'], fire: ['flame', 'Fire', 1], crash: ['burst', 'Crash', 1], traffic: ['car', 'Heavy traffic'], pothole: ['pothole', 'Pothole'], stalled: ['wrench', 'Breakdown'], animals: ['paw', 'Animals on the road'], flood: ['drop', 'Flooding', 1], roadworks: ['cone', 'Roadworks'], lights_out: ['signal', 'Traffic lights out'] };
 const kmBetween = (a, b, c, d) => { const r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function alertRow(p, c, sample) {
@@ -633,7 +634,7 @@ function streetDraw() {
   $('#stN').parentNode.classList.toggle('z', n === 0);
   { const last = STP.pins.filter(p => Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 2).reduce((m, p) => Math.max(m, p.created_at), 0), mins = last ? Math.max(1, Math.round((now - last) / 60000)) : 0;
     window.__tcA = last ? (mins < 60 ? MPI.tr('Last report') + ' ' + mins + ' min' : mins < 1440 ? MPI.tr('Last report') + ' ' + Math.round(mins / 60) + ' h' : MPI.tr('All quiet')) : MPI.tr('All quiet');
-    const road = new Set(['traffic', 'crash', 'roadblock', 'roadworks', 'pothole', 'stalled', 'flood', 'hazard', 'riot', 'stoning']), rn = STP.pins.filter(p => road.has(p.category) && now - p.created_at <= 6 * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 5).length;
+    const road = new Set(['traffic', 'speedtrap', 'crash', 'roadblock', 'roadworks', 'pothole', 'stalled', 'flood', 'hazard', 'riot', 'stoning']), rn = STP.pins.filter(p => road.has(p.category) && now - p.created_at <= 6 * 3600000 && Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 111 * cs) <= 5).length;
     const tc = $('#tcT'); if (tc) tc.textContent = rn ? rn + ' ' + MPI.tr(rn === 1 ? 'road alert within 5 km' : 'road alerts within 5 km') : MPI.tr('Roads look clear'); }
   $('#stGo').href = '/map#street:' + STH; document.querySelectorAll('#stW button').forEach(b => b.classList.toggle('on', +b.dataset.h === STH)); bx.hidden = false;
 }

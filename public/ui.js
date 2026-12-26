@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.197', BUILD = '224', LEGAL = '2026-12-12';
+  VERSION = '0.18.198', BUILD = '225', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -35,6 +35,7 @@ window.MP = (() => {
     map: '<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    radar: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
     pothole: '<ellipse cx="12" cy="15" rx="8" ry="4"/><path d="M4 9h5M15 9h5M12 5v3"/>',
     paw: C(6.5, 10, 1.7) + C(10.5, 6, 1.7) + C(15.5, 6, 1.7) + C(19, 10, 1.7) + '<path d="M7.5 18c0-2.6 2-4.5 4.5-4.5s4.5 1.9 4.5 4.5c0 1.6-1.8 2-4.5 2s-4.5-.4-4.5-2z"/>',
     drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
@@ -164,5 +165,51 @@ window.MP = (() => {
     (root || document).querySelectorAll('[data-band]').forEach(e => { e.innerHTML = flag('0 30 100 40', 'xMinYMid slice'); });
     (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD + ' · © 2026 Spotta. All rights reserved.'; });
   }
-  return { VERSION, BUILD, LEGAL, ico, el, flag, logo, skyline, refOf, share, fill, mountChrome, setActive };
+
+  /* Driving guard: no reports from a moving vehicle. Speed comes from the phone's GPS while a page is open; nothing about it is stored or sent. */
+  const guard = (() => {
+    const TH = 20, STALE = 90000; let wid = null, last = null, kmh = 0, at = 0, fast = 0, slow = 0, mov = false, ov = null;
+    const rad = x => x * Math.PI / 180, dist = (a, b, c, d) => { const dl = rad(c - a), dg = rad(d - b), q = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dg / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(q)); };
+    const T = s => (window.MPI && MPI.tr) ? MPI.tr(s) : s;
+    function hide() { if (ov) { ov.remove(); ov = null; } }
+    function feed(pos) {
+      const c = pos.coords, now = pos.timestamp || Date.now(); let v = c.speed != null && c.speed >= 0 ? c.speed * 3.6 : null;
+      if (v == null && last && now - last.t >= 1500 && now - last.t <= 40000 && c.accuracy != null && c.accuracy <= 80) { const d = dist(last.la, last.ln, c.latitude, c.longitude); if (d > Math.max(c.accuracy, 15)) v = d / ((now - last.t) / 1000) * 3.6; else v = 0; }
+      if (!last || now - last.t >= 1500) last = { la: c.latitude, ln: c.longitude, t: now };
+      if (v == null || !isFinite(v)) return;
+      kmh = v; at = Date.now();
+      if (v >= TH) { fast++; slow = 0; } else if (v < 8) { slow++; fast = 0; }
+      if (fast >= 2 || v >= 40) mov = true; else if (slow >= 2) mov = false;
+      if (ov && !mov) hide();
+    }
+    function start() { if (wid != null || !navigator.geolocation || document.hidden) return; try { wid = navigator.geolocation.watchPosition(feed, () => {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); } catch (_) {} }
+    function stop() { if (wid != null) { try { navigator.geolocation.clearWatch(wid); } catch (_) {} wid = null; } }
+    let want = false; document.addEventListener('visibilitychange', () => { if (!want) return; document.hidden ? stop() : start(); });
+    const passenger = () => { try { return Date.now() < (+sessionStorage.getItem('mp_pass') || 0); } catch (_) { return false; } };
+    const moving = () => mov && Date.now() - at < STALE;
+    function show(ok, o) {
+      hide(); ov = document.createElement('div'); ov.className = 'dgo'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+      ov.innerHTML = '<div class="dgc"><img src="vendor/emoji/traffic.svg" alt="" width="64" height="64"><h2></h2><p></p><button type="button" class="dgp"></button><button type="button" class="dgs"></button></div>';
+      ov.querySelector('h2').textContent = T("Don't report while driving");
+      ov.querySelector('p').textContent = T('You seem to be moving at') + ' ' + Math.round(kmh) + ' km/h. ' + T('Pull over where it is safe, or ask a passenger to report. It can wait.');
+      const P = ov.querySelector('.dgp'), S = ov.querySelector('.dgs'); P.textContent = T("OK, I'll wait"); S.textContent = T("I'm a passenger");
+      P.onclick = () => { hide(); o.cancel && o.cancel(); };
+      S.onclick = () => { try { sessionStorage.setItem('mp_pass', String(Date.now() + 20 * 60000)); } catch (_) {} hide(); ok(); };
+      document.body.append(ov); P.focus();
+    }
+    function run(ok, o) {
+      want = true; start();
+      const go = () => (moving() && !passenger()) ? show(ok, o) : ok();
+      if (at && Date.now() - at < 20000) return go();
+      let n = 0; const iv = setInterval(() => { n++; if ((at && Date.now() - at < 20000) || n > 9) { clearInterval(iv); go(); } }, 200);
+    }
+    // o.quiet: never trigger a location prompt (used on the anonymous tip pages); the check only runs if location is already allowed
+    function check(ok, o) {
+      o = o || {};
+      if (!o.quiet || !navigator.permissions || !navigator.permissions.query) return run(ok, o);
+      navigator.permissions.query({ name: 'geolocation' }).then(r => r.state === 'granted' ? run(ok, o) : ok(), () => ok());
+    }
+    return { start() { want = true; start(); }, stop() { want = false; stop(); }, feed, check, moving, passenger, kmh: () => kmh };
+  })();
+  return { VERSION, BUILD, LEGAL, guard, ico, el, flag, logo, skyline, refOf, share, fill, mountChrome, setActive };
 })();
