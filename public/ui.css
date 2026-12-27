@@ -1801,3 +1801,6 @@ html[data-theme="light"] .logo .lm{box-shadow:0 0 0 1px #0A8A5522,0 2px 6px #0A8
 .hc .hcv button.shr{width:38px;padding:0;flex:none;font-size:16px;font-weight:700}
 
 .wxshare{margin:0 0 10px;width:100%}
+
+/* build 239: the z in the wordmark is half size */
+.wm .zz{font-style:normal;font-size:.5em;margin-left:.04em;letter-spacing:0}
