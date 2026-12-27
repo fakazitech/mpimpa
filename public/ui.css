@@ -2,7 +2,7 @@
 @font-face{font-family:Fredoka;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/fredoka-400.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/fredoka-500.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
-/* Spotta design system. Charcoal leads, white and mist carry the surfaces, silver draws the lines.
+/* Spottaz design system. Charcoal leads, white and mist carry the surfaces, silver draws the lines.
    South African green, gold, red and blue appear only as small details: the brand trim, nav indicators, pins. */
 :root{
   --ch:#30363B;--ch2:#3E464C;--wh:#fff;--mist:#E9ECEF;--silver:#AAB5BC;
@@ -1323,7 +1323,7 @@ html,body,button,a,input,select,.sheet,.dock,.tcard,.fab{touch-action:manipulati
 .two{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .two>input{min-width:0;max-width:100%;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
 .two>input::-webkit-date-and-time-value{text-align:center;min-height:1.4em}
-/* build 153: new Spotta mark (pin in radius ring) */
+/* build 153: new Spottaz mark (pin in radius ring) */
 .logo .mark.bare{width:34px;height:38px}
 .mark{border-radius:10px;padding:2px;box-sizing:border-box}
 /* build 154: calmer, stable and less flat */

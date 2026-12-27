@@ -1,4 +1,4 @@
-# Spotta Pulse (community feed) and Spotta Chat: assessment and plan
+# Spottaz Pulse (community feed) and Spottaz Chat: assessment and plan
 
 Status: proposal for review. No feed or chat code has been written.
 

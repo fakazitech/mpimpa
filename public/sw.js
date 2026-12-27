@@ -1,4 +1,4 @@
-const V = 'spotta-b230';
+const V = 'spotta-b231';
 const SHELL = ['./', '/map', '/settings', '/support', '/legal', 'i18n.js', 'theme.js', 'ui.js', 'towns.js', 'ui.css', 'testdata.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/emoji/speedtrap.svg', 'vendor/emoji/animals.svg', 'vendor/emoji/cam.svg', 'vendor/emoji/mic.svg', 'vendor/emoji/aud.svg', 'vendor/emoji/break_in.svg', 'vendor/emoji/crash.svg', 'vendor/emoji/fire.svg', 'vendor/emoji/flood.svg', 'vendor/emoji/gbv_response.svg', 'vendor/emoji/hazard.svg', 'vendor/emoji/hijacking.svg', 'vendor/emoji/lights_out.svg', 'vendor/emoji/other.svg', 'vendor/emoji/outage.svg', 'vendor/emoji/pothole.svg', 'vendor/emoji/roadblock.svg', 'vendor/emoji/roadworks.svg', 'vendor/emoji/robbery.svg', 'vendor/emoji/stalled.svg', 'vendor/emoji/stoning.svg', 'vendor/emoji/riot.svg', 'vendor/emoji/storm.svg', 'vendor/emoji/suspicious.svg', 'vendor/emoji/traffic.svg', 'fonts/fredoka-400.woff2', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/fredoka-700.woff2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -48,7 +48,7 @@ self.addEventListener('fetch', e => {
 // Background alerts (Web Push). The payload carries only a title and a short line, never a person or an exact spot.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.t || 'Spotta alert', { body: d.b || 'Tap to see it on the map.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'spotta-alert', renotify: true, data: { u: d.u || '/map' } }));
+  e.waitUntil(self.registration.showNotification(d.t || 'Spottaz alert', { body: d.b || 'Tap to see it on the map.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'spotta-alert', renotify: true, data: { u: d.u || '/map' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

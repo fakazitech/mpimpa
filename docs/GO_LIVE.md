@@ -1,6 +1,6 @@
-# Spotta go-live checklist
+# Spottaz go-live checklist
 
-Operator: Spotta, a sole proprietorship in South Africa (no company). Updated 12 December 2026.
+Operator: Spottaz, a sole proprietorship in South Africa (no company). Updated 12 December 2026.
 
 ## Ready
 - Web app (PWA) on Cloudflare Pages; push to `main` deploys.
@@ -8,14 +8,14 @@ Operator: Spotta, a sole proprietorship in South Africa (no company). Updated 12
 - Chat: report threads (comments on reports) and topic threads, flagging (3 flags hides), rate limits.
 - Surge alerts (5+ reports from 3+ people within 3 km in 3 hours), risk shading, official alerts hook.
 - Legal page: privacy (POPIA), rights, terms, community rules, law, copyright, donations, contact.
-- Donations by voluntary EFT only (Support Spotta page). No in-app payments.
+- Donations by voluntary EFT only (Support Spottaz page). No in-app payments.
 - LICENSE (all rights reserved). Footer notice on every page.
 
 ## You must do before launch
 1. **Contact email** for the Information Officer and takedown notices: put it in `public/legal.html` section 7 (marked "to be confirmed").
 2. **Information Regulator**: register the owner as Information Officer (free, online, inforegulator.org.za).
 3. **POPIA/ECTA review** of `legal.html` by a South African lawyer (about one hour; it is a draft).
-4. **Trading name**: confirm "Spotta" is free (CIPC name search; CIPC does not register sole-proprietor names, so check the trade marks register too). We use "Spotta" without the registered mark symbol.
+4. **Trading name**: confirm "Spottaz" is free (CIPC name search; CIPC does not register sole-proprietor names, so check the trade marks register too). We use "Spottaz" without the registered mark symbol.
 5. **Admin account**: create it with the setup token and store the token safely.
 6. **Real-phone checks** (cannot be tested in the cloud): background push, SOS call and SMS, start navigation, add to home screen on iPhone and Android.
 7. **Tiles**: the free OpenStreetMap tile server is for light use only. At launch set `TILE_URL` to a paid or self-hosted provider (MapTiler, Stadia, Protomaps).

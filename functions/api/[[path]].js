@@ -1,4 +1,4 @@
-// Spotta API (build 002): Cloudflare Pages Functions + D1 + R2.
+// Spottaz API (build 002): Cloudflare Pages Functions + D1 + R2.
 import { handleMap, handleMapAdmin } from '../_lib/map.js';
 import { logAct, safeDetail, opsRoutes, purgeLog } from '../_lib/ops.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
@@ -411,7 +411,7 @@ async function tile(request, env, layer, z, x, y) {
   const url = tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
   let r;
   try { r = await fetch(url, {
-    headers: { 'user-agent': 'Spotta/0.14 (+https://siza-app.pages.dev)', 'referer': 'https://siza-app.pages.dev/' },
+    headers: { 'user-agent': 'Spottaz/0.14 (+https://siza-app.pages.dev)', 'referer': 'https://siza-app.pages.dev/' },
     cf: { cacheEverything: true, cacheTtl: 604800 }
   }); } catch (e) { r = null; }
   if (!r || !r.ok) return new Response('tile unavailable', { status: 502, headers: { 'cache-control': 'no-store' } });
@@ -434,7 +434,7 @@ async function poi(request, env) {
   const bb = '(' + [s, w, n, e].map(v => v.toFixed(4)).join(',') + ')';
   const q = '[out:json][timeout:12];(' + [['amenity', POI_AM], ['shop', POI_SH], ['leisure', POI_LE], ['tourism', POI_TO]].map(([k, v]) => 'nwr["' + k + '"~"^(' + v + ')$"]' + bb + ';').join('') + ');out center 150;';
   let r;
-  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Spotta/0.14 (+https://siza-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
+  try { r = await fetch((env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter') + '?data=' + encodeURIComponent(q), { headers: { 'user-agent': 'Spottaz/0.14 (+https://siza-app.pages.dev)' }, cf: { cacheEverything: true, cacheTtl: 86400 } }); } catch (_) { r = null; }
   if (!r || !r.ok) return json({ error: 'upstream' }, 502);
   let d; try { d = await r.json(); } catch (_) { return json({ error: 'upstream' }, 502); }
   const out = [];
@@ -454,7 +454,7 @@ async function geo(request, env) {
   if (u.searchParams.has('lat')) { /* reverse: name a tapped spot. Rounded to 3 decimals (about 100 m) before it leaves us. */
     const la = Math.round(+u.searchParams.get('lat') * 1000) / 1000, ln = Math.round(+u.searchParams.get('lng') * 1000) / 1000;
     if (!isFinite(la) || !isFinite(ln) || la < -35.5 || la > -21 || ln < 16 || ln > 33.5) return json({ error: 'bad_query' }, 400);
-    let r; try { r = await fetch((env.NOMINATIM_REV_URL || 'https://nominatim.openstreetmap.org/reverse') + '?format=jsonv2&zoom=17&lat=' + la + '&lon=' + ln, { headers: { 'user-agent': 'Spotta/0.18 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }); } catch (_) { r = null; }
+    let r; try { r = await fetch((env.NOMINATIM_REV_URL || 'https://nominatim.openstreetmap.org/reverse') + '?format=jsonv2&zoom=17&lat=' + la + '&lon=' + ln, { headers: { 'user-agent': 'Spottaz/0.18 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }); } catch (_) { r = null; }
     let d = null; try { d = r && r.ok ? await r.json() : null; } catch (_) {}
     const a = (d && d.address) || {};
     const road = a.road || a.pedestrian || a.neighbourhood || '', sub = a.suburb || a.neighbourhood || a.city_district || a.town || a.village || a.city || '';
@@ -466,7 +466,7 @@ async function geo(request, env) {
   if (q.length < 3 || q.length > 80) return json({ error: 'bad_query' }, 400);
   const ab = { ave: 'avenue', rd: 'road', st: 'street', dr: 'drive', ln: 'lane', cres: 'crescent', cl: 'close', blvd: 'boulevard' }, q2 = q.replace(/\b(ave|rd|st|dr|ln|cres|cl|blvd)\b\.?/gi, m => ab[m.toLowerCase().replace('.', '')]);
   const vl = Math.round(+u.searchParams.get('vl') * 10) / 10, vg = Math.round(+u.searchParams.get('vg') * 10) / 10, vb = isFinite(vl) && isFinite(vg) && vl < -21 && vl > -35.5 && vg > 16 && vg < 33.5 ? '&viewbox=' + (vg - 0.4) + ',' + (vl + 0.4) + ',' + (vg + 0.4) + ',' + (vl - 0.4) : '';
-  const ask = async (qq, bound) => { try { const rr = await fetch((env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org/search') + '?format=jsonv2&limit=8&countrycodes=za' + vb + (bound && vb ? '&bounded=1' : '') + '&q=' + encodeURIComponent(qq), { headers: { 'user-agent': 'Spotta/0.13 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); if (!rr.ok) return null; const dd = await rr.json(); return Array.isArray(dd) ? dd : []; } catch (_) { return null; } };
+  const ask = async (qq, bound) => { try { const rr = await fetch((env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org/search') + '?format=jsonv2&limit=8&countrycodes=za' + vb + (bound && vb ? '&bounded=1' : '') + '&q=' + encodeURIComponent(qq), { headers: { 'user-agent': 'Spottaz/0.13 (+https://siza-app.pages.dev)', 'accept-language': 'en' }, signal: AbortSignal.timeout(8000) }); if (!rr.ok) return null; const dd = await rr.json(); return Array.isArray(dd) ? dd : []; } catch (_) { return null; } };
   let d = await ask(q2, true); if (d && !d.length) d = await ask(q2, false); if (d && !d.length && q2 !== q) d = await ask(q, false);
   if (d === null) return json({ error: 'upstream' }, 502);
   const out = d.map(x => ({ n: String(x.display_name || x.name || '').split(',').slice(0, 3).join(',').trim().slice(0, 90), la: +(+x.lat).toFixed(5), ln: +(+x.lon).toFixed(5) }))
@@ -480,7 +480,7 @@ async function weather(request, env) {
   if (!isFinite(lat) || !isFinite(lon) || lat < -35.5 || lat > -21 || lon < 16 || lon > 33.5) return json({ error: 'out_of_area' }, 400);
   const W = (env.WEATHER_URL || 'https://api.open-meteo.com/v1/forecast') + '?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=5&timezone=Africa%2FJohannesburg';
   const A = (env.AQI_URL || 'https://air-quality-api.open-meteo.com/v1/air-quality') + '?latitude=' + lat + '&longitude=' + lon + '&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,uv_index';
-  const get = async url => { try { const r = await fetch(url, { headers: { 'user-agent': 'Spotta/0.13 (+https://siza-app.pages.dev)' }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
+  const get = async url => { try { const r = await fetch(url, { headers: { 'user-agent': 'Spottaz/0.13 (+https://siza-app.pages.dev)' }, signal: AbortSignal.timeout(6000) }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
   const [w, a] = await Promise.all([get(W), get(A)]);
   if (!w || !w.current || !isFinite(w.current.temperature_2m)) return json({ error: 'upstream' }, 502);
   const aqi = a && a.current && isFinite(a.current.european_aqi) ? Math.round(a.current.european_aqi) : null;

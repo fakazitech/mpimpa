@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Spotta Screeners</title>
+<title>Spottaz Screeners</title>
 <style>
 :root{--bg:#10151c;--card:#18212c;--line:#2a3846;--tx:#eaf0f6;--mut:#93a4b5;--acc:#ffb81c;--grn:#00a05a;--red:#e5484d;--blu:#4c8dff}
 *{box-sizing:border-box}
@@ -66,7 +66,7 @@ dialog::backdrop{background:#000a}
 </head>
 <body>
 <div id="v-login" class="login" hidden>
-  <h2>Spotta screeners</h2>
+  <h2>Spottaz screeners</h2>
   <div id="loginForm">
     <label for="em">Email</label><input id="em" type="email" autocomplete="username">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
@@ -86,7 +86,7 @@ dialog::backdrop{background:#000a}
 
 <div id="v-app" hidden>
   <header>
-    <div class="brand">Spotta <span style="color:var(--mut);font-weight:500">screeners</span></div>
+    <div class="brand">Spottaz <span style="color:var(--mut);font-weight:500">screeners</span></div>
     <div class="row">
       <select id="flt" style="width:auto">
         <option value="open">Open (new, reviewing, need info)</option>
@@ -493,7 +493,7 @@ $('#repBtn').onclick = () => { dlgRep.showModal(); loadRep(); };
 $('#rp-d').onchange = loadRep; $('#rpX').onclick = () => dlgRep.close();
 $('#rpCsv').onclick = () => {
   if (!lastRep) return; const rows = [['date', 'map_reports', 'tips', 'new_members'], ...lastRep.series.map(x => [x.d, x.pins, x.tips, x.members])];
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'spotta-report-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'spottaz-report-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
 };
 
 let lgLast = null;
@@ -561,6 +561,6 @@ $('#demoOff').onclick = async () => {
 
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Spotta version 0.18.160, build 230</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Spottaz version 0.18.160, build 231</p>
 </body>
 </html>

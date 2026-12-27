@@ -1,6 +1,6 @@
-/* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
+/* Spottaz shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.203', BUILD = '230', LEGAL = '2026-12-12';
+  VERSION = '0.18.204', BUILD = '231', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -69,7 +69,7 @@ window.MP = (() => {
     '<path d="M0 0L38 50H100M0 100L38 50" stroke="#0A8A55" stroke-width="16" fill="none"/>' +
     '<path d="M0 14L31 50L0 86Z" fill="#FFB612"/><path d="M0 24L20 50L0 76Z" fill="#000"/></svg>';
 
-  // logo: a pin inside a four-colour radius ring (Spotta). Transparent, so it sits on white or on a white tile.
+  // logo: a pin inside a four-colour radius ring (Spottaz). Transparent, so it sits on white or on a white tile.
   const logo = () => '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="sg" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#3FD28F"/><stop offset=".45" stop-color="#0A8A55"/><stop offset="1" stop-color="#065A38"/></radialGradient><radialGradient id="sy" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#FFB612"/><stop offset="1" stop-color="#D98F00"/></radialGradient><filter id="ss" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".38"/></filter></defs><g filter="url(#ss)"><circle cx="21" cy="27" r="15" fill="url(#sg)"/><ellipse cx="15.5" cy="20.5" rx="5" ry="3.1" fill="#fff" opacity=".32" transform="rotate(-32 15.5 20.5)"/><circle cx="36" cy="11" r="5.5" fill="url(#sy)"/><ellipse cx="34.2" cy="9" rx="1.9" ry="1.2" fill="#fff" opacity=".5" transform="rotate(-32 34.2 9)"/></g></svg>';
   // Cape Town for the home hero: Devil's Peak, flat-topped Table Mountain with its cloud, Lion's Head and the city below
   const skyline = () => '<svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMax meet" width="100%" height="100%" aria-hidden="true">' +
@@ -113,9 +113,9 @@ window.MP = (() => {
         pg('feed', '/map#feed', 'chat', 'dChat', 'Chat') + pg('report', './#report', 'shield', 'dReport', 'Report') +
         `<button id="moreBtn" type="button" aria-label="Settings"><span>${ico('gear', 24)}</span><span>Settings</span></button></nav>` +
       '<div class="sheet" id="helpSheet" hidden><h3 data-i="helpTitle">Need help right now?</h3><div id="emerg"></div>' +
-        '<p class="note" data-i="helpNote">Spotta is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
+        '<p class="note" data-i="helpNote">Spottaz is not an emergency service and nobody watches it live. If someone is in danger, call.</p>' +
         '<button class="btn sec" id="helpClose" type="button" data-i="close">Close</button></div>' +
-      '<div class="sheet" id="moreSheet" hidden><a class="mhero" href="/map#me"><span class="mav" id="mAv">🦉</span><div class="mht"><b id="mName">Your Spotta</b><small id="mLvl">Neighbour</small><span class="mbw"><i id="mBar"></i></span><small class="mnx" id="mNx"></small></div><span class="mgo" aria-hidden="true">›</span></a><div class="mgrid">' +
+      '<div class="sheet" id="moreSheet" hidden><a class="mhero" href="/map#me"><span class="mav" id="mAv">🦉</span><div class="mht"><b id="mName">Your Spottaz</b><small id="mLvl">Neighbour</small><span class="mbw"><i id="mBar"></i></span><small class="mnx" id="mNx"></small></div><span class="mgo" aria-hidden="true">›</span></a><div class="mgrid">' +
         `<a class="mt help" href="./#support"><i>${ico('headset', 26)}</i><span>Get help<small>Hotlines and emergency numbers</small></span><b class="chv">${ico('chev', 18)}</b></a>` +
         `<a class="mt" href="/map#me:inbox"><i>${ico('bell', 26)}</i><span>Inbox</span><b class="mbadge" id="mUnread" hidden></b></a>` +
         `<a class="mt" href="/map#me"><i>${ico('user', 26)}</i><span>Profile</span></a>` +
@@ -143,7 +143,7 @@ window.MP = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     document.addEventListener('pointerdown', e => { const m = $('#moreSheet'), hp = $('#helpSheet'); if ((m.hidden && hp.hidden) || e.target.closest('.sheet,#moreBtn,#helpBtn,.dock')) return; shut(); }, true);
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Spotta', text: 'Spot the problem. Report it here.', url: location.origin + '/' });
+      const r = await share({ title: 'Spottaz', text: 'Spot the problem. Report it here.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     const th = () => { const m = window.MPTheme ? MPTheme.get() : 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === m)); };
@@ -163,7 +163,7 @@ window.MP = (() => {
     (root || document).querySelectorAll('[data-sky]').forEach(e => { e.innerHTML = skyline(); });
     (root || document).querySelectorAll('[data-swoosh]').forEach(e => { e.innerHTML = swoosh(); });
     (root || document).querySelectorAll('[data-band]').forEach(e => { e.innerHTML = flag('0 30 100 40', 'xMinYMid slice'); });
-    (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD + ' · © 2026 Spotta. All rights reserved.'; });
+    (root || document).querySelectorAll('[data-ver]').forEach(e => { e.textContent = 'Version ' + VERSION + ', build ' + BUILD + ' · © 2026 Spottaz. All rights reserved.'; });
   }
 
   /* Driving guard: no reports from a moving vehicle. Speed comes from the phone's GPS while a page is open; nothing about it is stored or sent. */
