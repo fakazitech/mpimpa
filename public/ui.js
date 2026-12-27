@@ -1,6 +1,6 @@
 /* Spottaz shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.209', BUILD = '235', LEGAL = '2026-12-12';
+  VERSION = '0.18.210', BUILD = '236', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -59,6 +59,8 @@ window.MP = (() => {
     cloud: '<path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'
   };
+  P.link = '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
+  P.more = '<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
   P.share = C(18, 5, 3) + C(6, 12, 3) + C(18, 19, 3) + '<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>';
   const ico = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
   const el = (n, s = 20, cls = '') => { const e = document.createElement('span'); if (cls) e.className = cls; e.innerHTML = ico(n, s); return e; };
@@ -85,12 +87,29 @@ window.MP = (() => {
   const swoosh = () => '';
   const refOf = (prefix, id) => prefix + '-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
   // share sheet on phones, copy link elsewhere
-  const share = async o => {
-    try {
-      if (navigator.share) { await navigator.share(o); return 'shared'; }
-      await navigator.clipboard.writeText(o.url); return 'copied';
-    } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : 'fail'; }
-  };
+  // share sheet: WhatsApp, Facebook, X, Telegram, copy link, and the phone's own share menu. Nothing is sent to us.
+  const share = o => new Promise(done => {
+    const msg = (o.text ? o.text + ' ' : '') + o.url, u = encodeURIComponent(o.url), t = encodeURIComponent(o.text || o.title || 'Spottaz');
+    const old = document.getElementById('shs'); if (old) old.remove();
+    const wrap = document.createElement('div'); wrap.id = 'shs'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Share');
+    const fin = r => { wrap.remove(); done(r); };
+    const open = href => { window.open(href, '_blank', 'noopener'); fin('shared'); };
+    const opts = [
+      ['WhatsApp', '#25D366', ico('chat', 26), () => open('https://wa.me/?text=' + encodeURIComponent(msg))],
+      ['Facebook', '#1877F2', '<b class="shl">f</b>', () => open('https://www.facebook.com/sharer/sharer.php?u=' + u + '&quote=' + t)],
+      ['X', '#111', '<b class="shl">X</b>', () => open('https://twitter.com/intent/tweet?text=' + t + '&url=' + u)],
+      ['Telegram', '#229ED9', ico('share', 24), () => open('https://t.me/share/url?url=' + u + '&text=' + t)],
+      ['Copy link', '#6b7a83', ico('link', 24), async () => { try { await navigator.clipboard.writeText(o.url); } catch (_) {} const l = wrap.querySelector('[data-k="Copy link"] span'); if (l) l.textContent = 'Copied'; setTimeout(() => fin('copied'), 700); }]
+    ];
+    if (navigator.share) opts.push(['More', '#30363B', ico('more', 24), async () => { try { await navigator.share(o); fin('shared'); } catch (e) { if (!e || e.name !== 'AbortError') fin('fail'); } }]);
+    const bd = document.createElement('div'); bd.className = 'shb'; bd.onclick = () => fin('cancel');
+    const p = document.createElement('div'); p.className = 'shp';
+    const h3 = document.createElement('h3'); h3.textContent = 'Share'; const sm = document.createElement('small'); sm.textContent = (o.text || o.title || '').slice(0, 90); p.append(h3, sm);
+    const g = document.createElement('div'); g.className = 'shg';
+    opts.forEach(([n, c, i, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = n; const ic = document.createElement('i'); ic.style.background = c; ic.innerHTML = i; const s = document.createElement('span'); s.textContent = n; b.append(ic, s); b.onclick = fn; g.append(b); });
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sec shx'; x.textContent = 'Close'; x.onclick = () => fin('cancel');
+    p.append(g, x); wrap.append(bd, p); document.body.append(wrap);
+  });
 
   // shared chrome: bottom bar on every page, Help and More sheets
   const $ = q => document.querySelector(q);
@@ -144,7 +163,7 @@ window.MP = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     document.addEventListener('pointerdown', e => { const m = $('#moreSheet'), hp = $('#helpSheet'); if ((m.hidden && hp.hidden) || e.target.closest('.sheet,#moreBtn,#helpBtn,.dock')) return; shut(); }, true);
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Spottaz', text: 'Spot the problem. Report it here.', url: location.origin + '/' });
+      const r = await share({ title: 'Spottaz', text: 'Your street, spotted. Live neighbourhood alerts, potholes and safer trips.', url: 'https://spottaz.com/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     const th = () => { const m = window.MPTheme ? MPTheme.get() : 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === m)); };

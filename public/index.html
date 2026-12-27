@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Spottaz">
-<script src="theme.js?v=235"></script>
-<link rel="stylesheet" href="ui.css?v=235">
+<script src="theme.js?v=236"></script>
+<link rel="stylesheet" href="ui.css?v=236">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -40,7 +40,7 @@
       <a class="hime" href="/map#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small><small id="hiSt" class="hist"></small></span></a>
       <a id="sgHome" class="sgh" href="/map#surge" hidden></a>
       <a id="wxwHome" class="sgh wxw" href="/map" hidden></a>
-      <h1 id="homeStat">See it? Spottaz it.</h1>
+      <h1 id="homeStat">Your street, spotted.</h1>
       <p id="homeAl" class="hal" role="link" tabindex="0"></p>
       <p id="homeLine" role="link" tabindex="0"></p>
       <a class="pill" href="#alerts" id="updates" role="button"><span data-ico="refresh" data-size="16"></span><span data-i="viewUpdates"></span></a>
@@ -213,11 +213,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=235"></script>
+<script src="i18n.js?v=236"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=235"></script>
-<script src="ui.js?v=235"></script>
+<script src="testdata.js?v=236"></script>
+<script src="ui.js?v=236"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -616,7 +616,9 @@ async function richAlerts(c, mode) { // same card as the community feed: what, w
     else row.append(bt('yes' + (p.my_vote === 'confirm' ? ' on' : ''), '\uD83D\uDC4D ' + MPI.tr('Still there') + ' ' + (p.confirms || 0), e => vote('confirm', e.currentTarget)), bt('no' + (p.my_vote === 'gone' ? ' on' : ''), '\uD83D\uDC4E ' + MPI.tr('Not there') + ' ' + (p.gone || 0), e => vote('gone', e.currentTarget)));
     const FL = on => on ? '\u2713 ' + MPI.tr('Following') : '+ ' + MPI.tr('Follow');
     const fb = bt('fol' + (fl()[p.id] ? ' on' : ''), FL(!!fl()[p.id]), () => { const f = fl(); if (f[p.id]) delete f[p.id]; else f[p.id] = { s: p.stage, c: p.comments }; try { localStorage.setItem('mp_follow', JSON.stringify(f)); } catch (_) {} fb.classList.toggle('on', !!f[p.id]); fb.textContent = FL(!!f[p.id]); });
-    row.append(fb); a.append(row);
+    row.append(fb);
+    row.append(bt('shr', '\u2197', async () => { const r = await MP.share({ title: 'Spottaz', text: label + ' reported in my area. See it on Spottaz:', url: 'https://spottaz.com/map#pin:' + p.id }); }));
+    a.append(row);
     fetch('/api/geo?lat=' + (Math.round(p.lat * 200) / 200).toFixed(3) + '&lng=' + (Math.round(p.lng * 200) / 200).toFixed(3), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(x => x.ok ? x.json() : null).then(d => { if (d && d.name) sm.textContent = d.name.split(',').pop().trim() + '  \u2022  ' + sm.textContent; }).catch(() => {});
     return a;
   });

@@ -13,8 +13,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=235"></script>
-<link rel="stylesheet" href="ui.css?v=235">
+<script src="theme.js?v=236"></script>
+<link rel="stylesheet" href="ui.css?v=236">
 </head>
 <body class="map">
 <div id="wrap">
@@ -288,9 +288,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=235"></script>
+<script src="i18n.js?v=236"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=235"></script>
+<script src="ui.js?v=236"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -582,9 +582,9 @@ function popup(p, label) {
   box.append(h('div', { class: 'm ref2', text: ref }));
   if (p.media && token) box.append(mediaBox(p));
   else if (p.media) box.append(h('div', { class: 'm', text: '📎 Has photos or a voice note. Join to view.' }));
-  const shareBtn = h('button', { text: 'Share thread', onclick: async () => {
-    const url = p.id && !p.sample ? location.origin + '/map.html#pin:' + p.id : location.origin + '/map.html#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
-    const r = await MP.share({ title: 'Spottaz thread', text: label + ' reported nearby (' + ref + '). Join the thread:', url });
+  const shareBtn = h('button', { text: '\u2197 ' + tr('Share'), onclick: async () => {
+    const url = p.id && !p.sample ? 'https://spottaz.com/map#pin:' + p.id : 'https://spottaz.com/map#' + p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',16';
+    const r = await MP.share({ title: 'Spottaz', text: label + ' reported in my area. See it on Spottaz:', url });
     if (r === 'copied') toast('Link copied.');
   } });
   const comBtn = h('button', { text: '💬 ' + tr('Comment'), onclick: () => { map.closePopup(); openPinSheet(p); setTimeout(() => { const i = document.querySelector('#pinCom input'); if (i) i.focus(); }, 300); } });
