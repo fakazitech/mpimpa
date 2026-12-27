@@ -201,4 +201,4 @@ Set the optional Pages secret `TILE_URL` to a provider template containing `{z}/
 
 ## Build 231: renamed to Spottaz
 - Display name is now Spottaz (spottaz.com). Internal ids are unchanged on purpose: Pages project `siza-app`, cache names `spotta-*`, partner header `x-spotta-signature`, Android/iOS bundle ids.
-- Custom domain spottaz.com: add `spottaz.com` and `www.spottaz.com` under Pages, siza-app, Custom domains.
+- Custom domain: spottaz.com is attached to the Pages project (www redirects to the apex via functions/_middleware.js).
