@@ -1,6 +1,6 @@
 /* Spotta shared UI: icons, brand mark, version. One place to bump the build. */
 window.MP = (() => {
-  VERSION = '0.18.202', BUILD = '229', LEGAL = '2026-12-12';
+  VERSION = '0.18.203', BUILD = '230', LEGAL = '2026-12-12';
   const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -143,7 +143,7 @@ window.MP = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     document.addEventListener('pointerdown', e => { const m = $('#moreSheet'), hp = $('#helpSheet'); if ((m.hidden && hp.hidden) || e.target.closest('.sheet,#moreBtn,#helpBtn,.dock')) return; shut(); }, true);
     $('#mShare').onclick = async () => {
-      const r = await share({ title: 'Spotta', text: 'Together for a safer, connected community.', url: location.origin + '/' });
+      const r = await share({ title: 'Spotta', text: 'Spot the problem. Report it here.', url: location.origin + '/' });
       if (r === 'copied') { const l = $('#mShareLbl'), was = l.textContent; l.textContent = 'Link copied'; setTimeout(() => { l.textContent = was; }, 1800); }
     };
     const th = () => { const m = window.MPTheme ? MPTheme.get() : 'auto'; document.querySelectorAll('#thSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === m)); };
