@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=226"></script>
-<link rel="stylesheet" href="ui.css?v=226">
+<script src="theme.js?v=227"></script>
+<link rel="stylesheet" href="ui.css?v=227">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=226"></script>
+<script src="i18n.js?v=227"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=226"></script>
+<script src="ui.js?v=227"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -312,9 +312,8 @@ const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspiciou
 const eimg = k => '<img src="vendor/emoji/' + (EMO[k] ? k : 'other') + '.svg" alt="" width="24" height="24" draggable="false">';
 const emo = (k, cls) => { const e = h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612') }); e.innerHTML = eimg(k); return e; };
 /* every pothole gets its own name, the same for everyone, worked out from its id */
-const PN_A = ['Big', 'Sir', 'Lady', 'Captain', 'Doctor', 'Little', 'Mighty', 'Grumpy', 'Sneaky', 'Deep', 'Wobbly', 'Chompy'];
-const PN_B = ['Bertha', 'Dips-a-Lot', 'Craterface', 'Gaping Gary', 'Tyre Muncher', 'Rim Bender', 'Bumpy Joe', 'Jaws', 'Sinkhole Sally', 'Axle Annie', 'Crater Kev', 'Hole Hogan'];
-function potName(id) { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return PN_A[x % 12] + ' ' + PN_B[(x >>> 5) % 12]; }
+const POTN = ['Mzansi Mouth', 'Jozi Jaws', 'Eish Hole', 'Bakkie Biter', 'Skrik Dip', 'Lekker Crater', 'Madala Mouth', 'Tyre Chomp', 'Kasi Crater', 'Aweh Abyss', 'Yoh Hole', 'Boet Bump', 'Sharp Sharp', 'Howzit Hole', 'Gogo\'s Gulp', 'Braai Pit', 'Biltong Bite', 'Vetkoek Void', 'Gatvol Gap', 'Tsotsi Trap', 'Robot Rattler', 'Taxi Tamer', 'Cape Crater', 'Durbs Dip', 'Pap Pit', 'Springbok Sink', 'Madiba Moat', 'Kudu Kicker', 'Mielie Muncher', 'Mampara Mouth', 'Spaza Sinker', 'Rand Eater', 'Kaalgat Crater', 'Bossie Bite', 'Potjie Pit', 'Rusk Ruin', 'Impala Ditch', 'Dwaal Dip', 'Smaak Sink', 'Sjoe Sinker', 'Vuvu Void', 'Bru Bump', 'Tjoef Trench', 'Naartjie Nip', 'Amper Abyss', 'Dop Drop', 'Rooibos Rut', 'Gwaai Gap'];
+function potName(id) { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return POTN[x % POTN.length]; }
 const plab = (p, label) => p && p.category === 'pothole' && p.id && !p.sample ? label + ': ' + potName(p.id) : label;
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
 const isRoad = k => GROUPS.road[1].includes(k);

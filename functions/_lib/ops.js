@@ -68,6 +68,9 @@ export async function blocked(request, env, path, m) {
 }
 
 /* ---------- reports (aggregates only) ---------- */
+// POPIA: totals only. A count under 3 is shown as "<3" so a single tip or report cannot point at a person.
+const sup = n => n > 0 && n < 3 ? '<3' : n;
+const supObj = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, sup(v)]));
 const one = async (env, sql, ...a) => { try { const r = await env.DB.prepare(sql).bind(...a).first(); return r ? Object.values(r)[0] || 0 : 0; } catch (_) { return 0; } };
 const all = async (env, sql, ...a) => { try { return (await env.DB.prepare(sql).bind(...a).all()).results || []; } catch (_) { return []; } };
 export async function report(env, days) {
@@ -95,7 +98,7 @@ export async function report(env, days) {
       total: await one(env, 'SELECT COUNT(*) FROM tips'), open: await one(env, "SELECT COUNT(*) FROM tips WHERE status IN ('new','screening','needs_info')"),
       new: await one(env, "SELECT COUNT(*) FROM tips WHERE status = 'new'"), day: await one(env, 'SELECT COUNT(*) FROM tips WHERE created_at >= ?', iso(d1)),
       week: await one(env, 'SELECT COUNT(*) FROM tips WHERE created_at >= ?', iso(d7)), oldestOpenHours: oldestH,
-      byStatus: await tipBy('status'), byCategory30: tipCat30
+      byStatus: supObj(await tipBy('status')), byCategory30: supObj(tipCat30)
     },
     map: {
       activePins: await one(env, "SELECT COUNT(*) FROM map_pins WHERE status = 'active' AND expires_at > ?", now),
@@ -109,10 +112,44 @@ export async function report(env, days) {
       chat24: await one(env, "SELECT COUNT(*) FROM map_chat WHERE ts >= ? AND status = 'ok'", d1),
       pushSubs: await one(env, 'SELECT COUNT(*) FROM push_subs'), alertsLive: await one(env, 'SELECT COUNT(*) FROM official_alerts WHERE removed = 0 AND expires_at > ?', now),
       sponsorsLive: await one(env, 'SELECT COUNT(*) FROM map_sponsors WHERE active = 1 AND ends > ?', now),
-      byCategory30: pinCat, topAreas: areas
+      byCategory30: pinCat.map(c => ({ k: c.k, n: sup(c.n) })), topAreas: areas.filter(a => a.n >= 3), suspects: (await suspects(env)).list.length
     },
     series, staffActions7: log7
   };
+}
+
+/* ---------- abuse watch: scores accounts on behaviour only (counts and timing), never on content or location ---------- */
+let rvReady = false;
+async function ensureRv(env) { if (rvReady) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS map_review (user_id TEXT PRIMARY KEY, state TEXT NOT NULL, ts INTEGER NOT NULL)').run(); rvReady = true; }
+const W = { burst: 2, teleport: 3, flagged_content: 3, repeat_text: 2, new_burst: 2, vote_stuffing: 2, mass_flagging: 2 };
+export const WHY = { burst: 'Many reports within an hour', teleport: 'Reports far apart within minutes', flagged_content: 'Most recent reports were flagged or removed', repeat_text: 'Same text posted again and again', new_burst: 'Brand new account, very busy', vote_stuffing: 'Unusually many votes in an hour', mass_flagging: 'Flags many reports in an hour' };
+export async function suspects(env) {
+  await ensureRv(env);
+  const now = Date.now(), h1 = now - 3600e3, d1 = now - DAY, d7 = now - 7 * DAY, acc = {};
+  const add = (id, k, n) => { if (!id) return; const a = acc[id] || (acc[id] = { why: {}, n: 0 }); a.why[k] = 1; a.n += n || 0; };
+  for (const r of await all(env, 'SELECT user_id, COUNT(*) n FROM map_pins WHERE created_at >= ? GROUP BY user_id HAVING n >= 12', h1)) add(r.user_id, 'burst', r.n);
+  for (const r of await all(env, 'SELECT DISTINCT a.user_id FROM map_pins a JOIN map_pins b ON a.user_id = b.user_id AND a.id < b.id AND ABS(a.created_at - b.created_at) < 900000 AND (ABS(a.lat - b.lat) > 0.5 OR ABS(a.lng - b.lng) > 0.5) WHERE a.created_at >= ?', d1)) add(r.user_id, 'teleport');
+  for (const r of await all(env, "SELECT user_id, COUNT(*) t, SUM(status IN ('removed','flagged','hidden')) b FROM map_pins WHERE created_at >= ? GROUP BY user_id HAVING b >= 3 AND b * 2 >= t", d7)) add(r.user_id, 'flagged_content', r.b);
+  for (const t of ['map_comments', 'map_chat']) for (const r of await all(env, 'SELECT user_id, COUNT(*) n FROM ' + t + ' WHERE ts >= ? GROUP BY user_id, text HAVING n >= 3', d1)) add(r.user_id, 'repeat_text', r.n);
+  for (const r of await all(env, 'SELECT user_id, COUNT(*) n FROM map_votes WHERE ts >= ? GROUP BY user_id HAVING n >= 35', h1)) add(r.user_id, 'vote_stuffing', r.n);
+  for (const r of await all(env, 'SELECT user_id, COUNT(*) n FROM map_flags WHERE ts >= ? GROUP BY user_id HAVING n >= 9', h1)) add(r.user_id, 'mass_flagging', r.n);
+  const yday = new Date(now - DAY).toISOString().slice(0, 10);
+  for (const r of await all(env, "SELECT u.id user_id, (SELECT COUNT(*) FROM map_pins WHERE user_id = u.id AND created_at >= ?1) + (SELECT COUNT(*) FROM map_votes WHERE user_id = u.id AND ts >= ?1) + (SELECT COUNT(*) FROM map_comments WHERE user_id = u.id AND ts >= ?1) n FROM map_users u WHERE u.created_day >= ?2 AND u.banned = 0 AND n >= 25", d1, yday)) add(r.user_id, 'new_burst', r.n);
+  const ids = Object.keys(acc), list = [];
+  if (ids.length) {
+    const ph = ids.map(() => '?').join(',');
+    const us = await all(env, 'SELECT id, pseudonym, created_day, banned FROM map_users WHERE id IN (' + ph + ')', ...ids);
+    const cl = new Set((await all(env, "SELECT user_id FROM map_review WHERE state = 'cleared' AND ts >= ? AND user_id IN (" + ph + ')', d7, ...ids)).map(r => r.user_id));
+    for (const u of us) {
+      if (u.banned || cl.has(u.id)) continue;
+      const a = acc[u.id], score = Object.keys(a.why).reduce((t, k) => t + W[k], 0);
+      list.push({ id: u.id, pseudonym: u.pseudonym, joined: u.created_day, score, level: score >= 5 ? 'high' : score >= 3 ? 'medium' : 'low', why: Object.keys(a.why).map(k => WHY[k]) });
+    }
+    list.sort((x, y) => y.score - x.score);
+  }
+  const td = new Date(now).toISOString().slice(0, 10), today = await one(env, 'SELECT COUNT(*) FROM map_users WHERE created_day = ?', td);
+  const avg = (await one(env, 'SELECT COUNT(*) FROM map_users WHERE created_day >= ? AND created_day < ?', new Date(now - 8 * DAY).toISOString().slice(0, 10), td)) / 7;
+  return { list: list.slice(0, 50), wave: today >= 20 && today >= 3 * Math.max(avg, 5) ? { today, avg: Math.round(avg) } : null };
 }
 
 /* ---------- routes (admin role only; the caller has verified the session) ---------- */
@@ -126,6 +163,13 @@ export async function opsRoutes(request, env, H, me, sub, method) {
     const { results } = await env.DB.prepare("SELECT id, ts, actor, action, target, detail FROM admin_log WHERE id < ? AND (action LIKE ? OR actor LIKE ? OR IFNULL(target,'') LIKE ? OR IFNULL(detail,'') LIKE ?) ORDER BY id DESC LIMIT 100")
       .bind(+u.searchParams.get('beforeId') || 9e15, like, like, like, like).all();
     return H.json({ log: results });
+  }
+  if (sub === '/suspects' && method === 'GET') return H.json(await suspects(env));
+  if ((x = sub.match(/^\/users\/([0-9a-f-]{36})\/clear$/)) && method === 'POST') {
+    await ensureRv(env);
+    await env.DB.prepare("INSERT INTO map_review (user_id, state, ts) VALUES (?, 'cleared', ?) ON CONFLICT(user_id) DO UPDATE SET state = 'cleared', ts = excluded.ts").bind(x[1], Date.now()).run();
+    await logAct(env, me.email, 'user.cleared', x[1]);
+    return H.json({ ok: true });
   }
   if (sub === '/ctl' && method === 'GET') { const c = await getCtl(env, true); return H.json({ ...c }); }
   if (sub === '/ctl' && method === 'POST') {

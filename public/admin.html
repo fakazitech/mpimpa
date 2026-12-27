@@ -101,6 +101,7 @@ dialog::backdrop{background:#000a}
       <button class="btn sec sm" id="repBtn" hidden>Reports</button>
       <button class="btn sec sm" id="logBtn" hidden>Activity log</button>
       <button class="btn sec sm" id="ctlBtn" hidden>Controls</button>
+      <button class="btn sec sm" id="abBtn" hidden>Abuse watch</button>
       <button class="btn sec sm" id="addScr" hidden>+ Screener</button>
       <button class="btn sec sm" id="purgeBtn" hidden>Clean up old data</button>
       <button class="btn sec sm" id="demoOn" hidden>Load demo data</button>
@@ -165,6 +166,7 @@ dialog::backdrop{background:#000a}
 <dialog id="dlgRep" class="wide">
   <h3 style="margin-top:0">Reports</h3>
   <div class="row" style="margin-bottom:6px"><select id="rp-d"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option></select><span style="color:var(--mut);font-size:12px">Totals only. No tip text, no member locations.</span></div>
+  <p style="color:var(--mut);font-size:12px;margin:0 0 6px">POPIA: counts under 3 show as "&lt;3" so no single person can be picked out. Areas are about 1 km squares and only shown with 3 or more reports. Staff access is recorded in the activity log, kept 6 months.</p>
   <div id="rp-b"></div>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="rpCsv">Download CSV</button><button class="btn sec" id="rpX">Close</button></div>
 </dialog>
@@ -174,6 +176,13 @@ dialog::backdrop{background:#000a}
   <input id="lg-q" placeholder="Search by person, action or record (e.g. ban, tip.view, name@email)" style="width:100%;margin-bottom:8px">
   <div id="lg-b"></div>
   <div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn sec" id="lgMore">Older</button><button class="btn sec" id="lgX">Close</button></div>
+</dialog>
+
+<dialog id="dlgAb" class="wide">
+  <h3 style="margin-top:0">Abuse watch</h3>
+  <p style="color:var(--mut);font-size:12px;margin:0 0 8px">Accounts are scored on behaviour only: counts and timing. Nothing here shows a member's location or what they wrote. Review before you ban. "Not abuse" hides an account for 7 days.</p>
+  <div id="ab-b"></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="abX">Close</button></div>
 </dialog>
 
 <dialog id="dlgCtl" class="wide">
@@ -236,7 +245,7 @@ async function boot() {
     const me = await api('GET', '/me');
     myRole = me.role;
     $('#v-login').hidden = true; $('#v-app').hidden = false;
-    $('#addScr').hidden = myRole !== 'admin'; ['repBtn', 'logBtn', 'ctlBtn'].forEach(i => $('#' + i).hidden = $('#addScr').hidden); $('#purgeBtn').hidden = $('#addScr').hidden; $('#demoOn').hidden = $('#addScr').hidden; $('#demoOff').hidden = $('#addScr').hidden;
+    $('#addScr').hidden = myRole !== 'admin'; ['repBtn', 'logBtn', 'ctlBtn', 'abBtn'].forEach(i => $('#' + i).hidden = $('#addScr').hidden); $('#purgeBtn').hidden = $('#addScr').hidden; $('#demoOn').hidden = $('#addScr').hidden; $('#demoOff').hidden = $('#addScr').hidden;
     loadList();
     clearInterval(timer);
     timer = setInterval(loadList, 60000);
@@ -476,7 +485,7 @@ async function loadRep() {
         h('h4', { text: 'Reports per day' }), bars, h('h4', { text: 'Tips per day' }), bars2,
         h('h4', { style: 'margin-top:10px', text: 'By category (30 days)' }), ...m.byCategory30.map(c => h('div', { class: 'kv' }, h('span', { text: c.k.replace(/_/g, ' ') }), h('b', { text: String(c.n) }))),
         h('h4', { style: 'margin-top:10px', text: 'Busiest areas (about 1 km squares, 30 days)' }), ...m.topAreas.map(a => h('div', { class: 'kv' }, h('span', { text: a.la + ', ' + a.ln }), h('b', { text: String(a.n) })))),
-      sec('Community', h('div', { class: 'tiles' }, tile(m.members, 'members'), tile(m.newMembers7, 'new, 7 days'), tile(m.banned, 'banned'), tile(m.comments7, 'comments 7 d'), tile(m.commentsFlagged, 'comments flagged', m.commentsFlagged ? 'warn' : ''), tile(m.chat24, 'chat 24 h'), tile(m.pushSubs, 'push devices'), tile(m.alertsLive, 'official alerts live'), tile(m.sponsorsLive, 'sponsors live'))),
+      sec('Community', h('div', { class: 'tiles' }, tile(m.members, 'members'), tile(m.newMembers7, 'new, 7 days'), tile(m.banned, 'banned'), tile(m.suspects, 'accounts to review', m.suspects ? 'warn' : ''), tile(m.comments7, 'comments 7 d'), tile(m.commentsFlagged, 'comments flagged', m.commentsFlagged ? 'warn' : ''), tile(m.chat24, 'chat 24 h'), tile(m.pushSubs, 'push devices'), tile(m.alertsLive, 'official alerts live'), tile(m.sponsorsLive, 'sponsors live'))),
       sec('Staff activity (7 days)', ...(r.staffActions7.length ? r.staffActions7.map(a => h('div', { class: 'kv' }, h('span', { text: a.action }), h('b', { text: String(a.n) }))) : [h('p', { style: 'color:var(--mut)', text: 'No staff actions yet.' })])));
   } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load the report.' })); }
 }
@@ -521,6 +530,17 @@ async function loadCtl() {
     $('#ct-u').oninput = () => { clearTimeout(lgT); lgT = setTimeout(ul, 300); }; ul();
   } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load controls.' })); }
 }
+async function loadAb() {
+  const box = $('#ab-b'); box.replaceChildren(h('p', { style: 'color:var(--mut)', text: 'Checking…' }));
+  try {
+    const { list, wave } = await api('GET', '/ops/suspects'); box.replaceChildren();
+    if (wave) box.append(h('div', { class: 'err', text: 'Sign-up wave: ' + wave.today + ' new members today against about ' + wave.avg + ' a day. This can be bots. Consider pausing new members under Controls.' }));
+    if (!list.length) box.append(h('p', { style: 'color:var(--mut)', text: 'No suspicious accounts right now.' }));
+    list.forEach(u => box.append(h('div', { class: 'box' }, h('div', { style: 'font-weight:700' }, u.pseudonym + ' ', h('span', { class: 'pill ' + (u.level === 'high' ? 'new' : u.level === 'medium' ? 'screening' : ''), text: u.level })), h('div', { style: 'color:var(--mut);font-size:12px', text: 'Joined ' + u.joined + ' · score ' + u.score }), ...u.why.map(w => h('div', { style: 'font-size:13px', text: '• ' + w })),
+      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn sec sm', text: 'Not abuse', onclick: async () => { await api('POST', '/ops/users/' + u.id + '/clear'); loadAb(); } }), h('button', { class: 'btn sm', style: 'background:var(--red)', text: 'Ban', onclick: async () => { if (confirm('Ban ' + u.pseudonym + '? Their pins and comments are removed.')) { await api('POST', '/map/users/' + u.id + '/ban'); loadAb(); } } })))));
+  } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load.' })); }
+}
+$('#abBtn').onclick = () => { $('#dlgAb').showModal(); loadAb(); }; $('#abX').onclick = () => $('#dlgAb').close();
 $('#ctlBtn').onclick = () => { dlgCtl.showModal(); loadCtl(); };
 $('#ctX').onclick = () => dlgCtl.close();
 
@@ -541,6 +561,6 @@ $('#demoOff').onclick = async () => {
 
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Spotta version 0.18.160, build 226</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Spotta version 0.18.160, build 227</p>
 </body>
 </html>
