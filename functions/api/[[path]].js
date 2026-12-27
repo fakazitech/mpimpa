@@ -1,5 +1,6 @@
 // Spotta API (build 002): Cloudflare Pages Functions + D1 + R2.
 import { handleMap, handleMapAdmin } from '../_lib/map.js';
+import { logAct, safeDetail, opsRoutes, purgeLog } from '../_lib/ops.js';
 // Privacy rule: this code never reads or stores the caller's IP, headers fingerprint or location.
 
 const CATS = ['drugs','trafficking','fake_docs','corrupt_police','corrupt_govt','building_hijack','extortion','land_grab','violent_crime','gbv_sexual','child_protection','cover_up','illegal_trading','other'];
@@ -187,7 +188,8 @@ async function purge(env) {
     env.DB.prepare('DELETE FROM map_flags WHERE pin_id IN (SELECT id FROM map_pins WHERE expires_at < ?)').bind(pinCut),
     env.DB.prepare('DELETE FROM map_pins WHERE expires_at < ?').bind(pinCut)
   ]);
-  return { tips: results.length, pins: n ? n.n : 0 };
+  const lg = await purgeLog(env);
+  return { tips: results.length, pins: n ? n.n : 0, log: lg };
 }
 const refOf = id => 'INC-' + id.replace(/-/g, '').slice(0, 6).toUpperCase();
 async function findByCode(env, code) {
@@ -253,16 +255,18 @@ async function login(request, env) {
   const u = await env.DB.prepare('SELECT * FROM screeners WHERE email = ?').bind(b.email.toLowerCase()).first();
   const salt = u ? u.salt : b64u(new Uint8Array(16));
   const hash = await pbkdf2(b.password, salt); // always hash, so timing doesn't reveal if the email exists
-  if (u && u.locked_until > Date.now()) return fail('locked', 429);
+  if (u && u.locked_until > Date.now()) { await logAct(env, u.email, 'login.locked'); return fail('locked', 429); }
   if (!u || !timingEq(hash, u.pw_hash)) {
     if (u) {
       const failed = u.failed + 1;
       await env.DB.prepare('UPDATE screeners SET failed = ?, locked_until = ? WHERE id = ?')
         .bind(failed >= 5 ? 0 : failed, failed >= 5 ? Date.now() + 15 * 60000 : 0, u.id).run();
     }
+    await logAct(env, u ? u.email : 'unknown', 'login.fail');
     return fail('invalid_login', 401);
   }
   await env.DB.prepare('UPDATE screeners SET failed = 0, locked_until = 0 WHERE id = ?').bind(u.id).run();
+  await logAct(env, u.email, 'login');
   return json({ email: u.email, role: u.role }, 200, { 'set-cookie': cookie(await makeSession(env, u), SESSION_MS / 1000) });
 }
 async function setup(request, env) {
@@ -277,6 +281,18 @@ async function setup(request, env) {
 
 /* ---------- screener endpoints ---------- */
 async function admin(request, env, sub, method) {
+  // Audit trail: every staff change is recorded (who, what, which record). Content such as tip text or passwords is never logged.
+  const mut = method !== 'GET' && !['/login', '/setup', '/logout'].includes(sub) && !sub.startsWith('/ops/');
+  let body = null, who = null;
+  if (mut) { try { body = await request.clone().json(); } catch (_) {} who = await readSession(request, env); }
+  const res = await adminInner(request, env, sub, method);
+  if (mut && who && res.ok) {
+    const id = (sub.match(/[0-9a-f]{8}-[0-9a-f-]{27}/) || [])[0];
+    await logAct(env, who.email, method + ' ' + sub.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id'), id, safeDetail(body));
+  }
+  return res;
+}
+async function adminInner(request, env, sub, method) {
   if (method !== 'GET' && request.headers.get('x-mp') !== '1') return fail('forbidden', 403);
   if (sub === '/login' && method === 'POST') return login(request, env);
   if (sub === '/setup' && method === 'POST') return setup(request, env);
@@ -288,6 +304,10 @@ async function admin(request, env, sub, method) {
 
   if (sub === '/logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   if (sub === '/me' && method === 'GET') return json({ email: me.email, role: me.role });
+  if (sub.startsWith('/ops/')) {
+    if (me.role !== 'admin') return fail('forbidden', 403);
+    return (await opsRoutes(request, env, H, me, sub.slice(4), method)) || fail('not_found', 404);
+  }
   if (sub.startsWith('/map/')) return handleMapAdmin(request, env, sub.slice(4), method, H);
 
   if (sub === '/tips' && method === 'GET') {
@@ -316,6 +336,7 @@ async function admin(request, env, sub, method) {
     if (method === 'GET') {
       const t = await env.DB.prepare('SELECT * FROM tips WHERE id = ?').bind(m[1]).first();
       if (!t) return fail('not_found', 404);
+      await logAct(env, me.email, 'tip.view', m[1]);
       const { results } = await env.DB.prepare('SELECT id, from_reporter, body, created_at FROM tip_messages WHERE tip_id = ? ORDER BY id').bind(m[1]).all();
       t.evidence = JSON.parse(t.evidence || '[]');
       delete t.code_hash;

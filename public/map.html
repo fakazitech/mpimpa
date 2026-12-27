@@ -12,8 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <script>try{if(/source=pwa/.test(location.search)&&!location.hash&&!sessionStorage.getItem("mp_boot")&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("index.html#home")}catch(_){}</script>
-<script src="theme.js?v=225"></script>
-<link rel="stylesheet" href="ui.css?v=225">
+<script src="theme.js?v=226"></script>
+<link rel="stylesheet" href="ui.css?v=226">
 </head>
 <body class="map">
 <div id="wrap">
@@ -287,9 +287,9 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="i18n.js?v=225"></script>
+<script src="i18n.js?v=226"></script>
 <script src="towns.js"></script>
-<script src="ui.js?v=225"></script>
+<script src="ui.js?v=226"></script>
 <script>MP.mountChrome({ page: 'map', lang: true });
 var lg = document.querySelector('#lang'); if (lg) lg.value = MPI.lang;
 document.addEventListener('mp:lang', () => location.reload());</script>
@@ -307,10 +307,15 @@ const GROUPS = { road: ['On the road', ['crash', 'traffic', 'pothole', 'stalled'
 Object.values(CATS).forEach(v => { v[1] = tr(v[1]); });
 Object.keys(TAGS).forEach(k => { TAGS[k] = tr(TAGS[k]); });
 GROUPS.road[0] = tr(GROUPS.road[0]); GROUPS.safe[0] = tr(GROUPS.safe[0]);
-const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', stoning: '#E03C31', riot: '#B91C1C', storm: '#6366F1', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#92400E', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB', speedtrap: '#F28C28' };
+const CATC = { break_in: '#E03C31', hijacking: '#E03C31', robbery: '#E03C31', suspicious: '#8B5CF6', gbv_response: '#2F54EB', hazard: '#F97316', outage: '#2F54EB', roadblock: '#00A86B', stoning: '#E03C31', riot: '#B91C1C', storm: '#6366F1', fire: '#E03C31', crash: '#E03C31', traffic: '#0EA5B7', pothole: '#0891B2', stalled: '#2F54EB', animals: '#00A86B', flood: '#2F54EB', roadworks: '#DB2777', lights_out: '#2F54EB', speedtrap: '#F28C28' };
 const EMO = { break_in: '🏚️', hijacking: '🚗', robbery: '🚨', suspicious: '👀', gbv_response: '🆘', hazard: '⚠️', outage: '⚡', roadblock: '⛔', stoning: '🪨', riot: '📢', storm: '⛈️', fire: '🔥', crash: '💥', traffic: '🚘', pothole: '🕳️', stalled: '🔧', animals: '🐄', flood: '🌊', roadworks: '🚧', lights_out: '🚦', speedtrap: '📸' };
 const eimg = k => '<img src="vendor/emoji/' + (EMO[k] ? k : 'other') + '.svg" alt="" width="24" height="24" draggable="false">';
 const emo = (k, cls) => { const e = h('span', { class: cls || 'wem', style: '--c:' + (CATC[k] || '#FFB612') }); e.innerHTML = eimg(k); return e; };
+/* every pothole gets its own name, the same for everyone, worked out from its id */
+const PN_A = ['Big', 'Sir', 'Lady', 'Captain', 'Doctor', 'Little', 'Mighty', 'Grumpy', 'Sneaky', 'Deep', 'Wobbly', 'Chompy'];
+const PN_B = ['Bertha', 'Dips-a-Lot', 'Craterface', 'Gaping Gary', 'Tyre Muncher', 'Rim Bender', 'Bumpy Joe', 'Jaws', 'Sinkhole Sally', 'Axle Annie', 'Crater Kev', 'Hole Hogan'];
+function potName(id) { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return PN_A[x % 12] + ' ' + PN_B[(x >>> 5) % 12]; }
+const plab = (p, label) => p && p.category === 'pothole' && p.id && !p.sample ? label + ': ' + potName(p.id) : label;
 const DARKPIN = ['suspicious', 'hazard', 'traffic', 'pothole', 'roadworks'];
 const isRoad = k => GROUPS.road[1].includes(k);
 const URGENT = ['break_in', 'hijacking', 'robbery', 'gbv_response', 'fire'];
@@ -334,7 +339,8 @@ function ago(ms) {
   return hrs < 24 ? hrs + ' h ago' : Math.round(hrs / 24) + ' d ago';
 }
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = tr(msg); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
+let pausedAt = 0;
+function toast(msg) { if (Date.now() - pausedAt < 1500 && /^Could not/.test(msg)) return; const t = $('#toast'); t.textContent = tr(msg); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
 function showErr(id, msg) { const e = $(id); e.textContent = tr(msg || ''); e.hidden = !msg; }
 $('#emerg').append(h('span', { text: 'In danger? Call' }),
   ...[['112', '112'], ['Ambulance 10177', '10177'], ['SAPS 10111', '10111'], ['GBV 0800 428 428', '0800428428'], ['Childline 0800 055 555', '0800055555']].map(([l, n]) => h('a', { href: 'tel:' + n, text: l })));
@@ -436,7 +442,7 @@ async function api0(method, path, body) {
   });
   let d = null; try { d = await r.json(); } catch (_) {}
   if (r.status === 401 && path !== '/join') { token = null; store.set('mp_token', ''); requireJoin(); }
-  if (!r.ok) { const e = new Error((d && d.error) || 'http_' + r.status); e.code = e.message; throw e; }
+  if (!r.ok) { const e = new Error((d && d.error) || 'http_' + r.status); e.code = e.message; if (r.status === 423) { pausedAt = Date.now(); toast(e.code === 'category_off' ? 'That report type is switched off for now.' : 'This is paused for a moment. Please try again later.'); } throw e; }
   return d;
 }
 async function pow(ts) {
@@ -504,7 +510,7 @@ function roadLine(p, spot, col, lyr) {
   fetch('/api/map/roadseg?lat=' + p.lat.toFixed(4) + '&lng=' + p.lng.toFixed(4), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(d => { RSEG[k] = d && d.line; put(RSEG[k]); }).catch(() => {});
 }
 function addPinMarker(p, lyr) {
-  const [em, label] = CATS[p.category] || ['help', p.category];
+  const [em, label0] = CATS[p.category] || ['help', p.category], label = plab(p, label0);
   const icon = L.divIcon({ className: '', iconSize: [46, 46], iconAnchor: [23, 23], html: '<div class="wpin' + (p.confirmed ? ' conf' : '') + (p.mine ? ' mine' : '') + (p.sample ? ' sample' : '') + '" style="--c:' + (CATC[p.category] || '#FFB612') + ';--d:' + ((parseInt(String(p.id).replace(/\W/g, '').slice(0, 4), 16) || 0) % 3000 / 1000).toFixed(2) + 's"><span>' + eimg(p.category) + '</span></div>' });
 L.marker([p.lat, p.lng], { icon, zIndexOffset: 500 }).addTo(lyr).on('click', () => openPinSheet(p, null));
 }
@@ -1073,7 +1079,7 @@ function renderRecent() {
 }
 const agoTxt = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function alertRow(p, base, sample) {
-  const [ic, label] = CATS[p.category] || ['alert8', 'Alert'], hot = HOTK.includes(p.category);
+  const [ic, label0] = CATS[p.category] || ['alert8', 'Alert'], label = plab(p, label0), hot = HOTK.includes(p.category);
   const row = h('button', { class: 'al' + (hot ? ' hot' : ''), type: 'button', onclick: () => showAlertAt(p) },
     emo(p.category, 'ai wai'),
     h('span', {}, h('b', { text: label }, sample ? h('span', { class: 'smp', text: demoOn() ? 'Test' : 'Sample' }) : ''), h('small', { text: dist(base.lat, base.lng, p.lat, p.lng).toFixed(1) + ' km  •  ' + agoTxt(p.created_at) })));
@@ -1089,7 +1095,7 @@ function showAlertAt(p, back) {
 let pinBack = null;
 function openPinSheet(p, back) {
   if (back !== undefined) pinBack = back; $('#pinBk').hidden = !pinBack; // full detail: what, when, how many agree, vote true / not true, comments
-  const label = (CATS[p.category] || ['help', 'Alert'])[1];
+  const label = plab(p, (CATS[p.category] || ['help', 'Alert'])[1]);
   $('#pinBody').replaceChildren(popup(p, label));
   const cm = $('#pinCom'); cm.replaceChildren();
   if (p.sample) { $('.pch').hidden = true; } else { $('.pch').hidden = false; loadComments(p, cm); }
@@ -1252,6 +1258,12 @@ function driveOn() {
 $('#driveBtn').onclick = () => { closeSheets(); driving ? (driveOff(), toast('Drive mode off.')) : driveOn(); };
 map.on('dragstart', () => { if (driving) follow = false; });
 MP.guard.start();
+/* admin notice and pauses (public, no personal data) */
+let CTL = {};
+fetch('/api/map/ctl', { credentials: 'omit' }).then(r => r.ok ? r.json() : {}).then(c => {
+  CTL = c || {};
+  if (c && c.notice) { const b = document.createElement('div'); b.id = 'ctlBar'; b.textContent = c.notice; b.setAttribute('role', 'status'); document.body.append(b); b.onclick = () => b.remove(); }
+}).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
 
 /* ---------- privacy zones (Strava style): saved on this phone only ---------- */
@@ -1364,7 +1376,7 @@ function openReport(f) {
 }
 function closeReport() { if (rec) rec.stop(); $('#tools').hidden = false; $('#hs').hidden = false; $('#menuBtn').hidden = false; $('#locBtn').hidden = false; $('#sheet').hidden = true; $('#danger').hidden = true; $('#cross').style.display = 'none'; $('#fab').hidden = false; }
 let postFocus = null;
-$('#fab').onclick = gate(() => MP.guard.check(() => { const f = postFocus; postFocus = null; openReport(f); }, { cancel: () => { postFocus = null; } }));
+$('#fab').onclick = gate(() => CTL.pins === false ? toast('Reporting is paused for a moment. Please try again later.') : MP.guard.check(() => { const f = postFocus; postFocus = null; openReport(f); }, { cancel: () => { postFocus = null; } }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeReport(); });
 let rqT = 0;
 $('#rq').oninput = () => {
@@ -1774,7 +1786,7 @@ setInterval(() => { if (!$('#feedSheet').hidden && !document.hidden && fdTab !==
   b.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 80) { toast(tr('Refreshing…')); renderFeed(); } y0 = null; }, { passive: true });
 })();
 function feedCard(p) {
-  const base = anchor(), lab = (CATS[p.category] || [0, 'Alert'])[1], net = p.confirms;
+  const base = anchor(), lab = plab(p, (CATS[p.category] || [0, 'Alert'])[1]), net = p.confirms;
   const card = h('div', { class: 'fcard', style: '--c:' + (CATC[p.category] || '#FFB612') });
   const cm = h('div', { class: 'fcom', hidden: true });
   const dkm = dist(base.lat, base.lng, p.lat, p.lng);

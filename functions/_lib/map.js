@@ -298,6 +298,7 @@ async function flagPin(env, H, me, id) {
 }
 
 import { pushRoutes, notifyPin, notifyArea, countNear } from './push.js';
+import { getCtl, publicCtl, blocked } from './ops.js';
 import { credRoutes, notify } from './cred.js';
 import { chatRoutes, chatAdmin } from './chat.js';
 import { sponsorRoutes, sponsorAdmin } from './sponsors.js';
@@ -649,6 +650,8 @@ async function routeCheck(request, env, wu) {
 
 export async function handleMap(request, env, path, H, wu) {
   const m = request.method;
+  if (path === '/ctl' && m === 'GET') return new Response(JSON.stringify(publicCtl(await getCtl(env))), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=30' } });
+  { const bl = await blocked(request, env, path, m); if (bl) return H.fail(bl, 423); }
   if (path === '/join' && m === 'POST') return join(request, env, H);
   const me = await authUser(request, env, H);
   // Reading the map needs no account: guests see the same coarse pins, just without "mine" or their votes.

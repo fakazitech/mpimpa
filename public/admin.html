@@ -48,6 +48,18 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .big{font:700 26px ui-monospace,Menlo,Consolas,monospace;text-align:center;border:2px dashed var(--acc);border-radius:10px;padding:14px;margin:10px 0;user-select:all}
 .lnk{background:none;border:0;color:var(--blu);padding:8px 0;cursor:pointer;text-decoration:underline}
 dialog{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;max-width:520px;width:92vw}
+dialog.wide{max-width:760px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tile b{display:block;font-size:22px}.tile span{color:var(--mut);font-size:12px}
+.tile.warn b{color:#ffb612}.tile.bad b{color:#ff6b61}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0 2px}
+.bars i{flex:1;background:var(--grn);border-radius:2px 2px 0 0;min-height:2px}.bars i.t{background:var(--blu)}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}
+.lg{border-bottom:1px solid var(--line);padding:6px 0;font-size:13px}.lg small{color:var(--mut)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw small{display:block;color:var(--mut)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cats label{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px}
 dialog::backdrop{background:#000a}
 [hidden]{display:none!important}
 </style>
@@ -86,6 +98,9 @@ dialog::backdrop{background:#000a}
       <button class="btn sm" id="newTip">+ Helpline tip</button>
       <button class="btn sec sm" id="modBtn">Map moderation</button>
       <button class="btn sec sm" id="alBtn">Official alerts</button>
+      <button class="btn sec sm" id="repBtn" hidden>Reports</button>
+      <button class="btn sec sm" id="logBtn" hidden>Activity log</button>
+      <button class="btn sec sm" id="ctlBtn" hidden>Controls</button>
       <button class="btn sec sm" id="addScr" hidden>+ Screener</button>
       <button class="btn sec sm" id="purgeBtn" hidden>Clean up old data</button>
       <button class="btn sec sm" id="demoOn" hidden>Load demo data</button>
@@ -147,6 +162,26 @@ dialog::backdrop{background:#000a}
   <div id="al-list" style="margin-top:12px"></div>
 </dialog>
 
+<dialog id="dlgRep" class="wide">
+  <h3 style="margin-top:0">Reports</h3>
+  <div class="row" style="margin-bottom:6px"><select id="rp-d"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option></select><span style="color:var(--mut);font-size:12px">Totals only. No tip text, no member locations.</span></div>
+  <div id="rp-b"></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="rpCsv">Download CSV</button><button class="btn sec" id="rpX">Close</button></div>
+</dialog>
+
+<dialog id="dlgLog" class="wide">
+  <h3 style="margin-top:0">Activity log</h3>
+  <input id="lg-q" placeholder="Search by person, action or record (e.g. ban, tip.view, name@email)" style="width:100%;margin-bottom:8px">
+  <div id="lg-b"></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn sec" id="lgMore">Older</button><button class="btn sec" id="lgX">Close</button></div>
+</dialog>
+
+<dialog id="dlgCtl" class="wide">
+  <h3 style="margin-top:0">Controls</h3>
+  <div id="ct-b"></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn sec" id="ctX">Close</button></div>
+</dialog>
+
 <dialog id="dlg3">
   <h3 style="margin-top:0">Map moderation</h3>
   <select id="m-st" style="margin-bottom:8px"><option value="flagged">Flagged by users</option><option value="hidden">Hidden by votes</option><option value="active">Active</option><option value="removed">Removed</option><option value="partners">Partners (forwarding)</option><option value="sponsors">Sponsors (Chat notices)</option><option value="comments">Feed: reported comments</option></select>
@@ -201,7 +236,7 @@ async function boot() {
     const me = await api('GET', '/me');
     myRole = me.role;
     $('#v-login').hidden = true; $('#v-app').hidden = false;
-    $('#addScr').hidden = myRole !== 'admin'; $('#purgeBtn').hidden = $('#addScr').hidden; $('#demoOn').hidden = $('#addScr').hidden; $('#demoOff').hidden = $('#addScr').hidden;
+    $('#addScr').hidden = myRole !== 'admin'; ['repBtn', 'logBtn', 'ctlBtn'].forEach(i => $('#' + i).hidden = $('#addScr').hidden); $('#purgeBtn').hidden = $('#addScr').hidden; $('#demoOn').hidden = $('#addScr').hidden; $('#demoOff').hidden = $('#addScr').hidden;
     loadList();
     clearInterval(timer);
     timer = setInterval(loadList, 60000);
@@ -422,8 +457,75 @@ $('#modBtn').onclick = () => { dlg3.showModal(); loadMod(); };
 $('#m-st').onchange = loadMod;
 $('#mClose').onclick = () => dlg3.close();
 
+/* ---------- reports, activity log, controls (admin only) ---------- */
+const dlgRep = $('#dlgRep'), dlgLog = $('#dlgLog'), dlgCtl = $('#dlgCtl');
+const tile = (n, l, c) => h('div', { class: 'tile ' + (c || '') }, h('b', { text: String(n) }), h('span', { text: l }));
+const kvs = (o, map) => Object.entries(o || {}).map(([k, v]) => h('div', { class: 'kv' }, h('span', { text: (map && map[k]) || k.replace(/_/g, ' ') }), h('b', { text: String(v) })));
+const sec = (t, ...k) => h('div', { class: 'box' }, h('h4', { text: t }), ...k);
+let lastRep = null;
+async function loadRep() {
+  const box = $('#rp-b'); box.replaceChildren(h('p', { style: 'color:var(--mut)', text: 'Loading…' }));
+  try {
+    const r = lastRep = await api('GET', '/ops/report?days=' + $('#rp-d').value), t = r.tips, m = r.map;
+    const mx = Math.max(1, ...r.series.map(x => Math.max(x.pins, x.tips)));
+    const bars = h('div', { class: 'bars' }); r.series.forEach(x => bars.append(h('i', { title: x.d + ': ' + x.pins + ' map reports, ' + x.tips + ' tips', style: 'height:' + Math.max(3, x.pins / mx * 100) + '%' })));
+    const bars2 = h('div', { class: 'bars' }); r.series.forEach(x => bars2.append(h('i', { class: 't', title: x.d + ': ' + x.tips + ' tips', style: 'height:' + Math.max(3, x.tips / mx * 100) + '%' })));
+    box.replaceChildren(
+      sec('Tips', h('div', { class: 'tiles' }, tile(t.open, 'open'), tile(t.new, 'not yet opened', t.new ? 'warn' : ''), tile(t.day, 'last 24 h'), tile(t.week, 'last 7 days'), tile(t.oldestOpenHours + ' h', 'oldest open tip', t.oldestOpenHours > 72 ? 'bad' : t.oldestOpenHours > 24 ? 'warn' : '')), ...kvs(t.byStatus, STATUS), h('h4', { style: 'margin-top:10px', text: 'By category (30 days)' }), ...kvs(t.byCategory30, CATS)),
+      sec('Map', h('div', { class: 'tiles' }, tile(m.activePins, 'live reports'), tile(m.flagged, 'flagged', m.flagged ? 'warn' : ''), tile(m.hidden, 'hidden by votes'), tile(m.day, 'reports 24 h'), tile(m.week, '7 days'), tile(m.month, '30 days'), tile(m.speedtraps30, 'speed traps 30 d'), tile(m.confirms7, 'confirmations 7 d')),
+        h('h4', { text: 'Reports per day' }), bars, h('h4', { text: 'Tips per day' }), bars2,
+        h('h4', { style: 'margin-top:10px', text: 'By category (30 days)' }), ...m.byCategory30.map(c => h('div', { class: 'kv' }, h('span', { text: c.k.replace(/_/g, ' ') }), h('b', { text: String(c.n) }))),
+        h('h4', { style: 'margin-top:10px', text: 'Busiest areas (about 1 km squares, 30 days)' }), ...m.topAreas.map(a => h('div', { class: 'kv' }, h('span', { text: a.la + ', ' + a.ln }), h('b', { text: String(a.n) })))),
+      sec('Community', h('div', { class: 'tiles' }, tile(m.members, 'members'), tile(m.newMembers7, 'new, 7 days'), tile(m.banned, 'banned'), tile(m.comments7, 'comments 7 d'), tile(m.commentsFlagged, 'comments flagged', m.commentsFlagged ? 'warn' : ''), tile(m.chat24, 'chat 24 h'), tile(m.pushSubs, 'push devices'), tile(m.alertsLive, 'official alerts live'), tile(m.sponsorsLive, 'sponsors live'))),
+      sec('Staff activity (7 days)', ...(r.staffActions7.length ? r.staffActions7.map(a => h('div', { class: 'kv' }, h('span', { text: a.action }), h('b', { text: String(a.n) }))) : [h('p', { style: 'color:var(--mut)', text: 'No staff actions yet.' })])));
+  } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load the report.' })); }
+}
+$('#repBtn').onclick = () => { dlgRep.showModal(); loadRep(); };
+$('#rp-d').onchange = loadRep; $('#rpX').onclick = () => dlgRep.close();
+$('#rpCsv').onclick = () => {
+  if (!lastRep) return; const rows = [['date', 'map_reports', 'tips', 'new_members'], ...lastRep.series.map(x => [x.d, x.pins, x.tips, x.members])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'spotta-report-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+};
+
+let lgLast = null;
+async function loadLog(more) {
+  const box = $('#lg-b'); if (!more) { lgLast = null; box.replaceChildren(h('p', { style: 'color:var(--mut)', text: 'Loading…' })); }
+  try {
+    const { log } = await api('GET', '/ops/log?q=' + encodeURIComponent($('#lg-q').value) + (lgLast ? '&beforeId=' + lgLast : ''));
+    if (!more) box.replaceChildren();
+    if (!log.length && !more) box.append(h('p', { style: 'color:var(--mut)', text: 'Nothing logged yet.' }));
+    log.forEach(e => box.append(h('div', { class: 'lg' }, h('b', { text: e.action }), ' ', h('small', { text: 'by ' + e.actor }), h('div', { text: [e.target ? 'record ' + e.target.slice(0, 8) : '', e.detail || ''].filter(Boolean).join(' · ') }), h('small', { text: new Date(e.ts).toLocaleString() }))));
+    if (log.length) lgLast = log[log.length - 1].id; $('#lgMore').hidden = log.length < 100;
+  } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load the log.' })); }
+}
+$('#logBtn').onclick = () => { dlgLog.showModal(); loadLog(); };
+let lgT; $('#lg-q').oninput = () => { clearTimeout(lgT); lgT = setTimeout(loadLog, 350); };
+$('#lgMore').onclick = () => loadLog(true); $('#lgX').onclick = () => dlgLog.close();
+
+const CTL_CATS = ['break_in', 'hijacking', 'robbery', 'suspicious', 'gbv_response', 'hazard', 'outage', 'roadblock', 'stoning', 'riot', 'storm', 'fire', 'crash', 'traffic', 'pothole', 'stalled', 'animals', 'flood', 'roadworks', 'lights_out', 'speedtrap'];
+async function loadCtl() {
+  const box = $('#ct-b'); box.replaceChildren(h('p', { style: 'color:var(--mut)', text: 'Loading…' }));
+  try {
+    const c = await api('GET', '/ops/ctl');
+    const save = async (o, msg) => { try { await api('POST', '/ops/ctl', o); loadCtl(); } catch (_) { alert('Could not save.'); } };
+    const sw = (k, t, d) => h('div', { class: 'sw' }, h('div', {}, h('b', { text: t }), h('small', { text: d })), h('button', { class: 'btn sm ' + (c[k] ? '' : 'sec'), text: c[k] ? 'Paused · resume' : 'Live · pause', onclick: () => { if (!c[k] && !confirm('Pause: ' + t + '?')) return; save({ [k]: c[k] ? 0 : 1 }); } }));
+    const off = new Set(c.off), cats = h('div', { class: 'cats' });
+    CTL_CATS.forEach(k => cats.append(h('label', {}, h('input', Object.assign({ type: 'checkbox', value: k }, off.has(k) ? { checked: '' } : {})), ' ' + k.replace(/_/g, ' '))));
+    const ni = h('input', { id: 'ct-n', maxlength: '160', placeholder: 'e.g. Reports are slow while we upgrade', style: 'width:100%;margin-top:6px', value: c.notice });
+    box.replaceChildren(
+      sec('Kill switches', sw('pause_pins', 'New map reports', 'Members cannot post. Existing pins stay visible.'), sw('pause_comments', 'Comments', 'Stops new comments on reports.'), sw('pause_chat', 'Area chat and threads', 'Stops new chat messages.'), sw('pause_join', 'New members', 'Stops new sign-ups. Existing members are not affected.')),
+      sec('Notice to members', h('small', { style: 'color:var(--mut)', text: 'Shown on the map for everyone. Leave empty to hide.' }), ni, h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn sm', text: 'Publish notice', onclick: () => save({ notice: ni.value }) }), h('button', { class: 'btn sec sm', text: 'Clear', onclick: () => save({ notice: '' }) }))),
+      sec('Switch off report types', h('small', { style: 'color:var(--mut)', text: 'Ticked types can no longer be posted. Existing pins are unaffected.' }), cats, h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn sm', text: 'Save', onclick: () => save({ off: [...cats.querySelectorAll('input:checked')].map(i => i.value) }) }))),
+      sec('Members', h('input', { id: 'ct-u', placeholder: 'Search a pseudonym (banned members are listed first)', style: 'width:100%' }), h('div', { id: 'ct-ul' })));
+    const ul = async () => { try { const { users } = await api('GET', '/ops/users?q=' + encodeURIComponent($('#ct-u').value)); $('#ct-ul').replaceChildren(...(users.length ? users.map(u => h('div', { class: 'kv' }, h('span', { text: u.pseudonym + ' · joined ' + u.created_day + (u.banned ? ' · BANNED' : '') }), u.banned ? h('button', { class: 'btn sec sm', text: 'Unban', onclick: async () => { if (confirm('Unban ' + u.pseudonym + '? Removed pins stay removed.')) { await api('POST', '/ops/users/' + u.id + '/unban'); ul(); } } }) : h('span'))) : [h('p', { style: 'color:var(--mut)', text: 'No members found.' })])); } catch (_) {} };
+    $('#ct-u').oninput = () => { clearTimeout(lgT); lgT = setTimeout(ul, 300); }; ul();
+  } catch (_) { box.replaceChildren(h('div', { class: 'err', text: 'Could not load controls.' })); }
+}
+$('#ctlBtn').onclick = () => { dlgCtl.showModal(); loadCtl(); };
+$('#ctX').onclick = () => dlgCtl.close();
+
 $('#purgeBtn').onclick = async () => {
-  if (!confirm('Delete tips closed or rejected more than 12 months ago, and map pins expired more than 30 days ago?')) return;
+  if (!confirm('Delete tips closed or rejected more than 12 months ago, and map pins expired more than 30 days ago, and activity log entries older than 6 months?')) return;
   try { const r = await api('POST', '/purge'); alert('Deleted ' + r.tips + ' tips and ' + r.pins + ' map pins.'); loadList(); }
   catch (_) { alert('Could not run the clean-up.'); }
 };
@@ -439,6 +541,6 @@ $('#demoOff').onclick = async () => {
 
 boot();
 </script>
-<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Spotta version 0.18.160, build 225</p>
+<p style="text-align:center;font:12px system-ui;color:#778;padding:16px">Spotta version 0.18.160, build 226</p>
 </body>
 </html>
