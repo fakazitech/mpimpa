@@ -1767,3 +1767,13 @@ body:has(#s2:not([hidden])) .seg2,body:has(#s3:not([hidden])) .seg2{display:none
 /* build 233: the logo always sits on its white rounded tile, as on the home-screen icon */
 .logo .lm{width:36px;height:36px;padding:4px;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 2px 8px #0004}
 html[data-theme="light"] .logo .lm{box-shadow:0 0 0 1px #0A8A5522,0 2px 6px #0A8A5518}
+
+/* build 234: tagline is the hero headline, alert count is the line under it, refresh button */
+.hero2 .hal{margin:6px 0 0!important;font:600 15px/1.25 Fredoka,system-ui,sans-serif!important;color:#E4F4EC!important;cursor:pointer}
+.hero2 .hal.on{color:#FFD36A!important}
+.hero2 #homeLine:empty{display:none}
+.hero2 .pill{display:inline-flex;align-items:center;gap:7px}
+.hero2 .pill.spin [data-ico]{animation:rfs .8s linear infinite}
+@keyframes rfs{to{transform:rotate(360deg)}}
+#homeStat::after{content:none!important}
+#homeAl::after{content:" ›";opacity:.7}
