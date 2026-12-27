@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Spottaz">
-<script src="theme.js?v=234"></script>
-<link rel="stylesheet" href="ui.css?v=234">
+<script src="theme.js?v=235"></script>
+<link rel="stylesheet" href="ui.css?v=235">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -40,7 +40,7 @@
       <a class="hime" href="/map#me" id="hiMe" aria-label="Your profile"><span class="av" id="hiAv" hidden></span><span class="hit"><b id="hi"></b><small id="hiLv"></small><small id="hiSt" class="hist"></small></span></a>
       <a id="sgHome" class="sgh" href="/map#surge" hidden></a>
       <a id="wxwHome" class="sgh wxw" href="/map" hidden></a>
-      <h1 id="homeStat">Spot the problem. Report it here.</h1>
+      <h1 id="homeStat">See it? Spottaz it.</h1>
       <p id="homeAl" class="hal" role="link" tabindex="0"></p>
       <p id="homeLine" role="link" tabindex="0"></p>
       <a class="pill" href="#alerts" id="updates" role="button"><span data-ico="refresh" data-size="16"></span><span data-i="viewUpdates"></span></a>
@@ -213,11 +213,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=234"></script>
+<script src="i18n.js?v=235"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=234"></script>
-<script src="ui.js?v=234"></script>
+<script src="testdata.js?v=235"></script>
+<script src="ui.js?v=235"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -695,6 +695,10 @@ async function otherFeeds() {
   const sc = $('#hfs'), bs = [...document.querySelectorAll('#hfTabs button')];
   bs.forEach(b => b.onclick = () => sc.scrollTo({ left: +b.dataset.k * sc.clientWidth, behavior: 'smooth' }));
   sc.addEventListener('scroll', () => { const i = Math.round(sc.scrollLeft / sc.clientWidth); bs.forEach((b, j) => b.classList.toggle('on', i === j)); }, { passive: true });
+  // the box is as tall as the tab you are on, not the tallest tab (no empty gap under a short list)
+  const fit = () => { const w = sc.clientWidth; if (!w) return; const p = sc.children[Math.round(sc.scrollLeft / w)]; if (p) sc.style.height = p.offsetHeight + 'px'; };
+  sc.addEventListener('scroll', fit, { passive: true }); addEventListener('resize', fit);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); [...sc.children].forEach(c => ro.observe(c)); ro.observe(sc); }
 })();
 /* weather and air quality for the last area you looked at */
 const WX0 = c => c === 0 ? ['☀️', 'Sunny'] : c <= 2 ? ['🌤️', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Cold'] : c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Thunderstorm'];
@@ -766,7 +770,7 @@ async function weatherCard() {
   try {
     const r = await fetch('/api/weather?lat=' + c.lat.toFixed(2) + '&lon=' + c.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.day ? d.code : (d.code === 0 ? 0 : d.code));
-    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false; heroWx = (d.day || d.code ? e : '🌙') + ' ' + d.t + '°C ' + (d.day || d.code ? l : MPI.tr('Clear night')) + (d.aqi != null ? ' · ' + AQ(d.aqi) : ''); $('#tcW').textContent = d.t + '°C' + (d.aqi != null ? ' · ' + MPI.tr(aqBand(d.aqi)[1]) : ''); heroDraw();
+    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false; heroWx = (d.day || d.code ? e : '🌙') + ' ' + d.t + '°C ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#tcW').textContent = d.t + '°C' + (d.aqi != null ? ' · ' + MPI.tr(aqBand(d.aqi)[1]) : ''); heroDraw();
   } catch (_) {}
 }
 
