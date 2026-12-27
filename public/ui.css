@@ -1808,3 +1808,14 @@ html[data-theme="light"] .logo .lm{box-shadow:0 0 0 1px #0A8A5522,0 2px 6px #0A8
 /* build 240: the alert count lives in the street card and the list, not in the hero */
 .hero2 #homeAl{display:none!important}
 .hero2 #homeLine{font-size:14px!important;opacity:.95;margin-top:8px!important}
+
+/* build 241: easier on the eyes: big green surfaces are softer, small accents keep the brand green */
+.hero2,html[data-theme="dark"] .hero2{background:linear-gradient(160deg,#2A6B56 0%,#205A49 55%,#17433A 100%)!important}
+.hero2 .sw,.hero2 .sky{opacity:.45!important}
+.hero2 .dotg{opacity:.7!important}
+.hero2 [data-sun],.hero2 .sun{opacity:.8!important}
+.bigrep{background:#23795A!important;box-shadow:0 4px 12px -6px #17433A88!important}
+.hfs-tabs .on,#hfTabs .on,.hftab.on{background:#23795A!important}
+.hc .hcv{flex-wrap:wrap}
+html[data-theme="dark"] .hero2{background:linear-gradient(160deg,#1F4F40 0%,#183F35 60%,#112F29 100%)!important}
+html[data-theme="dark"] .bigrep{background:#1D6A4E!important}
