@@ -1763,3 +1763,7 @@ body:has(#s2:not([hidden])) .seg2,body:has(#s3:not([hidden])) .seg2{display:none
 .tag2{margin:14px 16px 2px;text-align:center;color:#30363B}
 .tag2 b{display:block;font:700 18px/1.2 Fredoka,system-ui,sans-serif;color:#0A8A55}
 .tag2 small{display:block;margin-top:3px;font:500 13px/1.35 Fredoka,system-ui,sans-serif;color:#5b646b}
+
+/* build 233: the logo always sits on its white rounded tile, as on the home-screen icon */
+.logo .lm{width:36px;height:36px;padding:4px;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 2px 8px #0004}
+html[data-theme="light"] .logo .lm{box-shadow:0 0 0 1px #0A8A5522,0 2px 6px #0A8A5518}
