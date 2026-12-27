@@ -18,8 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Spottaz">
-<script src="theme.js?v=237"></script>
-<link rel="stylesheet" href="ui.css?v=237">
+<script src="theme.js?v=238"></script>
+<link rel="stylesheet" href="ui.css?v=238">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 </head>
@@ -214,11 +214,11 @@
   <p class="ver" data-ver></p>
 </main>
 
-<script src="i18n.js?v=237"></script>
+<script src="i18n.js?v=238"></script>
 <script src="towns.js"></script>
 <script>try{const t=localStorage.getItem('mp_token');if(t)fetch('/api/map/me',{headers:{authorization:'Bearer '+t},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.unread){const b=document.querySelector('.bell');if(b){const k=document.createElement('i');k.className='bdot';k.textContent=d.unread>9?'9+':d.unread;b.append(k)}}}).catch(()=>{})}catch(_){}</script>
-<script src="testdata.js?v=237"></script>
-<script src="ui.js?v=237"></script>
+<script src="testdata.js?v=238"></script>
+<script src="ui.js?v=238"></script>
 <script>MP.mountChrome({ page: 'home', lang: true, size: true });</script>
 <script>
 const CATS = [
@@ -649,7 +649,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('click', e => { // share the weather: what you see, plus a link
   if (!(e.target.closest && e.target.closest('#wxShare'))) return;
   const t = ($('#wxNowT').textContent || '').replace(/\s+/g, ' ').trim(), s = ($('#wxNowS').textContent || '').replace(/\s+/g, ' ').trim(), a = ($('#wxAir') && !$('#wxAir').hidden ? ($('#wxAir').innerText || '').split('\n')[0] : '');
-  MP.share({ title: 'Spottaz weather', text: [t, s, a].filter(Boolean).join(' \u00B7 ') + ' \u2014 via Spottaz.', url: 'https://spottaz.com/#weather' });
+  MP.share({ title: 'Spottaz weather', text: (heroWx || [t, s, a].filter(Boolean).join(' \u00B7 ')) + ' \u2014 via Spottaz.', url: 'https://spottaz.com/#weather' });
 });
 document.addEventListener('click', async e => { // "Refresh alerts near you": re-read the area, then show the list
   const b = e.target.closest && e.target.closest('#updates'); if (!b) return; e.preventDefault(); if (b.classList.contains('spin')) return; b.classList.add('spin');
@@ -778,7 +778,7 @@ async function weatherCard() {
   try {
     const r = await fetch('/api/weather?lat=' + c.lat.toFixed(2) + '&lon=' + c.lng.toFixed(2), { credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!r.ok) return; const d = await r.json(), [e, l] = WX(d.day ? d.code : (d.code === 0 ? 0 : d.code));
-    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false; heroWx = (d.day || d.code ? e : '🌙') + ' ' + d.t + '°C ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#tcW').textContent = d.t + '°C' + (d.aqi != null ? ' · ' + MPI.tr(aqBand(d.aqi)[1]) : ''); heroDraw();
+    $('#wxI').textContent = d.day || d.code ? e : '🌙'; $('#wxT').textContent = d.t + '°C  ' + (d.day || d.code ? l : MPI.tr('Clear night')); $('#wxA').textContent = AQ(d.aqi); $('#wx').hidden = false; heroWx = (d.day || d.code ? e : '🌙') + ' ' + d.t + '°C ' + (d.day || d.code ? l : MPI.tr('Clear night')) + (d.aqi != null ? ' \u00B7 ' + AQE[AQB.indexOf(aqBand(d.aqi))] + ' ' + MPI.tr('Air') + ' ' + MPI.tr(aqBand(d.aqi)[1]) : ''); $('#tcW').textContent = d.t + '°C' + (d.aqi != null ? ' · ' + MPI.tr(aqBand(d.aqi)[1]) : ''); heroDraw();
   } catch (_) {}
 }
 
